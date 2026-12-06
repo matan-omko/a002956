@@ -182,10 +182,18 @@ n,m,a,F,method,binary_md5,status,notes
 181,182,159255087578408,159255087578407,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/182.txt
 182,183,208147826730406,208147826730405,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/183.txt
 183,184,197209694929785,197209694929784,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/184.txt
+184,185,259611518672585,259611518672584,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/185.txt
+185,186,216903322254722,216903322254721,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/186.txt
 187,188,293298746899805,293298746899804,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/188.txt
 188,189,313690527095159,313690527095158,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/189.txt
+189,190,320070912927006,320070912927005,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/190.txt
 190,191,517978746301514,517978746301513,C2-ratio(zsg_v3 GPU),b31800fc69cd,single-source,src=2e5ba83cd762; log data/logs/191.txt
 191,192,340945998232143,340945998232142,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/192.txt
 192,193,619146763059809,619146763059808,C2-ratio(zsg_v4 GPU),c4014945e455,single-source,src=8ca4999ed0c2; log data/logs/193.txt
+193,194,539905610917058,539905610917057,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/194.txt
 194,195,502762596581512,502762596581511,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/195.txt
 195,196,540379193994513,540379193994512,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/196.txt
+197,198,571985483485404,571985483485403,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/198.txt
+198,199,1052244658279174,1052244658279173,peak-ratio(rfg GPU),687c14cc070e3d3c45016f05e82082b7,single-source,log data/logs/rfg_199.txt
+199,200,718273493251529,718273493251528,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/200.txt
+200,201,1022512569319597,1022512569319596,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/201.txt

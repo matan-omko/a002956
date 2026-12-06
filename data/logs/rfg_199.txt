@@ -1,0 +1,3 @@
+START 2026-12-06T21:10:55+02:00 m=199 timeout=36000s bin=<path>/rfg_prod md5=687c14cc070e3d3c45016f05e82082b7 src_md5 rfg_gpu.cu=f653c521 rfg_host.inc=78feb304 gpu_pre=[]
+199	198	1052244658279173	5340083089106	4432963179693	7975.31	ratio  (gpu 7877.68s, prep 95.81s, W=4 jobs=12120 prefkeys=287334 dpstates=18772280 prefixes=0 tailkeys=225618 joincost=34246676 jobsum=8b27d98cf73df824 zmerge=1 rounds=31 hslots=225067)
+rc=0 wall=7976s END 2026-12-06T23:23:51+02:00
