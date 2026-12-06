@@ -1,0 +1,34 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: enumeration/cpu
+      - name: Build CPU programs and checker (no CUDA)
+        run: make -C enumeration cpu checkers JOBS=4
+      - name: Unit tests
+        run: cd enumeration/cpu && cargo test --release
+      - name: Quick tier (CPU programs against data/values.csv)
+        run: THREADS=4 enumeration/tests/run_tests.sh quick
+      - name: CPU tier on small ranges
+        run: THREADS=4 enumeration/tests/run_tests.sh cpu 40 60
+      - name: Driver, CPU backend
+        run: enumeration/a002956 --backend cpu --threads 4 2 40 | enumeration/tests/compare.py --label driver_cpu
+      - name: data/values.csv is well formed
+        run: |
+          python3 - <<'PY'
+          import csv
+          rows = list(csv.DictReader(open("data/values.csv")))
+          assert rows[0].keys() >= {"n", "m", "a", "F", "method", "binary_md5", "status", "notes"}
+          for r in rows:
+              assert int(r["m"]) == int(r["n"]) + 1 and int(r["a"]) == int(r["F"]) + 1 and r["status"] in ("verified", "single-source"), r
+          print(len(rows), "rows ok")
+          PY

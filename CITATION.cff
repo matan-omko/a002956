@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, data or article, please cite it as below."
+title: "Counting minimal zero-sum sequences in cyclic groups (A002956)"
+authors:
+  - family-names: Sokolovsky
+    given-names: Matan
+date-released: 2026-12-06
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/matan-omko/a002956"
+url: "https://matan-omko.github.io/a002956/"
+keywords:
+  - minimal zero-sum sequences
+  - cyclic groups
+  - OEIS A002956
+  - exact enumeration
+  - asymptotics
+  - Lean
+references:
+  - type: generic
+    title: "The On-Line Encyclopedia of Integer Sequences, A002956"
+    url: "https://oeis.org/A002956"
