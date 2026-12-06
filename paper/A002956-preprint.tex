@@ -1,0 +1,1816 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=27mm,right=27mm,top=25mm,bottom=26mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,microtype,xcolor,hyperref}
+\definecolor{link}{HTML}{14504F}
+\hypersetup{pdfauthor={Matan Sokolovsky},pdftitle={Counting minimal zero-sum multisets in cyclic groups},colorlinks=true,linkcolor=link,citecolor=link,urlcolor=link}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\ph}{\varphi}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\e}{\varepsilon}
+\newcommand{\lf}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\card}[1]{\left|#1\right|}
+\newcommand{\G}{\mathcal G}
+\newcommand{\aaa}{\mathcal A}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\lean}[1]{{\small\texttt{#1}}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\ind}{\mathbf{1}}
+% Repository owner: set before publication.
+\newcommand{\repoowner}{matan-omko}
+\newcommand{\repourl}{https://github.com/\repoowner/a002956}
+\newcommand{\repo}[1]{\href{\repourl/tree/main/#1}{\lean{#1}}}
+\newcommand{\leanref}[1]{\par\noindent{\small Lean: #1.}\par\smallskip}
+\input{values-table}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\title{\vspace{-1.1em}Counting minimal zero-sum multisets\\in cyclic groups}
+\author{Matan Sokolovsky}
+\date{6 December 2026\vspace{-0.5em}}
+\newcommand{\qed}{\unskip\nobreak\hfill\penalty50\hskip1em\hbox{}\nobreak\hfill\(\square\)}
+\newcommand{\qedhere}{\qquad\square}
+\newenvironment{proof}[1][Proof]{\par\addvspace{6pt}\noindent\textit{#1.}\enspace\ignorespaces}{\qed\par\addvspace{6pt}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We count minimal zero-sum multisets in the cyclic group of order $n$,
+with no restriction on their length. Their number is asymptotic to
+$\ph(n)p(n)$, where $p$ is the partition function. The first relative
+correction has order $n^{-1/4}$ on even integers and vanishes on odd
+integers. More generally, a quotient with kernel of order $g$ contributes
+first at relative order $n^{-(g-1)/4}$. We obtain an expansion to every
+fixed order in forward differences of colored partition functions and
+determine the least common period of the corresponding coefficients in
+powers of $n^{-1/4}$. A truncation involving up to nine divisors, and its
+elementary counterpart, each have sharp relative error $O(n^{-9/4})$.
+We give an explicit range in which both errors are below $1/(4n^2)$.
+The main results are formalized in Lean~4. Separately, we describe an exact
+enumeration that computes $a(n)$ for all $n\le201$.
+\end{abstract}
+
+\section{Partitions and their lifts}\label{sec:intro}
+
+A partition of $n$ gives a multiset in $C_n=\Z/n\Z$ whose sum is zero.
+Every nonempty proper selection of parts has sum strictly between $0$
+and $n$, so it cannot sum to zero in $C_n$. Multiplying all parts by
+any unit of $C_n$ preserves this property. How much of the count does
+this construction explain?
+
+Call a nonempty multiset with sum zero and no proper nonempty zero-sum
+submultiset an \emph{atom}. Write $a(n)$ for the number of atoms in
+$C_n$. We count the singleton $\{0\}$ and distinguish different
+multisets even when a unit carries one to the other. This is the
+sequence A002956~\cite{oeis}. Write $\ph$ for Euler's totient and $p$ for the partition function.
+The partition construction gives
+$\ph(n)p(n)$ choices of a unit and a partition. The same atom can
+occur several times, and some atoms do not occur at all.
+
+For example, in $C_6$ the multiset $\{1,3,4,4\}$ is an atom.
+Its positive representatives sum to $12$, and no selection sums to
+$6$. Multiplication by the other unit gives $\{2,2,3,5\}$, again of
+sum $12$. Yet modulo $3$ the original multiset becomes
+$\{1,0,1,1\}$. After setting the zero aside we recognize the partition
+$3=1+1+1$. Each part has two possible lifts, $1$ and $4$, and the
+remaining entry $3$ belongs to the kernel. This second construction
+accounts for the first correction to the partition count.
+
+Put
+\[
+ c=\pi\sqrt{2/3},\qquad Z(n)=e^{c\sqrt n},\qquad
+ M(n)=\frac{\ph(n)}{4\sqrt3\,n}Z(n),\qquad \kappa=(32/3)^{1/4}.
+\]
+\begin{theorem}[First correction]\label{thm:first}
+For either $H(n)=\ph(n)p(n)$ or $H(n)=M(n)$ we have
+\[
+ \frac{a(n)}{H(n)}
+ =1+\kappa\,n^{-1/4}
+ \begin{cases}
+  0 & \mbox{\normalfont if $n$ is odd},\\
+  1 & \mbox{\normalfont if $n\equiv2\pmod4$},\\
+  1/2 & \mbox{\normalfont if $4\mid n$}
+ \end{cases}
+ +O(n^{-1/2}).
+\]
+No constant multiple of $n^{-1/2}$ can replace the remainder with an
+error $o(n^{-1/2})$.
+\end{theorem}
+\leanref{\lean{SecondOrder.first\_estimate}, \lean{SecondOrder.first\_sharp};
+the two leading equivalents below are \lean{leading\_equivalents}}
+
+In particular $a(n)\sim\ph(n)p(n)$. Repetitions in the partition
+construction are too rare to affect any fixed order of this asymptotic.
+Indeed, if $I(n)$ counts the distinct atoms so obtained, then for any
+integer $d\ge0$, with $B=128(d+3)$, we have
+\[
+     0\le \ph(n)p(n)-I(n)\le M(n)n^{-d}
+     \qquad\bigl(n\ge(B\log B)^4\bigr).
+\]
+We give the separate estimate in the supplement, \S1.1
+(Lean: \lean{Effective.indexOne\_bounds}, \lean{Effective.lower\_power}).
+The main problem is to count the other atoms.
+
+The distinction between long atoms and atoms of unrestricted length
+is important here. Write $p_k(n)$ for the number of partitions of $n$
+into $k$ parts. Ponomarenko~\cite[Theorem~4.3]{pon} gives the exact count
+$\ph(n)p_k(n)$ for $n\ge10$ and $2n/3<k\le n$. The result of
+Cziszter, Domokos and Geroldinger~\cite[Corollary~3.17]{cdg} gives this
+formula for $n\ge3$ and $\lf{n/2}+2\le k\le n$.
+These lengths contribute only a small fraction of the total. Subtracting
+one from every part of such a partition gives at most $p(n-k)$ choices,
+so the sum over those lengths is at most $n\ph(n)p(\lf{n/2})$,
+exponentially smaller than $M(n)$ on the $\sqrt n$ scale.
+For the connection with invariant theory see~\cite{fmpt}.
+Nguyen and Vu~\cite[Theorem~5.2]{nv} study the exponential scale of
+the related count of zero-sum-free sequences of prime modulus with
+bounded multiplicities.
+
+\subsection{A divisor expansion}
+
+For $g\mid n$ write $q=n/g$. A part of a partition of $q$ can be lifted
+to $C_n$ in $g$ ways. This leads to the $g$-colored partition function
+\[
+ P_g(m)=[z^m]\prod_{j\ge1}(1-z^j)^{-g},\qquad P_1=p.
+\]
+There are $\ph(q)$ orientations of the quotient. The $g$-colored
+partition count at mass $q$ has the same exponential factor $Z(n)$
+as $p(n)$, but its power of $n$ is smaller by $(g-1)/4$.
+A change of one unit in the mass has relative effect of order
+$n^{-1/2}$. Thus one expects a term with $g$ colors and $j$ forward
+differences to occur at order $(g-1+2j)/4$.
+
+Write $\Delta f(m)=f(m+1)-f(m)$ and $\Delta^0 f=f$. For an integer
+$K\ge0$ put $\ell=K+1$ and $d_g=\lf{(\ell-g)/2}$ for $1\le g\le\ell$.
+Given an array $c_{g,j}$ and a family of functions $U_g$, set
+\begin{equation}\label{eq:sum}
+ \mathcal T_K(U;n)=
+ \sum_{\substack{g\mid n\\g\le\ell}}\ph(n/g)
+       \sum_{j=0}^{d_g}c_{g,j}\Delta^j U_g(n/g).
+\end{equation}
+The first approximation is $E_K(n)=\mathcal T_K(P;n)$.
+To state the second one, put $T=24m-g$ and $X=\pi\sqrt{gT}/6$ for $T>0$.
+Define
+\begin{equation}\label{eq:bessel}
+\begin{aligned}
+ S_g(m)&=2\pi\left(\frac gT\right)^{(g+2)/4}
+                  \frac{e^X}{\sqrt{2\pi X}},&
+ \beta_{g,h}&=\frac{(-1)^h}{8^h h!}
+        \prod_{i=1}^h\big((g+2)^2-(2i-1)^2\big),\\
+ B_{g,d}(m)&=S_g(m)\sum_{h=0}^d\beta_{g,h}X^{-h}.&&
+\end{aligned}
+\end{equation}
+Set $B_{g,d}(m)=0$ for $24m\le g$. Use $B_g=B_{g,d_g}$ in
+\eqref{eq:sum} to obtain $F_K(n)=\mathcal T_K(B;n)$.
+For fixed $K$ this formula uses a bounded number of totients and
+elementary functions. The choice of $d_g$ has two roles. It retains
+exactly the differences with $g-1+2j\le K$ and stops the elementary
+expansion just before the next omitted power. When $g$ is odd the
+factor with $i=(g+3)/2$ in \eqref{eq:bessel} is zero, so that the
+polynomial for that row eventually stops changing.
+
+\begin{theorem}[Divisor expansion]\label{thm:main}
+There is one array of rational numbers $c_{g,j}$, independent of $K$,
+such that for every fixed integer $K\ge0$ and either $U=E_K$ or $U=F_K$,
+\begin{equation}\label{eq:expansion}
+ a(n)-U(n)=O_K\bigl(\ph(n)p(n)n^{-(K+1)/4}\bigr).
+\end{equation}
+For each choice the relative error is $O_K(n^{-(K+1)/4})$ and is
+not $o(n^{-(K+1)/4})$ as $n$ tends to infinity through all integers.
+If $N_g$ counts multisets in $C_g$ having no nonempty zero-sum submultiset, including the empty
+multiset, then
+\[
+      c_{g,0}=N_g/g,\qquad c_{g,1}=1,\qquad g c_{g,j}\in\Z .
+\]
+The finite construction in Section~\ref{sec:profiles} computes every entry.
+\end{theorem}
+\leanref{\lean{Deep.expansion}, \lean{Deep.all\_orders} (the source uses $L=K+1$);
+sharpness \lean{Power.optimal}; coefficients \lean{Deep.stable},
+\lean{Deep.linear\_coeff}, \lean{Deep.den\_dvd}}
+
+At $K=0$ the partition sum is $\ph(n)p(n)$. At $K=1$ it acquires the
+term $\ph(n/2)P_2(n/2)$ on even integers, since the only zero-sum-free
+multisets in $C_2$ are $\varnothing$ and $\{1\}$. The example in $C_6$ uses the second of these. Dividing by the
+leading term introduces the ratio $\ph(n/2)/\ph(n)$, which is $1$ or
+$1/2$ according as $n/2$ is odd or even.
+
+\subsection{An approximation to relative precision \texorpdfstring{$n^{-2}$}{n to the power -2}}
+
+Take $K=8$ and abbreviate $E=E_8$, $F=F_8$. The entire formula fits
+in Table~\ref{tab:nine}. For a prime $p_0>9$ only the first row occurs,
+so that, for instance,
+\[
+ E(p_0)=(p_0-1)
+ (p+\Delta p+9\Delta^2p+68\Delta^3p+500\Delta^4p)(p_0).
+\]
+Thus five ordinary partition values suffice in this case.
+
+\begin{table}[htbp]
+\centering
+\caption{Coefficients in \eqref{eq:sum} for $K=8$. Use a row only when
+$g\mid n$. A blank lies beyond the cutoff $d_g$.}\label{tab:nine}
+\smallskip
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$g$&$d_g$&$c_{g,0}$&$c_{g,1}$&$c_{g,2}$&$c_{g,3}$&$c_{g,4}$\\
+\midrule
+1&4&1&1&9&68&500\\
+2&3&1&1&3&15&\\
+3&3&$5/3$&1&2&12&\\
+4&2&$5/2$&1&3&&\\
+5&2&5&1&4&&\\
+6&1&$19/3$&1&&&\\
+7&1&$97/7$&1&&&\\
+8&0&$73/4$&&&&\\
+9&0&$95/3$&&&&\\
+\bottomrule
+\end{tabular}
+\end{table}
+\noindent The order-eight instance of Theorem~\ref{thm:main} has exactly
+these coefficients and these two functions
+(Lean: \lean{Deep.coeff\_nine}, \lean{Deep.recover\_E}, \lean{Deep.recover\_F}).
+Both relative errors are $O(n^{-9/4})$ and neither is $o(n^{-9/4})$
+(Lean: \lean{relative\_errors}, \lean{Deep.individual\_sharpness}).
+
+\begin{theorem}[Effective bound]\label{thm:effective}
+If $n\ge\ceil{\exp(4\,900\,200)}$, then $a(n)>0$ and
+\[
+  \frac{\max\{|a(n)-E(n)|,\ |a(n)-F(n)|\}}{a(n)}
+  \le 2e^{110400}n^{-9/4}<\frac{1}{4n^2}.
+\]
+\end{theorem}
+\leanref{\lean{strict\_bounds\_reduced} in \lean{TrimTheorem.lean}, with the
+intermediate bound \lean{Trim.relative}}
+
+Appendix~\ref{app:effective} explains the large sufficient threshold.
+It arises in constructing an interval of subset sums. Section~\ref{sec:period}
+shows why the ninth row matters exactly on multiples of nine.
+
+\paragraph{Plan of the proof.}
+In a suitable quotient most atoms become a colored partition with
+a bounded amount of negative mass. We state this reduction in
+Lemma~\ref{lem:loc} and use it immediately to compute the coefficients.
+Section~\ref{sec:loc} proves the lemma by bounding omissions and repetitions.
+We then derive sharpness and the first correction from the divisors
+and ask whether taking more terms permits exact recovery.
+Appendix~\ref{app:analytic} supplies the partition estimates.
+Section~\ref{sec:exact} describes the exact computation of $a(n)$ for
+$n\le201$, which is independent of the asymptotic results.
+
+\section{From local counts to differences}\label{sec:profiles}
+
+\subsection{The two estimates we need}
+
+Fix $K$ throughout this section. Write $R(n)=\ph(n)p(n)n^{-\ell/4}$,
+where $\ell=K+1$. For $n=gq$ define the \emph{weight} of a residue in
+$C_n$ to be its representative modulo $q$ in $(-q/2,q/2]$. Its
+\emph{color} distinguishes the $g$ lifts of that representative.
+The \emph{defect} of a multiset is the total magnitude of its negative
+weights. Write $L_{g,b}(q)$ for the number of atoms of total weight $q$
+and defect $b$. Their positive weights therefore add to $q+b$.
+
+For each unit modulo $q$ choose a lift to a unit modulo $n$. Such lifts
+exist by the Chinese remainder theorem. A \emph{record} consists of
+$g$, a unit modulo $q$ and an atom counted by $L_{g,b}(q)$. It represents
+the image of the atom under the chosen lift. Changing the lift permutes
+the atoms in this count. Set
+\[
+ r_0=0,\qquad r_b=1+\lf{b/2}\quad(b>0).
+\]
+The following lemma specifies which records are needed. Its proof is
+deferred to Section~\ref{sec:loc}.
+
+\begin{lemma}[Localization]\label{lem:loc}
+For fixed $K\ge0$ we have $a(n)=L(n)+O_K(R(n))$, where
+\begin{equation}\label{eq:local}
+ L(n)=\sum_{\substack{g\mid n\\g\le\ell}}\ph(q)
+              \sum_{r_b\le d_g}L_{g,b}(q),\qquad q=n/g.
+\end{equation}
+\end{lemma}
+\leanref{\lean{Deep.localization}, \lean{Deep.global\_bound}}
+
+To see the significance of $r_b$, for the moment take $g=1$ and $b>0$.
+If the negative weights add to $-b$, the positive partition cannot
+contain a part $b$ or any pair $i,b-i$, $1\le i\le b/2$.
+Each exclusion removes a factor of order $\sqrt q$ from a typical
+count. The proof below explains both the saving and the extra
+restrictions available in the presence of colors.
+
+For the analytic estimate let
+$\mathcal P(t)=\prod_{j\ge1}(1-e^{-jt})^{-1}$ and
+$D(t)=\tfrac12\log(1+2/t)$ for $t>0$.
+We shall use two forms of control on partitions. The first keeps the
+cost of each color when $g$ grows. The second gives all the coefficients
+when $g$ is fixed. Both are proved in Appendix~\ref{app:analytic}.
+
+\begin{lemma}[Partition estimates]\label{lem:part}
+For $n=gq$ with $g,q\ge1$ and $t_g=cg/(2\sqrt n)$ we have
+\begin{equation}\label{eq:euler}
+ e^{t_g s}\mathcal P(t_g)^g
+ \le Z(n)\exp\{-gD(t_g)+t_g(s-q)\}
+ \qquad(s\ge0).
+\end{equation}
+In particular $P_g(s)\le e^{c\sqrt{gs}}$ for integer $s\ge0$.
+For fixed integers $g\ge1$ and $d\ge0$, as $m\to\infty$,
+\[
+ \frac{P_g(m)}{S_g(m)}
+ =\sum_{h=0}^d \beta_{g,h} X^{-h}
+     +(\beta_{g,d+1}+o(1))X^{-d-1},
+\]
+with the notation of \eqref{eq:bessel}.
+\end{lemma}
+
+For fixed $g$, the estimate gives
+\begin{equation}\label{eq:scale}
+ P_g(q)\sim A_g Z(gq)q^{-\nu_g},\qquad
+ \nu_g=\frac{g+3}{4},\qquad
+ A_g=\frac{2\pi(g/24)^{(g+2)/4}}{\sqrt{2\pi c\sqrt g}}.
+\end{equation}
+In particular $A_1=1/(4\sqrt3)$. Shifting the argument $q$ by
+$O_g(\sqrt q)$ changes the leading scale by at most a bounded factor,
+since the square root changes by $O_g(1)$. We shall measure successive
+errors in units of
+\[
+ W_j(q)=p(gq)\,q^{-(g-1)/4-j/2}.
+\]
+Thus $P_g(q)\asymp_g W_0(q)$.
+
+\subsection{A polynomial for each defect}
+
+Fix $g,b$ and take $q>2b$. The weight of a submultiset with group
+sum zero is a multiple of $q$. If it and its complement are nonempty
+and both have group sum zero, their weights add to $q$ and each is
+greater than $-q$. One must therefore have weight zero. This observation
+separates minimality from a single congruence.
+
+Let $U_{g,b}(q)$ count the multisets of total weight $q$ and defect
+$b$ that have no nonempty submultiset of weight zero and group sum zero.
+Requiring also that the whole group sum vanish recovers $L_{g,b}(q)$.
+To compute $U_{g,b}$, write the positive entries as $j+\gamma q$,
+the negative ones as $-j-\gamma q$, and the kernel entries as $kq$,
+with $j>0$ and $\gamma,k\in C_g$.
+A \emph{profile} consists of a zero-sum-free multiset in the kernel
+and a colored partition of $b$ giving the negative entries.
+There are only finitely many profiles, since partial sums of any
+ordering of the kernel entries are distinct, including the initial zero.
+
+Let $H$ be the set of subset sums of the kernel colors, including zero,
+and let $N$ consist of the pairs (mass, color sum) obtained by taking
+submultisets of the negative partition with the signs removed.
+A positive partition of $q+b$ is allowed precisely when none of its
+subset pairs lies in
+\[
+ \mathcal F=\{(w,r-k):(w,r)\in N,\ w>0,\ k\in H\}.
+\]
+Indeed the two masses in a forbidden submultiset must agree, and then
+the displayed color relation makes its group sum zero. Only positive
+types of size at most $b$ can enter such a test.
+
+For the moment allow positive parts of any size. Those beyond $q/2$
+contribute at most $O_{g,b}(q e^{c\sqrt{g(q/2+b)}})$ by removing one
+such part and using Lemma~\ref{lem:part}. This is smaller than $W_j(q)$
+for every fixed $j$ when $q$ is sufficiently large.
+For each of the $gb$ small positive types $(j,\gamma)$
+record its multiplicity up to $\lf{b/j}$. At the cap, all larger
+multiplicities give exactly the same subset pairs of mass at most $b$.
+After the factor $(1-z^j)^{-1}$ is removed, the contribution of
+a recorded multiplicity $u$ is therefore
+\[
+ \begin{cases}
+ z^{ju}(1-z^j),&u<\lf{b/j},\\
+ z^{ju},&u=\lf{b/j}.
+ \end{cases}
+\]
+Sum the products over allowed choices and over profiles, counting each
+profile separately. The result is an integer polynomial $A_{g,b}(z)$.
+Restoring the geometric factors gives the unrestricted positive count
+as
+\[
+ [z^{q+b}]\, A_{g,b}(z)\prod_{j\ge1}(1-z^j)^{-g}.
+\]
+Equivalently, if $Y$ is the forward shift, this is
+$T_{g,b}(Y)P_g(q)$ with $T_{g,b}(Y)=Y^b A_{g,b}(Y^{-1})$.
+
+\subsection{The last congruence}
+
+Every multiset counted by $U_{g,b}$ has group sum divisible by $q$.
+We show that the $g$ possible multiples of $q$ occur equally often
+up to an error smaller than any fixed power of $q^{-1}$ times $W_0$.
+For $g=1$ this is immediate. For $g>1$ choose $r$ sizes
+$j=b+2,\ldots,b+r+1$ with $q>2(b+r+1)$. At a given size write $x,y$
+for the multiplicities of $j$ and $j+q$. Hold $x+y$ and $\lf{y/g}$
+fixed. If $x+(y\bmod g)\ge g$, every remainder of $y$ modulo $g$ is
+possible. Varying the remainder cycles through the group sums without
+changing any test of mass at most $b$. Using the first such size
+partitions these choices into complete blocks.
+
+If there is no such size then $x<g$ at every chosen size.
+Insert $0,g,\ldots,Mg$ extra copies independently at these $r$ types,
+then pad with parts of size one of a fixed color. The marks can be read
+off by division by $g$. For the kernel and negative data there are at most
+$(g+b+1)^{g(b+1)}$ choices, by bounding each multiplicity separately.
+Consequently
+\begin{equation}\label{eq:congruence}
+ (M+1)^r\left|L_{g,b}(q)-\frac{U_{g,b}(q)}g\right|
+ \le (g+b+1)^{g(b+1)}P_g\big(q+b+Mr(b+r+1)g\big).
+\end{equation}
+Taking $M=\lf{\sqrt q}$ keeps the shift $O_{g,b,r}(\sqrt q)$.
+Since $r$ can be arbitrarily large, for every fixed $h$ we obtain
+\begin{equation}\label{eq:relax}
+ L_{g,b}(q)=g^{-1}T_{g,b}(Y)P_g(q)+O_{g,b,h}(W_h(q)).
+\end{equation}
+
+\subsection{The order of a difference}
+
+There is a useful way to count the cancellation in a difference
+without differentiating the asymptotic formula. Let $R_A(s)$ be the
+number of colored partitions of $s$ excluding the types in a set $A$.
+For two types $u,v$ outside $A$ of sizes $j,j+1$, removing one copy
+gives
+\[
+ \Delta R_A(s)=R_{A\cup\{v\}}(s+1)-R_{A\cup\{u\}}(s).
+\]
+Iterate with one color and the disjoint pairs of sizes
+$(2,3),\ldots,(2h,2h+1)$. Each of the $2^h$ terms has $h$ absent
+types. Insert from zero to $M$ copies of each and pad with ones.
+The inserted copies are recognizable because the types were absent.
+This proves
+\begin{equation}\label{eq:difference}
+ (M+1)^h|\Delta^hP_g(s)|\le2^hP_g(N)
+ \quad\text{if}\quad s\ge2h+1,\quad N\ge s+h+Mh(2h+1).
+\end{equation}
+For fixed $t$ take $s=q+t$ and $M=\lf{\sqrt q}$. It follows from
+\eqref{eq:scale} that $\Delta^h P_g(q+t)=O_{g,h,t}(W_h(q))$.
+
+No cancellation between different orders can improve this bound.
+Indeed, $\Delta f=O(W_{j+1})$ implies $f=O(W_j)$ by summation.
+To check this, put $V(q)=e^{c\sqrt{gq}}q^{-\nu_g-j/2}$.
+Then $V\asymp W_j$ and
+$\Delta V(q)\sim(c\sqrt g/2)V(q)/\sqrt q\asymp W_{j+1}(q)$.
+Summing $|\Delta f|$ and telescoping $V$ proves the assertion.
+If a linear combination of $\Delta^iP_g$ through order $d$
+were $O(W_{d+1})$, its first nonzero coefficient, say at $i=j$,
+would give $\Delta^j P_g=O(W_{j+1})$. Summing $j$ times contradicts
+$P_g\asymp W_0$.
+
+\subsection{The coefficients and the truncation}
+
+For an integer Laurent polynomial $T$ we can successively subtract
+its value at $1$ and divide by $Y-1$. This gives
+\[
+ T(Y)=\sum_{j=0}^d [u^j]T(1+u)\,(Y-1)^j+(Y-1)^{d+1}V(Y)
+\]
+with $V$ again an integer Laurent polynomial. The last term applied to
+$P_g(q)$ is $O(W_{d+1})$ by \eqref{eq:difference}. To obtain a single
+array at all depths, it remains to see which defects can affect a given
+coefficient.
+
+For $b>0$ the full negative partition and the kernel together forbid
+one positive type of weight $b$. Denote that type by $t$. On the
+$g(b-1)$ types of weights $1$ through $b-1$, reflection $z\mapsto t-z$
+pairs each type with a complementary type. Each orbit forbids a pair,
+with two copies needed at a fixed point. Together with the singleton
+this gives at least
+\[
+ \rho_{g,b}=1+\ceil{g(b-1)/2}\ge r_b
+\]
+forbidden multisets on disjoint sets of types. Inserting up to
+$\lf{\sqrt q}$ copies of each gives the same saving as marking
+absences, since the number inserted can be recovered by removing
+whole copies. The precise bound \eqref{eq:marked} below applies also
+to the relaxed count. It gives $T_{g,b}(Y)P_g(q)=O(W_{\rho_{g,b}})$.
+The uniqueness argument just proved now forces
+$[u^j]T_{g,b}(1+u)=0$ for $j<\rho_{g,b}$.
+
+Thus, on putting $\rho_{g,0}=0$, we may define
+\begin{equation}\label{eq:coeff}
+ c_{g,j}=\frac1g [u^j]\sum_{\rho_{g,b}\le j}
+             (1+u)^b A_{g,b}\big((1+u)^{-1}\big).
+\end{equation}
+This proves integrality after multiplication by $g$. At defect zero the
+kernel is arbitrary and there are no forbidden positive types, so
+$A_{g,0}=N_g$. At defect one, a kernel with $r$ distinct subset sums
+forbids $r$ types of size one for each of the $g$ negative colors.
+After division by $g$ its contribution is
+$(1+u)(1-(1+u)^{-1})^r=u^r(1+u)^{1-r}$.
+Only the empty kernel has $r=1$. This gives $c_{g,0}=N_g/g$ and
+$c_{g,1}=1$.
+
+For example, at $g=1$, defect two forbids a part $2$ and two parts $1$
+for the negative partition $(2)$, and both a $1$ and a $2$ for the
+negative partition $(1,1)$. Hence
+\[
+ A_{1,2}(z)=(1-z^2)^2+(1-z)(1-z^2).
+\]
+Its contribution at degree two in \eqref{eq:coeff} is $4+2=6$.
+At defect three the only contribution of degree two comes from the
+negative partition $(3)$ with no positive ones. This excludes parts
+$1$ and $3$, giving $(1-z)(1-z^3)$ and contributing $3$.
+Indeed, if positive ones occur they have multiplicity at most two and
+both $2$ and $3$ are absent. The other negative partitions forbid
+all three sizes. These cases vanish to order at least three at $z=1$.
+Thus $c_{1,2}=9$.
+For the full table the largest defects needed for $g=1,\ldots,9$
+are respectively $7,3,2,1,1,1,1,0,0$.
+The program \lean{lean/verify\_rows.py} carries out these finite
+sums by merging choices with the same attainable subset pairs.
+
+\begin{proof}[Proof of the estimates in Theorem~\ref{thm:main}]
+Apply \eqref{eq:relax} and the Laurent expansion through $d_g$
+in \eqref{eq:local}. Since $\rho_{g,b}\ge r_b$, every nonzero
+contribution to \eqref{eq:coeff} for $j\le d_g$ is present.
+The total error for a given $g$ is
+$O_K(\ph(q) W_{d_g+1}(q))=O_K(R(n))$, since $\ph(q)\le\ph(n)$ and
+$g-1+2(d_g+1)\ge\ell$. Lemma~\ref{lem:loc} now gives
+\eqref{eq:expansion} for $E_K$. For $F_K$ use Lemma~\ref{lem:part}
+at each shift in each difference. Replacing $P_g$ by $B_{g,d_g}$
+costs $O_K(W_{d_g+1})$ before weighting, as required.
+At $K=0$ the partition estimate gives $a(n)\sim\ph(n)p(n)$, so
+division by $a(n)$ gives both relative estimates.
+\end{proof}
+
+
+\section{Why the local counts suffice}\label{sec:loc}
+
+The local description makes two demands on an atom. In a suitable
+quotient its centered weights must add to exactly one turn, and very
+little of that turn may be traversed backwards. Minimality alone gives
+neither conclusion in a prescribed quotient. We shall first find a
+quotient in which most of the atom looks like part of a partition.
+A typical such partition has so many subset sums that the remaining
+terms have little freedom. This second argument will also explain why
+we can afford to discard whole residue labels, however often they occur.
+
+\subsection{Concentration in a quotient}
+
+We begin with the source of the quotient. Distances in a cyclic group are
+measured using centered representatives.
+
+\begin{lemma}\label{lem:short}
+Let $D,N,v$ be positive integers with $2^D>N>1$. For any atom in $C_N$ there is
+a surjection onto some $C_p$, $p>1$, under which all but at most
+$2D^3v+1$ occurrences have distance at most $Dp/v$ from zero.
+\end{lemma}
+
+\begin{proof}
+We remove occurrences one at a time. Let $Y$ be the remaining support,
+and choose a maximal $T\subseteq Y$ with distinct subset sums.
+Then $|T|<D$, and every element of $Y$ is a signed sum of elements of
+$T$ with coefficients in $\{-1,0,1\}$. Indeed a collision on adjoining
+a new element must involve it on just one side.
+
+Consider the sum of $D$ independent choices of
+$\sum_{t\in T}j_t t$, $0\le j_t<v$. If any endpoint is missing,
+Fourier inversion at that endpoint forces the nontrivial characters
+to cancel the trivial character's contribution $v^{D|T|}$. The absolute
+contribution at frequency $u$ is
+\[
+ \prod_{t\in T}\left|\sum_{j=0}^{v-1}e^{2\pi i jut/N}\right|^D .
+\]
+Since $(N-1)2^{-D}<1$, some $u\ne0$ has every inner modulus greater
+than $v/2$. The geometric sum gives $|1-e^{2\pi iut/N}|\le4/v$,
+so the chord bound puts $ut$ within $N/v$ of zero. The signed span
+puts $uY$ within $DN/v$. Dividing by $\gcd(u,N)$ gives the required
+surjection.
+
+Suppose instead that all endpoints occur. Write $B$ for the subset
+sums of the removed occurrences, including zero, and put $b=|B|$.
+The function $\lambda(x)=|(B+x)\setminus B|$ is subadditive and
+has mean $b(N-b)/N$. Every group element is a sum of at most $A=D^2v$
+members of $Y$, with repetitions allowed. Hence some $y\in Y$ has
+$\lambda(y)\ge b(N-b)/(NA)$. Removing one copy of $y$ replaces $B$
+by $B\cup(B+y)$ and increases $b/(N-b)$ by a factor at least $1+1/A$.
+
+As long as two occurrences remain, $B$ misses the negative of either,
+by minimality. Thus the ratio stays between $1/N$ and $N$. If the
+original length exceeds $2DA+1$, then $2DA$ successive removals
+would increase the ratio by a factor at least $2^{2D}>N^2$.
+The missing endpoint must therefore occur earlier. For a shorter atom
+we may discard everything.
+\end{proof}
+
+There is a useful consequence for the support inside any subgroup of
+order $h$. The part there is either the whole atom or is zero-sum-free.
+In the latter case adjoin the negative of its sum to obtain an atom in
+the subgroup. A proper zero sum containing the new term would leave
+a nonempty zero-sum complement. Apply Lemma~\ref{lem:short} with
+$u=\lf{\sqrt h}+1$ in place of $v$ and $2^D>h$. At most $2Dh/u$
+distinct nonkernel labels are close to zero, counting all lifts.
+Repeat in the kernel, using the same $u,D$. Each step at least halves
+the order, whence the support inside the original subgroup has size at most
+\begin{equation}\label{eq:support}
+ 1+D(2D^3u+1+2Du)\le 6D^4u .
+\end{equation}
+
+\subsection{From a short interval to a positive partition}
+
+The following parameters leave room for two successive deletions.
+The first is small enough to handle concentration near a subgroup.
+The second may be larger, because its cost will be paid for by a
+partition estimate. Put $\e=10^{-5}$ and
+\[
+ \begin{gathered}
+ D=\lf{\log_2 n}+1,\quad v=\lf{n^{1/2-4\e}},\quad
+ m=\lf{n^{1/2-3\e}},\quad S=\lf{n^{1/2-\e}},\\
+ L_0=2D^3m+1,\qquad w=\lf{n^{3/10}},\qquad t=\lf{n^\e}.
+ \end{gathered}
+\]
+For the numerical application we record the comparisons used below.
+They all hold for sufficiently large $n$.
+\begin{equation}\label{eq:room}
+ \begin{gathered}
+ t\ge\max(10^4,D),\qquad t^{100000}\le n\le t^{100001},\\
+ 5D^3v\le m,\qquad 1000D^4w\le m,\qquad 17D^4m\le S,\\
+ n=hp,\quad v\le Dp\quad\Longrightarrow\quad h\le w^2 .
+ \end{gathered}
+\end{equation}
+
+\begin{lemma}\label{lem:dichotomy}
+Under \eqref{eq:room}, every atom in $C_n$ has at least one of the
+following properties.
+\begin{enumerate}
+\item In some oriented quotient $C_q$, deletion of at most $S$ distinct
+labels with all their copies leaves positive weights of sum at most $q$.
+\item All but at most $L_0$ distinct labels lie in a proper subgroup.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+If the support has size at most $S$, take the empty partition. Otherwise
+apply Lemma~\ref{lem:short} and put $n=hp$, $L=\lf{Dp/v}$. If $L=0$
+we have the second alternative. For $L\ge1$ lift the quotient multiplier
+to a unit of $C_n$ and work in the coordinates
+\[
+ \G=\Z\times C_h,\qquad (z,y)\longmapsto z+py\pmod n,\qquad |z|\le L .
+\]
+These coordinates are unique since $2L<p$. Discard the exceptional
+labels, the labels with $z=0$, and one further label to guarantee that
+every subset used below is proper. By \eqref{eq:support} and
+\eqref{eq:room} the cost is at most
+$2D^3v+2+12D^4w<m/2$ labels.
+
+Using at most one copy of each remaining label, we construct a set of subset
+sums containing a long interval with every possible lift in a suitable
+quotient. The interval may at first fill only a coset of a subgroup.
+We therefore work in stages, beginning with $\Gamma_0=\G$. At a
+stage all available labels lie in $\Gamma_0$. We shall spend a few
+of them to obtain a strip in a coset of some $\Gamma\le\Gamma_0$
+containing all unspent labels. If the inclusion is strict we repeat
+inside $\Gamma$. Equality puts the strip in the subgroup itself, since
+every selected sum lies in $\Gamma_0$.
+
+\paragraph{Size of a stage.}
+Write $Y$ for the available set and $s=|Y|$. We maintain $s\ge S/4$.
+Use
+\[
+ \lambda=t^{10},\quad B=128\lambda,\quad J=t^{180},
+ \quad M=t^{49920}.
+\]
+Here $M$ limits the number of labels spent, $B$ controls the density
+and $J$ will enlarge the interval. Indeed $v\ge t^{49996}$ gives
+$hL\le Dn/v\le t^{50006}$, while $4s\ge S\ge t^{49999}$. In particular
+\[
+ h(2L+1)\le\lambda s,\quad 100B^3J\le M,\quad 20BM\le s,\quad
+ 10B^3(L+1)<MJ/2 .
+\]
+Each inequality follows by substitution using $t\ge10^4$.
+
+\paragraph{Filling the vertical direction.}
+There are at least $s^2/(2L+1)\ge hs/\lambda$ ordered pairs in $Y$
+with the same first coordinate. Each vertical difference occurs at most
+$s$ times. The set $V$ of differences occurring at least $s/(2\lambda)$
+times is symmetric, contains zero and has size at least $h/(2\lambda)$.
+Write $H'=\langle V\rangle$ and $h_0=[C_h:H']\le2\lambda$.
+
+Every point of $H'$ is a sum of at most $6\lambda$ elements of $V$.
+In fact, along a shortest path from zero in the Cayley graph,
+the translates of $V$ at every third vertex are disjoint.
+For $A\subset H'$ the average of $|(A+y)\setminus A|$ over $H'$
+is $|A|(1-|A|/|H'|)$. By subadditivity some $y\in V$ increases $A$
+on adjoining $A+y$ by at least
+$\min(|A|,|H'|-|A|)/(12\lambda)$. Starting at $\{0\}$ we fill $H'$
+in at most $24\lambda D$ steps, first doubling the size and then
+halving the complement in blocks of $12\lambda$ steps.
+Realize each chosen difference by a fresh pair of labels. A used label
+rules out at most two pairs for any one difference, and
+$96\lambda D<s/(2\lambda)$. Choosing one endpoint per pair gives a
+translate of $\{0\}\times H'$ among the subset sums.
+
+\paragraph{Filling the horizontal direction.}
+Work modulo $\{0\}\times H'$, calling the second coordinate a color.
+We seek a progression with step $(d,0)$, $1\le d\le B^2$, and span
+greater than $10dh_0(L+1)$. Each weight and color has at most $h/h_0$
+preimages.
+
+If $2L+1\ge B$, divide the weights into consecutive bins of width $B$.
+Within each bin and color match unequal weights until no further pair
+is possible. The unmatched labels number at most
+$h((2L+1)/B+1)\le s/64$, since only one weight can remain per bin
+and color. Thus there are at least $s/4$ pairs, and $M$ of them have
+the same positive difference $d\le B$. Choosing one endpoint per pair
+gives a progression of span $Md$.
+
+If $2L+1<B$, some weight $z\ne0$ and color occur together at least
+$M$ times, since $(2L+1)h_0\le 2B\lambda$ and
+$s\ge t^{49999}/4$. Form $\lf{M/h_0}$ groups of $h_0$ such labels.
+Taking the first $i$ groups for $1\le i\le\lf{M/h_0}$ gives step $d=h_0|z|$ after
+reversal if needed, and span at least $M/2$. Both constructions use
+nonempty selections.
+
+If the span is still too short, then $L+1\ge M/(20B^3)$.
+Repeat the matching on unused labels in bins of width $BJ$,
+requiring differences at least $J$. Within a bin and color at most
+$J$ distinct unmatched weights survive. Thus
+$hJ((2L+1)/(BJ)+1)<s/4$ labels are unmatched, using
+$h(2L+1)\le\lambda s$ and the lower bound on $L+1$.
+Choose $M$ pairs and group equal differences $z$ in batches of $d$,
+losing fewer than $dBJ$ pairs. Switching endpoints in a batch gives
+a shift $dz\le dBJ<M/2$ divisible by $d$. The translated progressions
+overlap and the span increases by at least $(M-dBJ)J>MJ/2$.
+
+\paragraph{Aligning the strip.}
+The two selections together supply a full vertical coset of $H'$ at
+each step of the progression. In $Q=C_d\times(C_h/H')$ choose a
+remaining label whenever it increases the set of subset sums of the
+labels chosen in this last operation. After at most $|Q|$ choices
+all unspent labels project into the stabilizer of this set.
+Let $\Gamma$ be the preimage of the stabilizer in $\G$.
+Each stabilizer element is a subset sum, since the set contains zero,
+and has a representative of horizontal magnitude at most $|Q|L$.
+
+Add these representatives to the progression and trim $|Q|L$ at each
+end. This gives every point of a coset of $\Gamma$ in the remaining
+interval. Indeed subtract the representative of the required difference
+in $Q$ and use the full vertical coset at the resulting step.
+The interval still has width greater than $2(L+1)+2d$.
+Both the vertical subgroup and the step modulo that subgroup came
+from differences of sums in $\Gamma_0$. Hence $\ker(\G\to Q)$,
+and therefore $\Gamma$, lie in $\Gamma_0$.
+
+Every strict inclusion at least doubles the index in $\G$, which is
+at most $|Q|\le B^3<2^D$. Thus within $D$ stages we have equality.
+A stage spends at most $8M$ labels, and $8DM<m/2$ by
+$m\ge t^{49997}$. Together with the initial deletion this proves
+the claimed bound on $s$ throughout. If the final $\Gamma$ maps to
+a proper subgroup of $C_n$, fewer than $m$ labels escape it.
+
+\paragraph{Reading the strip in the final quotient.}
+Suppose now that $\Gamma$ maps onto $C_n$. Write $\nu\Z$ for its
+horizontal projection and $g$ for the order of its vertical kernel.
+Then $\nu\mid d$. The kernel of $\G\to C_n$ is generated by $(p,-1)$.
+If its intersection with $\Gamma$ is generated by $r(p,-1)$, then
+$z\mapsto z/\nu$ induces a surjection $C_n\to C_q$ with $q=rp/\nu$.
+The $g$ points at each compatible level map bijectively to the fiber,
+so $gq=n$. This is an oriented quotient, since a unit modulo $q$
+lifts to a unit modulo $n$ by the Chinese remainder theorem.
+
+The strip is now in $\Gamma$ itself. It cannot include level zero,
+since its representations are nonempty and miss the reserved label.
+After a possible sign change its levels in units of $\nu$ contain an
+interval $[a,u]$ with
+\[
+ 1\le a\le u\le 8ML/\nu<q,\qquad
+ u-a\ge L/\nu,\qquad ag\le 8MhL\le m^2 .
+\]
+Here we used the width after trimming and the fact that each final
+representation spends at most $8M$ labels.
+The remaining labels, now taken with all their multiplicities, have
+centered weights of magnitude at most $L/\nu$. If their positive mass
+reached $q-u$, its first crossing would lie in $[q-u,q-a]$.
+The strip supplies a subset with the opposite sum, including the
+required lift. This contradicts minimality. The same argument at the
+first crossing of negative magnitude $a$ bounds the negative mass by
+less than $a$.
+
+It remains to delete the negative labels and the labels of weight zero.
+With $b_0=\ceil{\sqrt{a/g}}$ the former number at most
+$(b_0-1)g+a/b_0\le2\sqrt{ag}\le2m$, by separating the magnitudes
+below $b_0$. The latter number at most $12D^4w$, by
+\eqref{eq:support} and $g\le h\le w^2$. Together with the labels
+already spent this is less than $S$, proving the first alternative.
+\end{proof}
+
+\subsection{A partition that determines the total weight}
+
+We now have a positive subpartition of mass $s\le q$ in an oriented
+quotient, up to $S$ labels. It need not have mass $q$, and the discarded
+labels need not be small. Both problems are resolved by the same
+property of a typical colored partition. Put
+\[
+ \eta=\e/4,\qquad H_g=\lf{n^{1/2-\eta}/g},\qquad K_g=6H_g .
+\]
+For fixed $g$ in the following argument write $H=H_g$.
+
+\begin{lemma}\label{lem:core}
+Suppose $H\ge2$, $12H<q$ and $q+18H\le2s$. Assume that no part
+of the positive subpartition exceeds $gH^2$ and that fewer than
+$(H-1)g$ of the $6Hg$ types through weight $6H$ occur less than twice.
+Then its subset sums contain all lifts of every weight in
+$[K_g,s-K_g]$. The whole atom has centered sum $q$ and defect $b<K_g$.
+\end{lemma}
+
+\begin{proof}
+Reserve one copy of every type occurring at least twice through $6H$.
+For $2H\le j\le10H$ pair the $H-1$ consecutive weights starting
+at $\max(1,j-6H)$ with their complements to $j$. The left weights
+are below $j/2$, and all weights lie between $1$ and $6H$.
+Each pair gives $g$ disjoint pairs of types for any specified lift of
+$j$. Fewer than $(H-1)g$ missing types leave at least one such pair
+among the reserved copies.
+
+The second copies extend this interval to the right, one part at a
+time, because each step is at most $6H$. They add at least $gH^2$
+in mass, by counting the available types between $H$ and $6H$.
+All remaining parts can now be added the same way. If the reserved
+mass is $w'$, the interval reaches $10H+s-w'$. Taking complements
+reflects the interval about $s/2$, preserving all lifts. The two
+intervals overlap by $2w'\le s$.
+
+An extra positive subsum in $[q-s+K_g,q-K_g]$ or a negative subsum
+of magnitude in $[K_g,s-K_g]$ would now close a proper zero sum.
+Each individual magnitude is at most $q/2\le s-K_g$.
+So each extra positive part is below $q-s+K_g$ and each negative
+magnitude below $K_g$. Neither total can cross its respective lower
+endpoint, since $2(q-s+K_g)\le q-K_g$ and $3K_g\le s$.
+The whole centered sum is thus a multiple of $q$ strictly between
+zero and $2q$, as required.
+\end{proof}
+
+Call an error negligible if it is $O_A(Z(n)n^{-A})$ for every fixed
+$A>0$. To count failures of Lemma~\ref{lem:core}, we may charge
+$\ph(n)n^{3S}$ for each $g\mid n$ and $s\le q$. This allows the
+orientation and a padded list of deleted labels with multiplicities,
+each at most $n$. We compare the remaining partition count with
+$e^{t_gs}\mathcal P(t_g)^g$ from \eqref{eq:euler}.
+If $H<2$, then $g>n^{1/2-\eta}/2$ and
+$gD(t_g)\gg\min(g,\sqrt n)$. For $H\ge2$ we have $H/q\le n^{-1/2-\eta}$,
+so failure of the mass condition implies $s\le3q/4$ for large $n$.
+These two cases save respectively $\gg n^{1/2-\eta}$ and $\gg\sqrt n$
+in the exponent.
+
+Within the mass window, failure costs at most a factor
+\begin{equation}\label{eq:failed}
+ 2^{6gH}(12t_gH)^{(H-1)g}+n\exp(-t_g gH^2)
+\end{equation}
+times the comparison product. In fact limiting a type of weight $j$
+to one copy replaces its geometric series by the first two terms,
+a ratio $1-e^{-2jt_g}\le12Ht_g$. For an oversized part require one
+copy of its type and sum over at most $gq$ types. Since
+$gH\asymp n^{1/2-\eta}$ in this range, the savings in the exponent
+are $\gg n^{1/2-\eta}\log n$ and $\gg n^{1/2-2\eta}$. Both dominate
+$3S\log n$ because $2\eta<\e$. Thus the total failure count is negligible.
+
+\subsection{Why almost every retained record is unique}
+
+Put $k=\lf{n^{9/50}}$, $J=4k^2$ and $C=k^3$. Reject a retained
+record if it has a positive part above $C$ or at least $k^2$ absent
+types among the $gJ$ types through weight $J$. For each fixed $g,b$
+the loss relative to $e^{t_g(q+b)}\mathcal P(t_g)^g$, before counting
+the kernel and negative parts, is at most
+\begin{equation}\label{eq:dup}
+ 2^{gJ}(t_gJ)^{k^2}+n e^{-t_g C}.
+\end{equation}
+This follows as in \eqref{eq:failed}, now excluding even the first
+copy. Since $t_gJ\ll_g n^{-7/50}$ and $t_gC\gg n^{1/25}$,
+all rejected records together are negligible. Indeed the retained
+$g,b$ range over a fixed finite set, and the kernel and negative
+multiplicities have boundedly many choices.
+
+Call the unrejected records regular. Suppose two regular records of the
+same atom have quotient orders $q,q'$. We may assume $g,g',b,b'\le k$
+and $100k^5\le n$, so $q,q'\ge100k^4$. More than $J-k^2$ weights through $J$ have every lift present
+in the first record. If $g>1$, two labels there differ by $q$.
+Their weight difference $z$ in the second record satisfies $q'\mid gz$
+and $|z|\le2C$, since negative magnitudes are bounded by the defect.
+As $2gC<q'$, we have $z=0$. Thus $q'\mid q$, which also holds if
+$g=1$. Symmetry gives $q'=q$.
+
+The change of orientation is multiplication by a unit $u$ modulo $q$.
+For each $1\le j\le k^2$ two of the weights with all lifts present
+differ by $j$, since deleting fewer than $k^2$ weights destroys fewer
+than $2k^2$ of the $J-j$ pairs. Consequently $uj$ has a representative
+of magnitude at most $2C$. Consecutive representatives differ by the
+same integer representative of $u$, since $6C<q$. Its magnitude is
+therefore at most $2C/k^2$. Multiplication by it does not wrap any
+occupied weight around the circle, since $4C^2<k^2q$. Both centered
+totals are $q$, forcing this integer to be one. The records coincide.
+
+\subsection{Paying for a negative part}
+
+For the atoms supplied by Lemma~\ref{lem:core} we still have to bound
+all omitted records, those with $g-1+2r_b\ge\ell$. There is a useful
+distinction between a large kernel and a large defect. The product
+estimate already penalizes the former. For the latter we exploit the
+many ways a negative subsum could have been cancelled.
+
+Fix the negative and kernel parts. They have at most $4^gP_g(b)$
+choices, since the kernel multiset is zero-sum-free and hence has
+length below $g$ by distinct partial sums. For $b>0$ the reflection argument in
+Section~\ref{sec:profiles} gives at least $\rho_{g,b}$ forbidden
+multisets of mass $b$ with disjoint supports. Choose any
+$r\le\rho_{g,b}$ of them, in particular $r=r_b$.
+Insert zero through $M$ copies of each into the
+positive partition. The multiplicities inserted are recoverable by
+removing as many complete copies as possible. Pad to a fixed mass with
+parts of sizes $b+1,b+2$, which do not touch the marks. This is
+possible for every deficit at least $(b+1)^2$, by division by $b+1$.
+Once the marks are known the deterministic padding can also be removed.
+Thus the unweighted count, even with the final congruence removed, is at most
+\begin{equation}\label{eq:marked}
+ 4^gP_g(b)\frac{P_g(q+b+(b+1)^2+Mrb)}{(M+1)^r}.
+\end{equation}
+For $b=0$ use $4^gP_g(q)$. Here $b<K_g$ ensures $2b<q$ and $b+2<q$
+uniformly for large $n$.
+
+First choose $M=\lf{n^{\eta/2}}$ and $r=r_b$. Since $H_g\ge2$ and
+$gb\le6n^{1/2-\eta}$, we have
+\[
+ gD(t_g)\gg\eta g\log n,\qquad
+ t_g\bigl(b+(b+1)^2+Mr_b b\bigr)\ll n^{-\eta/2}b\quad(b>0).
+\]
+The denominator saves at least $(\eta b/4)\log n$ in the exponent,
+whereas $\log(4^gP_g(b))\le g\log4+c\sqrt{gb}=O(g+b)$.
+By \eqref{eq:euler} the count for each pair is at most
+$Z(n)n^{-\delta(g+b)}$ for some fixed $\delta>0$, including $b=0$.
+Choose $A_0$ with $\delta A_0\ge\ell+4$. Even allowing $n^2$ pairs
+and weight $n$ each, the contribution for $g+b>A_0$ is
+$O(Z(n)n^{-\ell-1})=O(R(n))$.
+
+For the finitely many remaining pairs take $M=\lf{\sqrt q}$.
+The shift in the partition argument is $O_{g,b}(\sqrt q)$.
+Lemma~\ref{lem:part} and $\ph(q)\le\ph(n)$ give a weighted bound
+\[
+ \ll_{g,b}\ph(n)p(n)n^{-(g-1)/4-r_b/2}.
+\]
+The condition $g-1+2r_b\ge\ell$ makes this $O(R(n))$.
+
+\subsection{Descent to proper subgroups}
+
+\begin{proof}[Conclusion of the proof of Lemma~\ref{lem:loc}]
+The regular retained records contribute at most once per atom.
+Apart from the negligible failures, every atom outside the subgroup
+alternative yields a record with $b<K_g$. We have just bounded the
+ones omitted from $L(n)$.
+
+For a proper subgroup of order $j$, encode the part inside it by
+an atom of $C_j$ and an optional closing entry as in the proof of
+\eqref{eq:support}. A padded list records the labels outside and their
+multiplicities. Allowing $n$ choices each for the subgroup, orientation
+and closing information gives, with $e_n=3L_0+3$,
+\begin{equation}\label{eq:descent}
+ |a(n)-L(n)|\le O_K(R(n))+n^{e_n}\max_{1\le j\le n/2}a(j).
+\end{equation}
+Since $e_n\log n=o(\sqrt n)$, for every fixed $A>0$ we eventually have
+$n^{e_n}Z(\lf{n/2})\le n^{-A}Z(n)$.
+First take $K=0$. Then $L(n)=\ph(n)L_{1,0}(n)\le\ph(n)p(n)=O(Z(n))$.
+Strong induction gives $a(n)\le C_0 Z(n)$, taking $C_0$ large enough
+to cover the initial interval and twice the constant for the
+nonrecursive terms. The recursive term costs at most $C_0 Z(n)/2$.
+Returning to arbitrary $K$ and taking $A=\ell+1$ now absorbs that
+term into $O_K(R(n))$.
+\end{proof}
+
+
+\section{Arithmetic of the expansion}\label{sec:period}
+
+The exponent of the first neglected term is easiest to see after
+separating the powers of $n$ from the dependence on its divisors.
+Write $x=n^{-1/4}$ and
+\[
+ w_g(n)=
+ \begin{cases}\ph(n/g)/\ph(n)&g\mid n,\\0&g\nmid n,\end{cases}
+ \qquad D_g=g\rad(g),
+\]
+where $\rad(g)$ is the product of the distinct prime divisors of $g$.
+The totient formula reads
+\begin{equation}\label{eq:weight}
+ w_g(gq)=\frac1{\ph(g)}\prod_{p\mid\gcd(g,q)}(1-1/p),
+\end{equation}
+with $p$ running over primes. In particular $D_g$ is a period of $w_g$.
+
+\begin{theorem}[Periodic coefficients]\label{thm:period}
+There is a unique sequence of periodic real functions $C_k$ on the
+positive integers such that, for every fixed $K\ge0$,
+\begin{equation}\label{eq:period}
+ \frac{a(n)}{M(n)}=\sum_{k=0}^K C_k(n)x^k+O_K(x^{K+1}).
+\end{equation}
+Here $C_0=1$ and every $C_k$ with $k\ge1$ is nonconstant.
+Put $L_*=\lcm(1,\ldots,K+1)$ and $Q=L_*\rad(L_*)$.
+The least common period through degree $K$ is $Q$, and
+\[
+ (C_0(n),\ldots,C_K(n))=(C_0(m),\ldots,C_K(m))
+ \quad\Longleftrightarrow\quad \gcd(n,Q)=\gcd(m,Q).
+\]
+\end{theorem}
+\leanref{\lean{Power.canonical}, \lean{Power.Local.common\_period\_iff}, \lean{Power.Local.prefix\_gcd\_iff}}
+
+\subsection{A triangular change of coefficients}
+
+For a fixed number $g$ of colors put $y=q^{-1/2}$. Define $u_{g,j}$ by
+the expansion
+\begin{equation}\label{eq:utaylor}
+ \frac{q^{\nu_g}}{Z(gq)}
+ \sum_{i=0}^d c_{g,i}\Delta^i P_g(q)
+ =\sum_{j=0}^d u_{g,j}y^j+O_{g,d}(y^{d+1}).
+\end{equation}
+To obtain it, apply Lemma~\ref{lem:part} through degree $d$ at the
+finitely many shifts $q+s$. For example, with $H=\pi\sqrt g/6$ and
+$V=24+(24s-g)y^2$, the exponential at this shift becomes
+\[
+  \frac{e^{X(g,q+s)}}{Z(gq)}
+   =\exp\!\left(\frac{H(24s-g)y}{\sqrt V+\sqrt{24}}\right).
+\]
+The other factors after normalization are a constant times $V^{-\nu_g}$
+and a polynomial in $y/(H\sqrt V)$. All are analytic at $y=0$.
+Increasing $d$ by one adds a term of order $O_{g,d}(y^{d+1})$ by
+\eqref{eq:difference}. Thus the coefficients already obtained are
+unchanged. At $y=0$ every shift has the same leading constant, so
+$u_{g,0}=c_{g,0}A_g$.
+
+Now $y=\sqrt g\,x^2$ on multiples of $g$. Dividing a row by $M(n)$
+multiplies the left side of \eqref{eq:utaylor} by
+$w_g(n)g^{\nu_g}x^{g-1}/A_1$. Inserting \eqref{eq:utaylor} into
+Theorem~\ref{thm:main} gives \eqref{eq:period} with
+\begin{equation}\label{eq:triangular}
+ C_k(n)=\sum_{\substack{g\ge1,\ j\ge0\\g-1+2j=k}}
+       b_{g,j}w_g(n),\qquad
+ b_{g,j}=\frac{g^{\nu_g+j/2}}{A_1}u_{g,j}.
+\end{equation}
+The important feature of this transformation is its positive diagonal,
+\[
+ b_{g,0}=g^{\nu_g}c_{g,0}A_g/A_1
+        =c_{g,0}\,g^{(g+2)/2}24^{-(g-1)/4}>0.
+\]
+Uniqueness in \eqref{eq:period} follows by subtracting two expansions
+and dividing by the lowest power at which their coefficients differ.
+The resulting periodic coefficient tends to zero, hence vanishes.
+
+\begin{proof}[Proof of Theorem~\ref{thm:first}]
+The first two diagonal entries are $1$ and $\kappa$.
+Thus $C_0=1$ and $C_1=\kappa w_2$, giving the three stated cases.
+At degree two there is a constant and a positive multiple of $w_3$.
+For the denominator $\ph(n)p(n)$, Lemma~\ref{lem:part} gives
+$\ph(n)p(n)/M(n)=1+d x^2+O(x^4)$ with constant $d$.
+Changing the denominator therefore subtracts only a constant from
+$C_2$. For either normalization the second coefficient varies with $n$.
+\end{proof}
+
+\subsection{Periods and the first omitted divisor}
+
+To prove sharpness for a single formula we must exclude cancellation
+among its remaining divisors. The following observation does this
+without computing the coefficients of lower rows.
+
+\begin{lemma}\label{lem:lcm}
+The least positive period of a finite linear combination
+$\sum_g v_gw_g$ is the least common multiple of the $D_g$ with $v_g\ne0$,
+with the empty least common multiple equal to one.
+\end{lemma}
+\leanref{\lean{Power.periodic\_sum\_iff}}
+\begin{proof}
+Call the indices with $v_g\ne0$ active. Let $P$ be any period, and let
+$r$ be the least positive integer for which all active $D_g$ divide
+$rP$. If $r>1$, choose a prime $p\mid r$ and put $m=rP/p$.
+Every active $g$ divides $m$. Indeed $g\rad(g)\mid pm$, and if $p\mid g$
+the radical supplies the extra factor $p$.
+
+Choose the least active $g$ for which $D_g\nmid m$. Along $g+tm$,
+$t\ge0$, only divisors of $g$ are active in the sum, since every
+active index divides $m$. All proper active divisors of $g$ already
+have period $m$. As $m$ is a multiple of $P$, it follows that
+$w_g(g+tm)=w_g(g)$ for every $t$. Write $m=gb$. If a prime
+$p'\mid g$ does not divide $b$, choose $t$ with $p'\mid1+tb$.
+Then \eqref{eq:weight} makes $w_g(g+tm)$ strictly smaller than
+$w_g(g)$, a contradiction. Hence $D_g\mid m$, contrary to its choice.
+We have $r=1$, and the converse follows from \eqref{eq:weight}.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:period}]
+By \eqref{eq:triangular} and Lemma~\ref{lem:lcm}, every period of
+$C_k$ is divisible by $D_{k+1}$. This proves nonconstancy for $k>0$.
+The least common period is $\lcm_{g\le K+1}D_g=Q$, since each prime in
+$L_*$ acquires exactly one extra power. The triangular transformation
+is invertible, so equality of coefficient vectors is equivalent to
+equality of all the weights through $K+1$.
+The weights depend only on $\gcd(n,Q)$ by \eqref{eq:weight}.
+Conversely, if $p^e$ is the largest power of $p$ at most $K+1$,
+then for $1\le i\le e$ the three possible values of $w_{p^i}(n)$ are
+$0$, $1/\ph(p^i)$ and $1/p^i$, according as the valuation of $n$
+at $p$ is less than, equal to, or greater than $i$.
+These determine the valuation up to $e+1$, exactly its cap in $Q$.
+\end{proof}
+
+\begin{proof}[Sharpness in Theorem~\ref{thm:main}]
+Fix $U=E_K$ or $F_K$. Expand $U/M$ one degree further, leaving its
+rows and truncation depths unchanged. The Taylor argument above
+applies also to a fixed elementary truncation. By uniqueness, the
+coefficients through degree $K$ agree with those of $a/M$.
+At degree $K+1$, subtraction gives a periodic function $R_U$ with
+\[
+       n^{(K+1)/4}\frac{a(n)-U(n)}{M(n)}=R_U(n)+o(1).
+\]
+The term $b_{K+2,0}w_{K+2}$ survives intact, since $U$ contains no
+row $K+2$. Lemma~\ref{lem:lcm} makes every period of $R_U$ a multiple
+of $D_{K+2}$. In particular $R_U$ is nonconstant. Since $a/M\to1$,
+the claimed little-oh improvement is impossible for either formula.
+\end{proof}
+
+\paragraph{Two consequences for the nine rows.}
+At both $K=8$ and $K=9$ the period is
+$529\,200=2^4 3^3 5^2 7^2$, but there are just $180$ coefficient vectors,
+one for each divisor. At degree nine the possible rows are
+$2,4,6,8,10$. On $n_0=2100t+10$ and $n_1=2100t+22$ the weights at
+$4,6,8$ vanish and $w_2$ agrees. The values of $w_{10}$ are $1/4$
+and zero. Hence for both $U=E,F$,
+\[
+        R_U(n_0)-R_U(n_1)=b_{10,0}/4>0 .
+\]
+This exhibits the same obstruction to a better exponent in both cases.
+
+Now delete only the ninth row of $F$ and call the result $F_{<9}$.
+The lost term is of degree eight. Using $c_{9,0}=95/3$ and
+\eqref{eq:weight} gives
+\[
+ n^2\frac{a(n)-F_{<9}(n)}{a(n)}
+ =\begin{cases}
+  0 & 9\nmid n,\\
+  207765/128 & 9\mid n,\ 27\nmid n,\\
+  69255/64 & 27\mid n
+ \end{cases}
+ +o(1).
+\]
+Thus for all sufficiently large $n$ the eight-row truncation satisfies
+the strict relative bound $1/n^2$ exactly when $9\nmid n$
+(Lean: \lean{SecondOrder.eight\_target\_iff}).
+
+\paragraph{Distribution of the coefficients.}
+Let $\mathbf C=(C_0,\ldots,C_K)$ and let $\mathbf Y$ have coordinates
+$Y_k=x^{-k}(a/M-\sum_{i<k}C_i x^i)$. Then $\mathbf Y-\mathbf C\to0$.
+Every class modulo $Q$ supplies a limit, and every subsequential limit
+is obtained this way. Counting the classes with a given gcd shows that,
+for every continuous $f\colon\mathbb R^{K+1}\to\mathbb R$,
+\[
+ \lim_{N\to\infty}\frac1N\sum_{n\le N}f(\mathbf Y(n))
+ =\frac1Q\sum_{d\mid Q}\ph(Q/d)f(\mathbf C(d)).
+\]
+Indeed $f(\mathbf Y(n))-f(\mathbf C(n))\to0$ on each of the finitely
+many classes. For $k=1$ the three limiting values $0,\kappa/2,\kappa$
+occur with respective frequencies $1/2,1/4,1/4$.
+The supplement, \S11.4, gives the least period on any arithmetic progression.
+
+\section{Increasing the order and recovering integers}\label{sec:adaptive}
+
+The constants in Theorem~\ref{thm:main} depend on $K$. One cannot
+simply substitute a growing function of $n$ for $K$. Instead we can
+compare each new estimate with earlier ones whose accuracy is already
+known asymptotically.
+
+\begin{proposition}\label{prop:adaptive}
+Let $B(n)$ be any nonnegative integer cap tending to infinity.
+Test $j=0,1,\ldots,B(n)$ in order, accepting $j$ if
+\begin{equation}\label{eq:test}
+       n^r |E_j(n)-E_{4r}(n)|\le E_0(n)
+       \qquad(0\le r\le\lf{j/4},\ r\in\Z).
+\end{equation}
+Stop at the first failure and write $J(n)$ for the last accepted order.
+Then $J(n)\to\infty$ and for every fixed real $\alpha$,
+\[
+         \frac{|a(n)-E_{J(n)}(n)|}{a(n)}=o(n^{-\alpha}).
+\]
+\end{proposition}
+\leanref{\lean{Adaptive.sound}, \lean{Adaptive.rational}, \lean{Adaptive.joint}}
+\begin{proof}
+Order zero always passes. For each fixed $j\ge4r$, Theorem~\ref{thm:main}
+bounds both errors relative to $E_0$ by $O_j(n^{-r-1/4})$.
+Thus every fixed initial segment eventually passes.
+Now fix an integer $r>\max\{\alpha,0\}$. Once $J(n)\ge4r$,
+\eqref{eq:test} bounds the absolute error by
+$|a(n)-E_{4r}(n)|+E_0(n)n^{-r}$. Dividing by $a(n)\sim E_0(n)$
+gives $O_r(n^{-r})$, as desired.
+\end{proof}
+
+The test uses only rational arithmetic at the current input.
+The proof works for any divergent order below $J(n)$.
+One can require the same tests for $F_j$ and
+$M\sum_{k\le j}C_kx^k$ against $E_{4r}$ to obtain a common order for all
+three formulas, now using real comparisons.
+
+Even such small relative errors leave open the question of rounding.
+For the rule \eqref{eq:test} there is a simple obstruction.
+
+\begin{proposition}
+If $p\ge256$ is prime and $p\equiv1\pmod4$, then every accepted order
+$j$ at input $p$ satisfies $|a(p)-E_j(p)|>1-1/p$.
+\end{proposition}
+\leanref{\lean{Rounding.odd}, \lean{Rounding.accepted}, \lean{Rounding.infinitely\_often}}
+\begin{proof}
+Choose $u^2=-1$ in $\mathbb F_p$. Multiplication by $u$ permutes the
+atoms in orbits of size $1,2$ or $4$. A fixed atom containing a nonzero
+$x$ would contain $x,ux,-x$, making the pair $x,-x$ a proper zero sum.
+Only $\{0\}$ is fixed, so $a(p)$ is odd.
+
+If $j+1<p$ only the first row contributes, and $E_j(p)$ is an integer
+multiple of $p-1$ by \eqref{eq:coeff}. For larger $j$ put
+$r=\lf{(p-2)/4}$. Then $4r+1<p$, so $E_{4r}(p)$ is even, and
+\eqref{eq:test} gives
+\[
+       |E_j(p)-E_{4r}(p)|\le(p-1)P_1(p)p^{-r}<1/p .
+\]
+Here $P_1(p)\le Z(p)$ and $c\sqrt p<3p/16<(r-2)\log p$ for
+$p\ge256$. The distance from the odd integer $a(p)$ follows.
+\end{proof}
+
+Such primes are unbounded, since each prime factor of $(m!)^2+1$
+for $m\ge2$ exceeds $m$ and admits a square root of $-1$.
+This proves failure of nearest-integer recovery for every choice of cap.
+
+\subsection{What the effective estimate can compute}
+
+The scale of Theorem~\ref{thm:effective} makes it more useful to compute
+a leading block of digits than to print the entire count.
+For $n=11^k$ with $k\ge1$, only the first row occurs in $F$.
+Set $d=1/\sqrt n$, $u_j=j-1/24$ and $r_j=\sqrt{1+u_jd^2}$.
+Expanding the differences gives weights
+$(v_0,\ldots,v_4)=(441,-1813,2805,-1932,500)$.
+Since $\ph(n)=10n/11$ and the polynomial for one color is $1-1/X$,
+rationalizing $\sqrt{n+u_j}-\sqrt n$ gives
+\begin{equation}\label{eq:stable}
+ \frac{F(n)}{Z(n)}
+ =\frac{5\sqrt3}{66}\sum_{j=0}^4 v_j
+     \exp\!\left(\frac{cu_jd}{1+r_j}\right)
+     \frac{1-d/(cr_j)}{1+u_jd^2}.
+\end{equation}
+The large common exponential has disappeared. For any $n$ in the
+range of Theorem~\ref{thm:effective}, approximating $F(n)/Z(n)$ to
+relative error at most $1/(4n^2)$ gives, after rescaling, relative error
+less than $1/n^2$ with respect to $a(n)$. This follows from the triangle
+inequality and $F(n)/a(n)<1+1/(4n^2)$.
+
+For example, at $n=11^{4\,000\,000}$ a directed interval computation
+using \eqref{eq:stable} gives the first 25 digits of $a(n)$ as
+$3024881436079007295439796$. The number of digits itself has
+$2\,082\,786$ digits. The files in \repo{asymptotics/demo} give the
+interval, the complete digit count and the calculation. Lean proves
+\eqref{eq:stable}, the rescaling step and the membership of this $n$ in
+the range (\lean{Low.stable\_eleven}, \lean{Trim.scaled},
+\lean{Trim.demo\_range}). The programs and their numerical outputs are
+separate from the formal proof.
+
+\section{Exact values}\label{sec:exact}
+
+The asymptotic results do not determine $a(n)$ exactly at any given $n$
+(Section~\ref{sec:adaptive}). We computed $a(n)$ exactly for every
+$n\le\ExactTarget$ by an enumeration that is independent of the
+asymptotic analysis. The full table is \lean{data/values.csv} in the
+repository (see \emph{Code and data availability}); the method and the proofs
+of the reductions it uses are in \lean{enumeration/METHOD.md} and
+\lean{enumeration/PROOFS.md}. Table~\ref{tab:exact} lists selected
+values. At the time of writing, \ExactStatus. In the data file the
+column \lean{m} is the group order and \lean{F} is $a(m)-1$, which
+excludes the singleton $\{0\}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Selected exact values. Values for $n\le39$ are in the OEIS,
+and $n=64$ and $125\le n\le128$ were known from an independent
+implementation. A star marks a value with a single source in the
+\lean{verified\_by} column of \lean{data/values.csv}.
+\ExactDraftNote}\label{tab:exact}
+\smallskip
+\small\ExactValuesTable
+\end{table}
+
+\paragraph{Closing a zero-sum-free multiset.}
+Removing one copy of the largest residue from an atom leaves a
+zero-sum-free multiset $S$ whose closing label $-\sigma(S)$ is at least
+$\max S$. Conversely every such $S$ closes to exactly one atom
+(supplement, Theorem~E; Lean: \lean{DeepExact.correct},
+\lean{FastExact.correct}). The search builds $S$ in nondecreasing order
+and never searches for the closing label. Its state is the bitmask $N(S)$
+of negated subset sums, including $0$. A label $b$ may be added exactly
+when $b\notin N(S)$, and then $N(S\cdot b)=N(S)\cup(N(S)-b)$, one
+rotation and one OR. A leaf is a node whose closing label is at least
+the last label used.
+
+\paragraph{Orbits and two canonical rules.}
+The unit group acts on atoms. Let the pivot $d(T)$ be the least value of
+$\gcd(x,n)$ over $x\in T$. Within each pivot class the search keeps
+only atoms in which $d$ is a most frequent label of gcd $d$. The
+\emph{ratio rule} then also requires that the least label of $T$ in
+$d\Z/n\Z$ other than $d$ be the least value of
+$d\cdot\bigl((y/d)(x/d)^{-1}\bmod n/d\bigr)$, where $x$ runs over the most
+frequent labels of gcd $d$ and $y\ne x$ over the labels of $T$ in
+$d\Z/n\Z$. Each kept atom $T$ has an integer weight
+$N(T)\le40$ computed at the leaf, and
+\[
+ a(n)-1=\sum_{d\mid n,\ d<n}\ph(n/d)\sum_{T\in E_d}\frac1{N(T)} .
+\]
+The \emph{top rule} drops the ratio condition and uses the number of most
+frequent labels as weight. The two rules share no weight code and
+must agree. Sums are kept as integers scaled by $\lcm(1,\ldots,40)$ in
+128-bit arithmetic, and a run aborts unless the total is an integer. A
+dead-end filter removes labels that provably lead to no leaf; it changes
+only the node count.
+
+\paragraph{The subgroup chain.}
+For composite $n$ choose a prime $p\mid n$ and the subgroup
+$H=p\Z/n\Z$. Split an atom as $O\cup E$ with $O$ outside $H$ and $E$
+inside. The number of completions $E$ of $O$ depends only on
+$(N(O)\cap H,\sigma(O))$ read in $H\cong\Z/(n/p)\Z$ (supplement,
+\S\S12.1--12.2; Lean: \lean{Memo.split\_map}). These keys are
+canonicalised under the units of $H$, equal keys merge in a hash table,
+and each distinct key is searched once, again splitting at a prime of
+$n/p$. Thus
+\[
+ a(n)-1=\bigl(a(n/p)-1\bigr)+B(n)+\sum_O G_{n/p}\bigl(N(O)\cap H,\sigma(O)\bigr),
+\]
+with $B(n)$ the atoms avoiding $H$ and $O$ running over orbit
+representatives with their weights. Hash slices bound the memory.
+
+\paragraph{Prime orders: first gaps and peak ratios.}
+For prime $n=p$ there is no subgroup. Reading the labels of an atom in
+increasing order, the longest prefix whose subset sums fill an interval
+$[0,U]$ is unique, and the suffix depends on the prefix only through
+$U$ (supplement, \S12.3; Lean: \lean{Prefix.unique\_split},
+\lean{Prefix.merge}). Complete prefixes are therefore aggregated by a
+dynamic program, and one shared suffix search is run for each $U$.
+Normalising a most frequent label to $1$ needs a symmetric rule to
+choose among tied peak labels. The \emph{peak-ratio rule} keeps the
+pivots that minimise the least ratio $y/x$ modulo $p$ to another tied
+peak label $y$, and gives the atom the weight $(p-1)/w$, where $w$ is
+the number of such pivots (supplement, \S12.4; Lean:
+\lean{Ratio.prime\_weighted}, \lean{Ratio.edges\_union}). A counterexample
+at $p=43$ shows that the tie count alone does not decide this rule
+(\lean{Ratio.obstruction}), so the prefix summary carries the tied set
+through three masks.
+
+The production ratio rule of the orbit search compares a peak label
+with every label of the atom, so the two rules prune differently. On
+one CPU thread, with the same frame definition and dead-end filter,
+the first-gap search with the peak-ratio rule visits $2.03$, $2.08$,
+$2.20$ and $2.28$ times fewer frames than the production ratio rule
+(with its doubling branch merged) at
+$p=71$, $83$, $101$ and $113$, while the CPU time improves only
+$1.13$-fold at $p=113$ because each frame does more work. The join
+costs $1.2\cdot10^5$ operations and a few megabytes at $p=113$. On a
+Jetson AGX Orin the GPU implementation of the new rule ran $1.67$ times
+faster than the production ratio kernel with its doubling branch
+merged at $p=131$ ($31.4$\,s against $52.6$\,s), and profiling brought a
+further factor $1.26$ at $p=139$ ($61.7$\,s against $78.0$\,s with
+four-word masks). Supplement \S12.5 gives the measurements in full.
+
+\paragraph{Implementations and checks.}
+The orbit search and the subgroup chain have CPU programs (Rust) and
+GPU programs (CUDA): a warp-cooperative depth-first search, a
+subgroup-chain memo with a lock-free hash table, and the prime counter
+above. Any overflow of a stack, table or counter aborts the run without
+recording a value. Each value lists its independent sources in
+\lean{data/values.csv}. They include brute force for $n\le57$, a residue
+dynamic program sharing no code with the search for $n\le60$, the OEIS
+for $n\le39$, agreement of the two canonical rules, agreement of CPU
+and GPU programs for $n\le113$, and agreement of the subgroup chain with
+the orbit search on composite $n$ from $114$ to $140$ and at $142$,
+$146$, $158$, $166$ and $178$. Necessary conditions are also checked:
+$a(n)\ge p(n)$, Ponomarenko's formula for long atoms, and a congruence
+modulo $n-1$ from the unit-group action for prime $n$.
+
+\appendix
+
+\section{Estimates for colored partitions}\label{app:analytic}
+
+The two estimates in Lemma~\ref{lem:part} serve different purposes.
+To sum over large kernels we need to see a saving for each color, even
+when the number of colors grows. For the kernels that survive we need
+the coefficients of the asymptotic expansion. For an exact series for these
+partition numbers, see \cite{ijt}. Here a single arc
+gives both the expansion and the explicit constants we shall need.
+
+\subsection{The product bound}
+
+For $t>0$ expand the logarithm of the Euler product and use
+$e^x-1\ge x(1+x/2)$. This gives
+\[
+ \frac{\pi^2}{6t}-\log\mathcal P(t)
+ =\sum_{k\ge1}\frac1k\left(\frac1{kt}-\frac1{e^{kt}-1}\right)
+ \ge\frac12\sum_{k\ge1}\frac1{k(1+kt/2)}
+ \ge\frac12\sum_{k\ge1}\frac{(1+t/2)^{-k}}k=D(t).
+\]
+The last inequality uses $(1+t/2)^k\ge1+kt/2$. At $t=t_g$ we have $qt_g+g\pi^2/(6t_g)=c\sqrt n$, which proves
+\eqref{eq:euler}. The same inequality holds for every partial product.
+In particular, positivity of the coefficients gives $P_g(s)\le e^{c\sqrt{gs}}$
+by taking $q=s>0$. At $s=0$ this is equality. Also
+$\log(1+y)\ge y/(1+y)$ gives $gD(t_g)\gg\min(g,\sqrt n)$.
+If $g\le n^{1/2-\eta}$ with $\eta>0$ fixed, the logarithm itself gives
+$gD(t_g)\gg\eta g\log n$.
+
+\subsection{Reduction to a Gaussian integral}
+
+For the sharper estimate choose the radius using $T$ and $X$ of
+\eqref{eq:bessel}. Write
+\[
+ t=2\pi\sqrt{g/T},\qquad A=(t/2\pi)^{g/2},\qquad
+ \lambda=tX=\pi^2g/3.
+\]
+Then $(m-g/24)t=X/2$ and $S_g(m)=tAe^X/\sqrt{2\pi X}$.
+We assume $t\le1/2$. For $z=t+i\theta$, coefficient extraction and
+conjugation give
+\[
+ \pi P_g(m)=\int_0^\pi\Re\big(e^{mz}\mathcal P(z)^g\big)\,d\theta.
+\]
+The product converges locally uniformly on $\Re z>0$. The transformation
+of Dedekind's eta function under $\tau\mapsto-1/\tau$, with
+$\tau=iz/(2\pi)$, gives
+\[
+ \mathcal P(z)=\left(\frac z{2\pi}\right)^{1/2}
+ e^{\pi^2/(6z)-z/24}\mathcal P(4\pi^2/z)
+\]
+with the principal square root \cite[eqs.~(27.14.12), (23.18.5)--(23.18.7)]{dlmf}.
+For $\Re v\ge2$, the logarithmic series gives
+$|\log\mathcal P(v)|\le e^{-\Re v}/(1-e^{-\Re v})^2$.
+Consequently $|\mathcal P(v)|\le3$ and
+$|\mathcal P(v)-1|\le5e^{-\Re v}$.
+
+\paragraph{Away from the saddle.}
+Put $r=e^{-t}$ and $y=re^{-i\theta}$. Rationalizing the difference
+$|1-w|-(1-|w|)$ shows that
+$(1-|w|)/|1-w|\le\exp(-(|w|-\Re w)/5)$ for $|w|<1$.
+Apply this to $w=y^j$ and sum. For $t\le\theta\le\pi$ we obtain
+\[
+ \log\frac{|\mathcal P(z)|}{\mathcal P(t)}
+ \le-\frac15\left(\frac1{1-r}-\Re\frac1{1-y}\right)
+ \le-\frac1{105t}.
+\]
+Indeed $|1-y|^2=(1-r)^2+2r(1-\cos\theta)$,
+$r\ge1/2$ and $1-\cos\theta\ge2\theta^2/\pi^2$, so
+$|1-y|\ge(21/20)(1-r)$. The transformation at $t$ now bounds the
+integral over this arc by $\pi 3^g Ae^{X-X/(105\lambda)}$.
+
+\paragraph{The central arc.}
+For $0\le\theta\le t$ set $w=z/t$. The transformed integrand is
+$Af(w)\mathcal P(4\pi^2/z)^g$, where
+\[
+ f(w)=w^{g/2}\exp\!\left(\frac X2(w+w^{-1})\right).
+\]
+Here $|f(w)|\le2^g e^X$ and $\Re(4\pi^2/z)\ge1/t$.
+Factoring a difference of $g$th powers shows that replacing the
+reflected product by one costs at most $5g6^g Ae^{X-1/t}$ in the integral.
+
+Deform the segment from $1$ to $1+i$ to the unit arc from $1$ to $i$
+and the horizontal segment from $i$ to $1+i$. The principal branch is
+holomorphic throughout this region. On the horizontal segment
+$\Re(w+w^{-1})\le3/2$, so its contribution is at most $2^g Ae^{3X/4}$.
+On the unit arc $w=e^{i\alpha}$ the real part of $f(w)\,dw/i$ is
+$e^{X\cos\alpha}\cos((1+g/2)\alpha)\,d\alpha$.
+Thus $s=\sqrt{2X}\sin(\alpha/2)$ makes the exponent exactly $X-s^2$.
+
+Let $T_j$ denote the Chebyshev polynomial $T_j(\cos u)=\cos(ju)$.
+Writing $W_g(z)=T_{g+2}(\sqrt{1-z})/\sqrt{1-z}$ for $|z|<1$, we have proved
+\begin{equation}\label{eq:arcgaussian}
+ \frac{P_g(m)}{S_g(m)}
+ =\frac2{\sqrt\pi}\int_0^{\sqrt X}e^{-s^2}
+       W_g\!\left(\frac{s^2}{2X}\right)\,ds+\mathcal E,
+ \qquad
+ |\mathcal E|\le\frac{2H_g}{\lambda}X^2 e^{-\delta X},
+\end{equation}
+where $H_g=\pi 3^g+5g6^g+2^g$ and
+$\delta=\min\{1/4,1/(105\lambda)\}$. The bound follows by dividing
+the three errors by $\pi S_g(m)$ and using $X\ge1$.
+
+\subsection{The coefficients and the remainder}
+
+Write $W_g(z)=\sum_{h\ge0}a_hz^h$ for $|z|<1$.
+Substituting $T_{g+2}(u)=uW_g(1-u^2)$ into the Chebyshev differential
+equation $(1-u^2)y''-uy'+(g+2)^2y=0$ gives
+\[
+ z(1-z)W_g''+(\tfrac12-2z)W_g'
+       +\tfrac14\big((g+2)^2-1\big)W_g=0.
+\]
+Hence $a_0=1$ and
+\[
+ a_{h+1}=a_h\,\frac{(2h+1)^2-(g+2)^2}{(2h+1)(2h+2)}.
+\]
+After Gaussian integration the coefficient of $X^{-h}$ is therefore
+$a_h\Gamma(h+1/2)/(2^h\sqrt\pi)=\beta_{g,h}$.
+
+For a bound valid on the full half-line, put
+$\widetilde W_g(z)=W_g(z)$ on $[0,1/2]$ and zero for $z>1/2$.
+On $|z|=3/4$ we have $1/2\le|\sqrt{1-z}|\le\sqrt7/2$.
+The recurrence $T_{j+1}=2uT_j-T_{j-1}$ gives $|T_j(u)|\le4^j$
+there, so Cauchy's inequality gives $|a_j|\le2\cdot4^{g+2}(4/3)^j$.
+For every $k\ge1$ it follows that
+\[
+ \left|\widetilde W_g(z)-\sum_{j<k}a_j z^j\right|
+ \le 6\cdot4^{g+2}2^k z^k\qquad(z\ge0).
+\]
+Indeed, for $z\le1/2$ sum the geometric tail. For $z>1/2$, bound
+each $z^j$ by $2^{k-j}z^k$ and sum the resulting geometric progression.
+Using $\widetilde W_g$ extends the integral in \eqref{eq:arcgaussian}
+to infinity. The integrated remainder is at most
+\[
+ 6\cdot4^{g+2}\frac{\Gamma(k+1/2)}{\sqrt\pi}\,X^{-k}.
+\]
+With $k=d+2$ this gives the asserted next term, since for fixed $g$
+the arc error decays faster than every power of $X^{-1}$.
+As $X\asymp_g\sqrt m$ and $P_g(m)/S_g(m)\to1$, the relative estimate
+follows. The recurrence terminates precisely for odd $g$, just after
+$h=(g+1)/2$. In that case the same polynomial works to every higher
+order. This completes the proof of Lemma~\ref{lem:part}.
+
+\subsection{Constants for the nine-row formula}
+
+Suppose $n=gq$, $1\le g\le41\,600\,000$, $q\ge10^{210}$ and
+$q\le m\le q+2000\sqrt q$. We shall use
+\begin{equation}\label{eq:uniform}
+ \begin{aligned}
+ P_g(m)&\le e^{10000g}Z(n)q^{-(g+3)/4},\\
+ |P_g(m)-B_{g,d_g}(m)|&\le e^{100000}Z(n)q^{-13/4}
+       &&(g\le9,\ d_g=\lf{(9-g)/2}),\\
+ p(n)&\ge Z(n)/(100n).
+ \end{aligned}
+\end{equation}
+In fact $\sqrt n\le X=c\sqrt{gm-g^2/24}\le c\sqrt n+8000g$,
+using $\sqrt m\le\sqrt q+2000$. Since $1\le\lambda\le10^9$ and
+$X\ge10^{100}$, we have $t\le10^9/X<1/2$ and
+\[
+ S_g(m)\le e^{8100g}Z(n)q^{-(g+3)/4},\qquad
+ |\mathcal E|\le e^{10^{12}}X^2e^{-X/10^{12}}\le X^{-10}.
+\]
+The first inequality uses $(1+g/2)\log(10^9)<100g$. The last
+uses $\log X\le2\sqrt X$. On $[0,1/2]$ we have $|W_g|\le\sqrt2$,
+so \eqref{eq:arcgaussian} gives $P_g(m)\le3S_g(m)$.
+
+For $g\le9$ take $k=d_g+1\le5$. Including $\mathcal E$, the normalized
+remainder is at most $10^{23}X^{-k}$, since
+$\Gamma(k+1/2)/\sqrt\pi<30$. The second inequality follows from
+$X\ge\sqrt q$ and $(g+3)/4+k/2\ge13/4$.
+Finally take $g=1$, $m=n$. The polynomial is $1-1/X$ and
+$0<c\sqrt n-X\le1/\sqrt n$, so
+\[
+ p(n)\ge\tfrac12 S_1(n)=\frac{e^X}{8\sqrt3(n-1/24)}
+ \ge\frac{Z(n)}{100n}.
+\]
+
+
+\section{An explicit range for the nine rows}\label{app:effective}
+
+We prove Theorem~\ref{thm:effective}. The difficulty in making
+Lemma~\ref{lem:loc} effective is that its proof uses smaller moduli.
+The support estimate covers the initial range of the induction at a
+cost of only $200$ in $\log n$. The main restriction comes from the
+number of labels discarded in Lemma~\ref{lem:dichotomy}.
+
+Fix $\log n\ge4\,900\,200$ and write
+$R=\ph(n)p(n)n^{-9/4}$. We use $L(n)$ at $\ell=9$.
+Throughout the descent, $s$ denotes the current modulus, $q=s/g$,
+and all the parameters of Section~\ref{sec:loc} are taken at $s$.
+
+\paragraph{The size of the exceptional set.}
+For $x=\log s\ge4\,900\,000$ we have $D\le1.443x$ and
+\begin{equation}\label{eq:expcomp}
+ 2.5x\le e^{x/300000},\qquad
+ 256x\le e^{x/200000},\qquad
+ 420\le e^{x/800000}.
+\end{equation}
+It suffices to check the left endpoint, since $e^{x/d}/x$ increases
+for $x\ge d$. For the closest comparison one may use
+$e^{49/3}>(2.71828)^{16}\sum_{j=0}^5 3^{-j}/j!$.
+Cubing the first inequality gives $5D^3v\le m$, since
+$5(1.443)^3<2.5^3$ and the left side is integral. Raising the second
+to the fourth power gives $1000D^4w\le m$ and $17D^4m\le S$.
+If $v\le Dp$ then $s/p\le Ds/v\le w^2$, using
+$v\ge s^{1/2-4\e}/2$ and $w\ge s^{3/10}/2$.
+To complete \eqref{eq:room}, observe that
+$t=\lf{s^\e}\ge\max(D,10^6)$ satisfies
+$t^{100000}\le s<(t+1)^{100000}\le t^{100001}$, since
+$(1+1/t)^{100000}\le e$.
+
+The cubic inequality nearly determines our range. Indeed the
+conditions $t\ge10^4$ and $s\ge t^{100000}$ already give $x\ge400000$
+and $v\ge10^8$. Thus $5D^3v\le m$ forces
+\[
+ e^{x/100000}\ge 4.999999 (x/0.693147181)^3
+\]
+by $D\ge x/\log 2$ and $s^{1/2-4\e}<v+1$. The ratio of the two sides
+increases on this interval and is below one at $x=4\,891\,820$
+(use $e<2.7182818286$ and $e^{0.9182}<2.504777732$).
+This restriction concerns the geometric argument alone.
+
+\paragraph{The two exceptional sets.}
+Put $\eta=1/400000$, $X=\eta x$, $V=s^{1/2-\eta}$ and $W=V^2/\sqrt s$.
+Since $X\ge49/4$, we have $e^X\ge\max(180000,2500X)$ and
+$e^{X-1}\ge68000$. In particular
+\[
+ W\ge1024x\,s^{1/2-4\eta},\qquad
+ 2^{12}12t_g H_g\le 2^{12}6c\,e^{-X}\le e^{-1}.
+\]
+For $H_g\ge2$, we have $gH_g\ge V/2$. The two terms in
+\eqref{eq:failed} are therefore at most $e^{-V/4}$ and
+$s e^{-cW/8}$, respectively. Outside the mass window the mass is at
+most $3q/4$, costing a factor $e^{-c\sqrt s/8}$ in \eqref{eq:euler}.
+For $H_g<2$ use instead
+$\tfrac{g}{2}\log(1+2/t_g)\ge g/(2+t_g)\ge V/8$ since $g>V/2$.
+Thus even after charging $\ph(s)s^{3S}$ and summing over divisors
+and masses, the loss from failed cores is at most
+\[
+ 4s^{3S+4} Z(s)e^{-W/8}\le 4 Z(s)s^{-10}.
+\]
+
+For the repeated records take $k=\lf{s^{9/50}}$. Then $100k^5\le s$,
+and for $1\le g\le9$
+\[
+ 2^{4g}4t_gk^2\le e^{-1},\qquad \min(k^2,t_gk^3)\ge8x,
+\]
+by $s^{9/50}/2\le k\le s^{9/50}$ and \eqref{eq:expcomp}.
+Hence \eqref{eq:dup} loses a factor at most $s^{-8}+s^{-7}$.
+The remaining factors apart from $Z(s)$ are bounded by
+$81s\cdot4^9 e^{9c+9t_9}$, counting the choices of $g,b$, orientation,
+kernel, negative parts and the mass shift. The total is at most
+$Z(s)s^{-4}$.
+
+This same calculation supplies a lower bound for $a(n)$.
+Take all ordinary partitions of $n$ with their unit multipliers.
+Those passing the regularity test at $g=1$, $b=0$ have every part
+at most $k^3<n/2$ and give pairwise distinct atoms.
+The two rejection tests above discard at most
+$Z(n)(n^{-8}+n^{-7})$ partitions per multiplier. Consequently
+\begin{equation}\label{eq:denominator}
+ a(n)\ge\ph(n)\bigl(p(n)-Z(n)(n^{-8}+n^{-7})\bigr)
+       \ge \tfrac12\ph(n)p(n),
+\end{equation}
+where we used $Z(n)\le100np(n)$ from Appendix~\ref{app:analytic}.
+
+\paragraph{Large pairs and the descent.}
+In \eqref{eq:marked} take $r=r_b$ and $M=\lf{s^{1/800000}}$.
+For $b<6H_g$ one has $g(b+1)\le6V$, whence $q>2b+2$. Since
+$162cV s^{1/800000}\le\sqrt s$ by \eqref{eq:expcomp},
+\[
+ 6s^{1/800000}(b+1)t_g\le1/9.
+\]
+For $b>0$ the shift $b+(b+1)^2+Mr_b b$ thus costs at most $b/9$
+in the exponent. At $b=0$ there is no shift. The denominator in
+\eqref{eq:marked} saves at least $bx/1600000$, and
+\eqref{eq:euler} saves at least $gx/1600000$ since $2/t_g\ge s^{1/800000}$.
+Using $\sqrt{gb}\le0.31g+0.81b$ and $c<2.566$ gives
+\[
+ g\log4+c\sqrt{gb}+b/9
+ \le2.19(g+b)
+ \le\left(\frac1{1600000}-\frac1{5900000}\right)(g+b)x .
+\]
+Thus each pair before weighting contributes at most
+$Z(s)s^{-(g+b)/5900000}$. Set $A_*=41\,600\,000$. For $g+b>A_*$ this saves
+seven powers, of which at most three are spent on divisors, defects
+and weights.
+
+We can now bound the subgroup term in \eqref{eq:descent}.
+Retaining no pairs and using the preceding estimate for every pair gives
+\[
+ a(s)\le(4+s^3)Z(s)+s^{e_s}\max_{1\le j\le s/2}a(j),
+ \qquad e_s=3L_0+3 .
+\]
+Put $B=e^{\sqrt n/50}$. We claim $a(s)\le BZ(s)$ for $s\le n$.
+When $16\le s$ and $\log s<4\,900\,000$, encoding the support and
+multiplicities by \eqref{eq:support} gives
+\[
+ \log a(s)\le36(2/\log2)^4\sqrt s\,(\log s)^5
+ \le10^4\sqrt s\,(4\,900\,000)^5\le\sqrt n/50 ,
+\]
+since $\sqrt n\ge e^{99}\sqrt s$. For $s<16$ use $a(s)\le(s+1)^s$.
+In the remaining range $(e_s+4)x\le16D^3mx\le\sqrt s/10$ by
+\eqref{eq:expcomp}. Hence for $1\le j\le s/2$,
+\[
+ e^{\sqrt s/50}s^{e_s}Z(j)\le s^{-4} Z(s).
+\]
+The two terms in the recurrence are now at most $BZ(s)/2$ and
+$Bs^{-4}Z(s)$ by induction. At $s=n$ the extra exponential absorbs
+$B$ itself. Combining the subgroup, large-pair, duplicate and failed-core
+bounds yields
+\begin{equation}\label{eq:localized-explicit}
+ |a(n)-L(n)|\le C(n)+7 Z(n)n^{-4},
+\end{equation}
+where $C(n)$ is the sum of the weighted bounds in \eqref{eq:marked}
+over $g\mid n$, $1\le g\le A_*$, $0\le b\le A_*$ and $g-1+2r_b\ge9$.
+This rectangle covers all remaining omitted pairs. We may choose $M$ afresh here.
+
+\paragraph{The remaining omitted pairs.}
+We now take $s=n$, so that $q=n/g$ and $\log q\ge900000$. We need the power of $q$
+from \eqref{eq:uniform}. To keep the argument within $q+2000\sqrt q$,
+use $M=\lf{\sqrt q/10^{20}}$ in \eqref{eq:marked}. Since $r_b\le b$,
+$(M+1)^{-r_b}\le e^{100b}q^{-r_b/2}$. Write $w_b=g-1+2r_b$.
+The unweighted bound becomes
+\[
+ e^{10(g+b)+100b+10000g}Z(n)q^{-1-w_b/4}
+       \le e^{110000}Z(n)q^{-13/4}=:D_q .
+\]
+Indeed $g+b\le w_b+1$ and $w_b\ge9$, so every unit in excess of nine
+saves at least $225000$ in the exponent. Since $\ph(q)\le\ph(n)$,
+\[
+ \ph(q)D_q\le100g^{13/4} e^{110000}R .
+\]
+There are fewer than $10^{16}$ pairs, and
+$10^{16}\cdot100 A_*^{13/4}<e^{300}$. Thus $C(n)\le e^{110300}R$.
+
+\paragraph{Evaluation of the retained pairs.}
+For $g\le9$ and $r_b\le d_g$ (so $b\le7$), each of the following three errors
+in Section~\ref{sec:profiles} is bounded by $D_q$ before weighting.
+There are at most $17^{72}$ kernel and negative profiles, since each
+of $g(b+1)\le72$ multiplicities has at most $g+b+1\le17$ values.
+Take $M=\lf{\sqrt q}$ in this paragraph.
+
+First, in \eqref{eq:congruence} choose $r=10$. The argument is at most
+$q+2000\sqrt q$, so the Euler bound gives an error at most
+$17^{72}e^{2000c\sqrt g}Z(n)q^{-5}$. Second, a positive part above
+$q/2$ has at most $2gq$ types and costs a factor $e^{-c\sqrt q/6}$.
+The resulting error is at most
+$2gq\cdot17^{72}e^{bcg/2}Z(n)e^{-c\sqrt q/6}\le D_q$.
+
+Third, each of the $gb\le63$ small types increases the polynomial
+degree by at most $b$ and multiplies the coefficient norm by at most
+$1+2b\le15$. All shifts thus have magnitude at most $1000$.
+Each Newton division multiplies the norm by at most $1000$, since
+$(Y^u-1)/(Y-1)$ has norm $|u|$ and does not enlarge the shift range.
+For $h=d_g+1\le5$, apply \eqref{eq:difference} with
+$N=q+1000+h+Mh(2h+1)$. By \eqref{eq:uniform} the remainder is at most
+\[
+ 2^h1000^h15^{63}17^{72}e^{10000g}Z(n)q^{-(g+3)/4-h/2}\le D_q .
+\]
+
+Replacing $P_g$ by $B_{g,d_g}$ costs at most one more $D_q$ per row
+by \eqref{eq:uniform} and $\sum_j 2^j|c_{g,j}|\le40000$ in
+Table~\ref{tab:nine}. For $g\le9$ we have
+$\ph(q)D_q\le e^{110100}R/1000$. Counting at most $3\cdot81+9$ errors
+gives $|L(n)-U(n)|\le e^{110100}R$ for $U=E,F$. As
+$Z(n)n^{-4}\le100R$, \eqref{eq:localized-explicit} now gives
+$|a(n)-U(n)|\le e^{110400}R$. Divide by \eqref{eq:denominator} and use
+$8e^{110400}<n^{1/4}$ to conclude
+\[
+ \frac{|a(n)-U(n)|}{a(n)}
+ \le 2e^{110400}n^{-9/4}<\frac{1}{4n^2}.\qedhere
+\]
+
+
+\section*{Formal verification}
+The principal theorems, including the explicit threshold, are formalized
+in Lean~4.19.0 with Mathlib v4.19.0. All Lean names in this article are in
+the namespace \lean{A002956}. The axiom audit of the 5\,419 theorem
+declarations in the 364 project modules finds only propositional
+extensionality, classical choice and quotient soundness. Some
+intermediate estimates are presented here with shorter proofs than in
+the formal development. The supplement gives further coefficient
+identities (\S8.1), comparisons of the two formulas (\S11), exact counting
+algorithms and the full enumeration measurements (\S12), a finite test for
+the errors (Appendix D) and an index of Lean declarations (Appendix F).
+AI agents (OpenAI Codex, Anthropic Claude) assisted with the research,
+formalization, computations and writing.
+
+\section*{Code and data availability}
+Everything is in the repository \href{\repourl}{\texttt{github.com/\repoowner/a002956}}. The directory
+\repo{paper} holds this article and the supplement with their sources;
+\repo{lean} holds the Lean project, its build guide \lean{VERIFY.md}, the
+axiom audit \lean{audit.txt} and the coefficient calculator
+\lean{verify\_rows.py}; the final theorem is in
+\lean{lean/A002956/TrimTheorem.lean}. The directory
+\repo{asymptotics} holds the interval computation at $n=11^{4\,000\,000}$
+(\lean{demo/}) and the threshold diagnostics (\lean{practical/}).
+\repo{enumeration} holds the exact-enumeration programs with
+\lean{METHOD.md} and \lean{PROOFS.md}, and \repo{data} holds
+\lean{values.csv}, the exact values of $a(n)$ for $n\le\ExactTarget$,
+with their sources. The numerical programs and their outputs are not
+part of the formal proof.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{cdg} K. Cziszter, M. Domokos and A. Geroldinger,
+\href{https://arxiv.org/abs/1505.06059}{The interplay of invariant theory
+with multiplicative ideal theory and with arithmetic combinatorics},
+arXiv:1505.06059.
+\bibitem{fmpt} B. W. Finklea, T. Moore, V. Ponomarenko and Z. J. Turner,
+\href{https://doi.org/10.2140/involve.2008.1.159}{Invariant polynomials
+and minimal zero sequences}, \emph{Involve} \textbf{1} (2008), 159--165.
+\bibitem{ijt} J. Iskander, V. Jain and V. Talvola,
+\href{https://arxiv.org/abs/1907.03026}{Exact formulae for the fractional
+partition functions}, arXiv:1907.03026.
+\bibitem{dlmf} National Institute of Standards and Technology,
+\emph{Digital Library of Mathematical Functions},
+\href{https://dlmf.nist.gov/23.18}{\S23.18} and
+\href{https://dlmf.nist.gov/27.14}{\S27.14}.
+\bibitem{nv} H. Nguyen and V. Vu,
+\href{https://arxiv.org/abs/0811.1310}{Classification theorems for
+sumsets modulo a prime}, arXiv:0811.1310.
+\bibitem{oeis} OEIS Foundation Inc.,
+\href{https://oeis.org/A002956}{The On-Line Encyclopedia of Integer
+Sequences, A002956}.
+\bibitem{pon} V. Ponomarenko,
+\href{https://vadim.sdsu.edu/mzs-cyclic.pdf}{Minimal zero sequences of
+finite cyclic groups}, \emph{Integers} \textbf{4} (2004), A24.
+\end{thebibliography}
+\end{document}
