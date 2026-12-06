@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# a002956: compute F(m) = A002956(m) - 1 (minimal zero-sum sequences over Z_m avoiding 0) with the best available backend.
+#
+# Usage: ./a002956 [--backend auto|gpu|cpu] [--threads N] [--dry-run] M [HI]
+#   Prints one line per m: m=M F=... nodes=... t=...s (plus program-specific fields), then "backend=..." on stderr.
+#
+# Backends (auto picks the first that applies):
+#   gpu, cc >= 9.0       CUDA programs; the key table claims slots with a 128-bit compare-and-swap.
+#   gpu, cc 7.5 .. 8.9   CUDA programs; the key table uses the lock-then-publish 64-bit claim (PROOFS.md Lemma 16).
+#                        Both GPU paths are compiled into the same binaries (make gpu builds sm_75/86/87/120 + PTX).
+#   cpu                  Rust programs, no GPU needed: zsc (orbit DFS) for prime m, sgmemo (subgroup memo) for composite m.
+#                        --threads N sets the worker threads (default: all cores).
+# Program per m on the GPU: m < 5 -> zsg; prime m >= 5 -> rfg (prime counter); composite m -> sgg (subgroup memo).
+# Build first with `make` (CPU only: `make cpu`; GPU: `make gpu`).
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+C=$here/cpu/target/release; G=$here/gpu/bin
+backend=auto; threads=""; dry=0; args=()
+while [ $# -gt 0 ]; do
+    case $1 in
+        --backend) backend=$2; shift 2;;
+        --threads) threads=$2; shift 2;;
+        --dry-run) dry=1; shift;;
+        -h|--help) sed -n '2,16p' "$0"; exit 0;;
+        *) args+=("$1"); shift;;
+    esac
+done
+[ ${#args[@]} -ge 1 ] || { sed -n '4,5p' "$0"; exit 2; }
+lo=${args[0]}; hi=${args[1]:-$lo}
+[ -n "$threads" ] && export RAYON_NUM_THREADS=$threads
+
+cc=""; path=""
+if [ "$backend" != cpu ] && [ -x "$G/devinfo" ] && info=$("$G/devinfo" 2>/dev/null); then
+    cc=$(echo "$info" | sed -n 's/^cc=\([0-9]*\)\.\([0-9]*\).*/\1\2/p')
+fi
+if [ "$backend" = auto ]; then
+    if [ -n "$cc" ] && [ "$cc" -ge 75 ] && [ -x "$G/sgg" ] && [ -x "$G/rfg" ] && [ -x "$G/zsg" ]; then backend=gpu; else backend=cpu; fi
+fi
+case $backend in
+    gpu)
+        [ -n "$cc" ] || { echo "no usable CUDA device (gpu/bin/devinfo)"; exit 1; }
+        [ "$cc" -ge 75 ] || { echo "compute capability $cc < 7.5 is not supported; use --backend cpu"; exit 1; }
+        if [ "$cc" -ge 90 ]; then path="128-bit CAS"; else path="lock-then-publish 64-bit claim"; fi
+        echo "backend=gpu cc=$cc slot-claim=$path ($info)" >&2;;
+    cpu)
+        [ -x "$C/zsc" ] && [ -x "$C/sgmemo" ] || { echo "CPU programs not built: run make cpu"; exit 1; }
+        echo "backend=cpu threads=${RAYON_NUM_THREADS:-all}" >&2;;
+    *) echo "unknown backend $backend"; exit 2;;
+esac
+
+isprime() { local n=$1 q=2; [ "$n" -ge 2 ] || return 1; while [ $((q * q)) -le "$n" ]; do [ $((n % q)) -ne 0 ] || return 1; q=$((q + 1)); done; }
+ck=$(mktemp -d); trap 'rm -rf "$ck"' EXIT
+for ((m = lo; m <= hi; m++)); do
+    if [ "$backend" = gpu ]; then
+        if [ "$m" -lt 5 ]; then cmd=("$G/zsg" "$m"); elif isprime "$m"; then cmd=("$G/rfg" "$m"); else cmd=("$G/sgg" "$m"); fi
+    else
+        if isprime "$m"; then cmd=("$C/zsc" "$m" --ckpt "$ck"); else cmd=("$C/sgmemo" "$m"); fi
+    fi
+    if [ $dry = 1 ]; then echo "${cmd[*]}"; else "${cmd[@]}" | grep "^m=$m "; fi
+done
