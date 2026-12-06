@@ -1,0 +1,8 @@
+n = 11^4000000
+GMP 6.3.0, MPFR 4.2.2
+fractional bits: 27675584
+interval width: 30 * 2^-27675584
+relative width < 2^-80 / n^2
+F(n)/Z(n) starts 0x0.21975ead062e62009a1c31fce25b88639a23c5f072f56283...
+endpoint file: /tmp/F-over-Z.hex
+elapsed seconds: 13.6489

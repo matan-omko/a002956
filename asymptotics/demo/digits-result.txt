@@ -1,0 +1,6 @@
+n = 11^4000000
+MPFR precision: 6919120 bits
+leading 25 digits of a(n): 3024881436079007295439796
+decimal length D of a(n): 2613394691203668686610667...1586942342038127363378428
+D has 2082786 decimal digits, written in full to digit-count.txt
+elapsed seconds: 16.8594
