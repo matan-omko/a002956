@@ -1,0 +1,2 @@
+# zsg ratio rule, production table row (src md5 prefix 8ca4999ed0c2, bin md5 prefix c4014945e455)
+m=193 F=619146763059808 nodes=21174018665468 t=4319.88s rule=ratio src=8ca4999ed0c2 bin=c4014945e455

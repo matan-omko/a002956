@@ -179,3 +179,13 @@ n,m,a,F,method,binary_md5,status,notes
 178,179,174387332243852,174387332243851,C2-ratio(zsg_v3 GPU),b31800fc69cd,single-source,checks: UNVERIFIED+CHK:n/a+UC
 179,180,104092682705999,104092682705998,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
 180,181,209552700657607,209552700657606,C2-ratio(zsg_v3 GPU),b31800fc69cd,single-source,checks: UNVERIFIED+CHK:n/a+UC
+181,182,159255087578408,159255087578407,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/182.txt
+182,183,208147826730406,208147826730405,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/183.txt
+183,184,197209694929785,197209694929784,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/184.txt
+187,188,293298746899805,293298746899804,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/188.txt
+188,189,313690527095159,313690527095158,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/189.txt
+190,191,517978746301514,517978746301513,C2-ratio(zsg_v3 GPU),b31800fc69cd,single-source,src=2e5ba83cd762; log data/logs/191.txt
+191,192,340945998232143,340945998232142,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/192.txt
+192,193,619146763059809,619146763059808,C2-ratio(zsg_v4 GPU),c4014945e455,single-source,src=8ca4999ed0c2; log data/logs/193.txt
+194,195,502762596581512,502762596581511,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/195.txt
+195,196,540379193994513,540379193994512,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/196.txt
