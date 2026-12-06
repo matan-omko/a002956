@@ -1,0 +1,181 @@
+n,m,a,F,method,binary_md5,status,notes
+1,2,2,1,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+2,3,4,3,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK+UC
+3,4,7,6,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+4,5,15,14,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK+UC
+5,6,20,19,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+6,7,48,47,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK+UC
+7,8,65,64,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+8,9,119,118,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+9,10,166,165,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+10,11,348,347,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK+UC
+11,12,367,366,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+12,13,827,826,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK+UC
+13,14,974,973,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+14,15,1494,1493,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+15,16,2135,2134,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+16,17,3913,3912,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK+UC
+17,18,4038,4037,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+18,19,7936,7935,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK+UC
+19,20,8247,8246,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+20,21,12967,12966,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+21,22,17476,17475,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+22,23,29162,29161,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK+UC
+23,24,28065,28064,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+24,25,49609,49608,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+25,26,59358,59357,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+26,27,83420,83419,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+27,28,97243,97242,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+28,29,164967,164966,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK+UC
+29,30,152548,152547,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+30,31,280352,280351,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK+UC
+31,32,295291,295290,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+32,33,405919,405918,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+33,34,508162,508161,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+34,35,674630,674629,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+35,36,708819,708818,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+36,37,1230259,1230258,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK+UC
+37,38,1325732,1325731,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+38,39,1709230,1709229,C2-ratio(zsc),,verified,checks: B+D+C2+G+GT+G2+GT2+M+OEIS+LIT+CHK
+39,40,1868565,1868564,C2-ratio(zsc),,verified,checks: B+D+E+C2+G+GT+G2+GT2+M+LIT+CHK
+40,41,3045109,3045108,C2-ratio(zsc),,verified,checks: B+D+E+C2+G+GT+G2+GT2+M+LIT+CHK+UC
+41,42,2804474,2804473,C2-ratio(zsc),,verified,checks: B+D+E+C2+G+GT+G2+GT2+M+LIT+CHK
+42,43,4694718,4694717,C2-ratio(zsc),,verified,checks: B+D+E+C2+G+GT+G2+GT2+M+LIT+CHK+UC
+43,44,4695997,4695996,C2-ratio(zsc),,verified,checks: B+D+E+C2+G+GT+G2+GT2+M+LIT+CHK
+44,45,5902561,5902560,C2-ratio(zsc),,verified,checks: B+D+E+C2+G+GT+G2+GT2+M+LIT+CHK
+45,46,7581158,7581157,C2-ratio(zsc),,verified,checks: B+D+E+C+C2+G+GT+G2+GT2+M+LIT+CHK
+46,47,10761816,10761815,C2-ratio(zsc),,verified,checks: B+D+E+C+C2+G+GT+G2+GT2+M+LIT+CHK+UC
+47,48,9772607,9772606,C2-ratio(zsc),,verified,checks: B+D+E+C+C2+G+GT+G2+GT2+M+LIT+CHK
+48,49,15214301,15214300,C2-ratio(zsc),,verified,checks: B+D+E+C+C2+G+GT+G2+GT2+M+LIT+CHK
+49,50,15826998,15826997,C2-ratio(zsc),,verified,checks: B+D+E+C+C2+G+GT+G2+GT2+M+LIT+CHK
+50,51,20930012,20930011,C2-ratio(zsc),,verified,checks: B+D+E+C+C2+G+GT+G2+GT2+M+LIT+CHK
+51,52,23378075,23378074,C2-ratio(zsc),,verified,checks: B+D+E+C+C2+G+GT+G2+GT2+M+LIT+CHK
+52,53,34502651,34502650,C2-ratio(zsc),,verified,checks: B+D+E+C+C2+G+GT+G2+GT2+M+LIT+CHK+UC
+53,54,32192586,32192585,C2-ratio(zsc),,verified,checks: B+D+E+C+C2+G+GT+G2+GT2+M+LIT+CHK
+54,55,44961550,44961549,C2-ratio(zsc),,verified,checks: B+D+E+C+C2+G+GT+G2+GT2+M+LIT+CHK
+55,56,47162627,47162626,C2-ratio(zsc),,verified,checks: B+D+E+C+C2+G+GT+G2+GT2+M+LIT+CHK
+56,57,63663925,63663924,C2-ratio(zsc),,verified,checks: B+D+E+C+C2+G+GT+G2+GT2+M+LIT+CHK
+57,58,74515122,74515121,C2-ratio(zsc),,verified,checks: D+E+C+C2+G+GT+G2+GT2+M+LIT+CHK
+58,59,102060484,102060483,C2-ratio(zsc),,verified,checks: D+E+C+C2+G+GT+G2+GT2+M+LIT+CHK+UC
+59,60,85954379,85954378,C2-ratio(zsc),,verified,checks: D+E+C+C2+G+GT+G2+GT2+M+LIT+CHK
+60,61,144242223,144242222,C2-ratio(zsc),,verified,checks: E+C+C2+G+GT+G2+GT2+M+LIT+CHK+UC
+61,62,149053950,149053949,C2-ratio(zsc),,verified,checks: E+C+C2+G+GT+G2+GT2+M+LIT+CHK
+62,63,169972652,169972651,C2-ratio(zsc),,verified,checks: E+C+C2+G+GT+G2+GT2+M+LIT+CHK
+63,64,198295043,198295042,C2-ratio(zsc),,verified,checks: E+C+C2+G+GT+G2+GT2+M+X+LIT+CHK
+64,65,254765717,254765716,C2-ratio(zsc),,verified,checks: E+C+C2+G+GT+G2+GT2+M+CHK
+65,66,254084866,254084865,C2-ratio(zsc),,verified,checks: E+C+C2+G+GT+G2+GT2+M+CHK
+66,67,390672602,390672601,C2-ratio(zsc),,verified,checks: E+C+C2+G+GT+G2+GT2+M+CHK+UC
+67,68,378535255,378535254,C2-ratio(zsc),,verified,checks: E+C+C2+G+GT+G2+GT2+M+CHK
+68,69,478483405,478483404,C2-ratio(zsc),,verified,checks: E+C+C2+G+GT+G2+GT2+M+CHK
+69,70,486450390,486450389,C2-ratio(zsc),,verified,checks: E+C+C2+G+GT+G2+GT2+M+CHK
+70,71,735861270,735861269,C2-ratio(zsc),,verified,checks: E+C+C2+G+GT+G2+GT2+M+CHK+UC
+71,72,631160803,631160802,C2-ratio(zsc),,verified,checks: E+C+C2+G+GT+G2+GT2+M+CHK
+72,73,1001433013,1001433012,C2-ratio(zsc),,verified,checks: E+C+C2+G+GT+G2+GT2+M+CHK+UC
+73,74,1017826550,1017826549,C2-ratio(zsc),,verified,checks: E+C+C2+G+GT+G2+GT2+M+CHK
+74,75,1131277072,1131277071,C2-ratio(zsc),,verified,checks: E+C+C2+G+GT+G2+GT2+M+CHK
+75,76,1299887647,1299887646,C2-ratio(zsc),,verified,checks: E+C+C2+G+GT+G2+GT2+M+CHK
+76,77,1658181377,1658181376,C2-ratio(zsc),,verified,checks: E+C+C2+G+GT+G2+GT2+M+CHK
+77,78,1619452988,1619452987,C2-ratio(zsc),,verified,checks: E+C+C2+G+GT+G2+GT2+M+CHK
+78,79,2447381184,2447381183,C2-ratio(zsc),,verified,checks: E+C+C2+G+GT+G2+GT2+M+CHK+UC
+79,80,2166953379,2166953378,C2-ratio(zsc),,verified,checks: E+C+C2+G+GT+G2+GT2+M+CHK
+80,81,2875526771,2875526770,C2-ratio(zsc),,verified,checks: E+C+C2+G+GT+G2+GT2+M+CHK
+81,82,3284097706,3284097705,C2-ratio(canon2),,verified,checks: E+C+G+GT+G2+GT2+M+CHK:n/a
+82,83,4337310912,4337310911,C2-ratio(canon2),,verified,checks: E+C+G+GT+G2+GT2+M+CHK:n/a+UC
+83,84,3554163667,3554163666,C2-ratio(canon2),,verified,checks: E+C+G+GT+G2+GT2+M+CHK:n/a
+84,85,5178647551,5178647550,C2-ratio(canon2),,verified,checks: E+G+GT+G2+GT2+M+CHK:n/a
+85,86,5740522886,5740522885,C2-ratio(canon2),,verified,checks: E+G+GT+G2+GT2+M+CHK:n/a
+86,87,6702474838,6702474837,C2-ratio(canon2),,verified,checks: E+G+GT+G2+GT2+M+CHK:n/a
+87,88,6874859013,6874859012,C2-ratio(canon2),,verified,checks: G+GT+G2+GT2+M+CHK:n/a
+88,89,9916702445,9916702444,C2-ratio(canon2),,verified,checks: G+GT+G2+GT2+M+CHK:n/a+UC
+89,90,8057601354,8057601353,C2-ratio(canon2),,verified,checks: G+GT+G2+GT2+M+CHK:n/a
+90,91,11763696982,11763696981,C2-ratio(canon2),,verified,checks: G+GT+G2+GT2+M+CHK:n/a
+91,92,12167533715,12167533714,C2-ratio(canon2),,verified,checks: G+GT+G2+GT2+M+CHK:n/a
+92,93,14942205883,14942205882,C2-ratio(canon2),,verified,checks: G+GT+G2+GT2+M+CHK:n/a
+93,94,16726569038,16726569037,C2-ratio(canon2),,verified,checks: G+GT+G2+GT2+M+CHK:n/a
+94,95,19741266300,19741266299,C2-ratio(canon2),,verified,checks: G+GT+G2+GT2+M+CHK:n/a
+95,96,18228798747,18228798746,C2-ratio(canon2),,verified,checks: G+GT+G2+GT2+M+CHK:n/a
+96,97,28360998513,28360998512,C2-ratio(zsc),,verified,checks: G+GT+G2+GT2+M+CHK+UC
+97,98,26360533638,26360533637,C2-ratio(zsc),,verified,checks: G+GT+G2+GT2+M+CHK
+98,99,30603742384,30603742383,C2-ratio(zsc),,verified,checks: G+GT+G2+GT2+M+CHK
+99,100,31647300107,31647300106,C2-ratio(zsc),,verified,checks: G+GT+G2+GT2+M+CHK
+100,101,47025313571,47025313570,C2-ratio(zsc),,verified,checks: G+GT+G2+GT2+CHK+UC
+101,102,40177525860,40177525859,C2-ratio(zsc),,verified,checks: G+GT+G2+GT2+M+CHK
+102,103,60280425206,60280425205,C2-ratio(zsc),,verified,checks: G+GT+G2+GT2+CHK+UC
+103,104,53636137477,53636137476,C2-ratio(zsc),,verified,checks: G+GT+G2+GT2+M+CHK
+104,105,59121123337,59121123336,C2-ratio(zsc),,verified,checks: G+GT+G2+GT2+M+CHK
+105,106,75167220806,75167220805,C2-ratio(zsc),,verified,checks: G+GT+G2+GT2+M+CHK
+106,107,98218160044,98218160043,C2-ratio(zsc),,verified,checks: G+GT+G2+GT2+CHK+UC
+107,108,79351163949,79351163948,C2-ratio(zsc),,verified,checks: G+GT+G2+GT2+M+CHK
+108,109,124865419951,124865419950,C2-ratio(zsc),,verified,checks: G+GT+G2+GT2+CHK+UC
+109,110,106753416724,106753416723,C2-ratio(zsc),,verified,checks: G+GT+G2+GT2+M+CHK
+110,111,138778168306,138778168305,C2-ratio(zsc),,verified,checks: G+GT+G2+GT2+M+CHK
+111,112,134234184833,134234184832,C2-ratio(zsc),,verified,checks: G+GT+G2+GT2+M+CHK
+112,113,200281901977,200281901976,C2-ratio(zsc),,verified,checks: G+GT+G2+GT2+CHK+UC
+113,114,167447616806,167447616805,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: GT2+M+CHK:n/a
+114,115,225882578442,225882578441,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: GT2+M+CHK:n/a
+115,116,229176789511,229176789510,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: GT2+M+CHK:n/a
+116,117,263236108637,263236108636,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: GT2+M+CHK:n/a
+117,118,305678664866,305678664865,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: GT2+M+CHK:n/a
+118,119,360075090908,360075090907,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: GT2+M+CHK:n/a
+119,120,289912042253,289912042252,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: GT2+M+CHK:n/a
+120,121,477212019045,477212019044,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: GT2+M+CHK:n/a
+121,122,478831720922,478831720921,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: GT2+M+CHK:n/a
+122,123,544824860872,544824860871,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: GT2+M+CHK:n/a
+123,124,561411498267,561411498266,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: GT2+M+CHK:n/a
+124,125,707022579779,707022579778,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: GT2+M+X+CHK:n/a
+125,126,594703764882,594703764881,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: GT2+M+X+CHK:n/a
+126,127,974608233982,974608233981,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: GT2+X+CHK:n/a+UC
+127,128,860739814971,860739814970,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: GT2+M+X+CHK:n/a
+128,129,1048971783691,1048971783690,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: GT2+M+CHK:n/a
+129,130,1000682136250,1000682136249,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: GT2+M+CHK:n/a
+130,131,1504279753562,1504279753561,C2-ratio(zsc),,verified,checks: G2+GT2+CHK+UC
+131,132,1122735751957,1122735751956,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: GT2+M+CHK:n/a
+132,133,1670446537365,1670446537364,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: GT2+M+CHK:n/a
+133,134,1753800427920,1753800427919,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: GT2+M+CHK:n/a
+134,135,1764286076146,1764286076145,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: GT2+M+CHK:n/a
+135,136,1952078135537,1952078135536,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: GT2+M+CHK:n/a
+136,137,2846631480813,2846631480812,C2-ratio(zsg_v2 GPU),0fb2523a417a,single-source,checks: SAME-PROGRAM+GT2+CHK:n/a+UC
+137,138,2268224633178,2268224633177,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: GT2+M+CHK:n/a
+138,139,3509353211270,3509353211269,C2-ratio(zsg_v2 GPU),0fb2523a417a,single-source,checks: SAME-PROGRAM+GT2+CHK:n/a+UC
+139,140,2598982409863,2598982409862,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: GT2+M+CHK:n/a
+140,141,3703295664705,3703295664704,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+141,142,4022247258016,4022247258015,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: M+CHK:n/a
+142,143,4778918877998,4778918877997,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+143,144,3848312296251,3848312296250,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+144,145,5731957320393,5731957320392,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+145,146,6034507737962,6034507737961,C2-ratio(zsg_v2 GPU),0fb2523a417a,verified,checks: M+CHK:n/a
+146,147,6321488604424,6321488604423,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+147,148,6887801752827,6887801752826,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+148,149,9768262497167,9768262497166,C2-ratio(zsg_v2 GPU),0fb2523a417a,single-source,checks: UNVERIFIED+CHK:n/a+UC
+149,150,6929206329584,6929206329583,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+150,151,11936780568006,11936780568005,C2-ratio(zsg_v2 GPU),0fb2523a417a,single-source,checks: UNVERIFIED+CHK:n/a+UC
+151,152,9846802391499,9846802391498,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+152,153,11682960601995,11682960601994,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+153,154,11607593410574,11607593410573,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+154,155,15532878949230,15532878949229,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+155,156,12506169033835,12506169033834,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+156,157,21612110663339,21612110663338,C2-ratio(zsg_v2 GPU),0fb2523a417a,single-source,checks: UNVERIFIED+CHK:n/a+UC
+157,158,19708823716610,19708823716609,C2-ratio(zsg_v3 GPU),b31800fc69cd,verified,checks: M+CHK:n/a
+158,159,22187337827022,22187337827021,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+159,160,19590057424631,19590057424630,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+160,161,28274559035243,28274559035242,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+161,162,23968920583584,23968920583583,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+162,163,38699997110236,38699997110235,C2-ratio(zsg_v2 GPU),0fb2523a417a,single-source,checks: UNVERIFIED+CHK:n/a+UC
+163,164,32557138257319,32557138257318,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+164,165,33251485541473,33251485541472,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+165,166,42318476070706,42318476070705,C2-ratio(zsg_v3 GPU),b31800fc69cd,verified,checks: M+CHK:n/a
+166,167,56741175806692,56741175806691,C2-ratio(zsg_v3 GPU),b31800fc69cd,single-source,checks: UNVERIFIED+CHK:n/a+UC
+167,168,36462151031405,36462151031404,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+168,169,65005639410909,65005639410908,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+169,170,52559651736950,52559651736949,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+170,171,65328583876040,65328583876039,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+171,172,68822635393019,68822635393018,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+172,173,99926515631995,99926515631994,C2-ratio(zsg_v3 GPU),b31800fc69cd,single-source,checks: UNVERIFIED+CHK:n/a+UC
+173,174,73674837988028,73674837988027,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+174,175,95736796156018,95736796156017,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+175,176,91990731453629,91990731453628,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+176,177,120560640221539,120560640221538,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+177,178,128894201187754,128894201187753,C2-ratio(zsg_v3 GPU),b31800fc69cd,verified,checks: M+CHK:n/a
+178,179,174387332243852,174387332243851,C2-ratio(zsg_v3 GPU),b31800fc69cd,single-source,checks: UNVERIFIED+CHK:n/a+UC
+179,180,104092682705999,104092682705998,subgroup-memo(sgmemo),,single-source,checks: UNVERIFIED+CHK:n/a
+180,181,209552700657607,209552700657606,C2-ratio(zsg_v3 GPU),b31800fc69cd,single-source,checks: UNVERIFIED+CHK:n/a+UC

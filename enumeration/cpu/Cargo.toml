@@ -1,0 +1,17 @@
+[package]
+name = "a002956"
+version = "1.0.0"
+edition = "2021"
+description = "Exact counts of minimal zero-sum sequences over Z_m (OEIS A002956)"
+publish = false
+
+[dependencies]
+rayon = "1"
+rustc-hash = "2"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+debug = false

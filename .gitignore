@@ -1,0 +1,7 @@
+enumeration/cpu/target/
+enumeration/gpu/bin/
+enumeration/checkers/logblock
+enumeration/tests/logs/
+enumeration/ckpt/
+enumeration/logs/
+dist/
