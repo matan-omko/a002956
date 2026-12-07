@@ -898,9 +898,8 @@ proves the scaled formula and that this \(n\) lies in the range; the interval co
 threshold, and Corollary&nbsp;1.4. The axiom audit of the @@DECLS@@ theorem declarations in @@MODS@@ project
 modules finds only <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>. The
 fixed-order statements use Mathlib's <code>=O[atTop]</code> and <code>=o[atTop]</code>, so their constants
-exist but are not explicit; Theorem&nbsp;1.3 is explicit. All names below are in the namespace
-<code>A002956</code>.</p>
-@@LEANTABLE@@
+exist but are not explicit; Theorem&nbsp;1.3 is explicit. The
+<a href="reproduce.html#map">statement map</a> pairs each theorem with its Lean declaration.</p>
 <p>To check the proofs, install elan and run in <code>lean/</code>:</p>
 <pre><code>lake exe cache get
 LEAN_NUM_THREADS=1 lake build A002956
@@ -990,7 +989,6 @@ expansion.</p>
         ROUND=check("rounding", "\\e a(n)<1/2").replace("\\e", "\\varepsilon"),
         L_DEMO=link("asymptotics/demo/README.md", "leading digits and digit count"),
         DECLS=macro("AuditDecls"), MODS=macro("AuditModules"),
-        LEANTABLE=lean_table(HEADLINE),
         L_FORMAL=link("FORMALIZATION.md", "formalization map"),
         D_DEN=disp(tex("DEN lower bound", "\\liminf_{n\\to\\infty}\\ \\ell(n)").rstrip(",") + "."),
         D_COR=disp(tex("Corollary 1.4", "\\ell(n)=O\\bigl(n\\,p(n)\\bigr)")),
@@ -1390,7 +1388,7 @@ theorem declarations in {macro("AuditModules")} project modules finds only <code
 <code>IsAtom</code> and <code>a</code> count multisets of residues as on the overview, with the singleton zero
 counted once and unit multiples counted separately. The fixed-order statements use Mathlib's
 <code>=O[atTop]</code> and <code>=o[atTop]</code>; their constants exist but are not explicit.</p>
-<h3>Principal statements</h3>
+<h3 id="map">Principal statements</h3>
 {lean_table(HEADLINE)}
 <h3>Components and further statements</h3>
 {lean_table(COMPONENTS)}
