@@ -14,7 +14,9 @@ Let p(n) be the partition function and φ(n) Euler’s totient. As n grows throu
 
 The first relative correction is zero for odd n. For n ≡ 2 modulo 4 it is (32/3)^(1/4) n^(−1/4). For multiples of four it is half as large.
 
-The divisor expansion gives two approximations at every fixed order K. Their relative errors are O_K(n^(-(K+1)/4)), sharp for each formula. Taking K = 8 gives the nine-row formulas E (colored partitions) and F (elementary functions and totients) in Table 1 of the article. For every integer n ≥ ⌈exp(4,900,200)⌉, Lean verifies that a(n) > 0 and
+**Earlier work and Pommerening's questions.** a(n) − 1 is the number of indecomposable solutions of x₁ + 2x₂ + ⋯ + (n−1)x_{n−1} ≡ 0 (mod n) ([OEIS A096337](https://oeis.org/A096337)). Dixmier, Erdős and Nicolas (C. R. Acad. Sci. Paris 305 (1987), 319–322) proved the lower bound ≫ n^(1/2) p(n)/(log n log log n); Pommerening ([arXiv:1703.03708](https://arxiv.org/abs/1703.03708), §7) asked four questions about its size. Corollary 1.4 of the article derives from a(n) ~ φ(n)p(n) that a(n) − 1 = O(n p(n)) = O(exp(π√(2n/3))) and (a(2^r) − 1)/(2^r p(2^r)) → 1/2, so his Questions 2–4 have affirmative answers and Question 1 (is a(n) − 1 ≥ n p(n) for n > 30?) fails for all large even n. These are consequences of the theorem; we found no later work that had answered them. Exact counts of long atoms (Ponomarenko; Cziszter, Domokos and Geroldinger) cover only lengths ≥ ⌊n/2⌋ + 2, which contribute at most n φ(n) p(⌊n/2⌋) atoms. The article, §1.3, gives the comparison and a qualified novelty statement.
+
+The divisor expansion gives two approximations at every fixed order K. Their relative errors are O_K(n^(-(K+1)/4)), with constants depending on K, and the exponent is sharp for each formula as n runs through all integers (on particular progressions the error can be smaller). The coefficients of a(n)/M(n) in powers of n^(−1/4) are periodic; through degree K their least joint period is Q = L·rad(L), L = lcm(1, …, K+1), and they depend exactly on gcd(n, Q). Taking K = 8 gives the nine-row formulas E (colored partitions) and F (elementary functions and totients) in Table 1 of the article. For every integer n ≥ ⌈exp(4,900,200)⌉, Lean verifies that a(n) > 0 and
 
     max(|a(n) − E(n)|, |a(n) − F(n)|) / a(n)
         ≤ 2 exp(110400) n^(−9/4) < 1/(4n²).
@@ -33,7 +35,7 @@ The values are in [data/values.csv](data/values.csv) (article §6, supplement §
 |---|---|
 | How does the argument work? | [Proof outline](PROOF-OUTLINE.md) and [article source](paper/A002956-preprint.tex) |
 | Full technical and computational details | [Supplement](paper/A002956-reference.pdf), with its own numbering, and [source](paper/A002956-reference.tex) |
-| Which statement is which Lean theorem? | [Formalization map](FORMALIZATION.md), [build guide](lean/VERIFY.md) and [audit transcript](lean/audit.txt) |
+| Which statement is which Lean theorem? | [Formalization map](FORMALIZATION.md) (including the Pommerening corollary), [build guide](lean/VERIFY.md) and [audit transcript](lean/audit.txt) |
 | Where is the final theorem? | [TrimTheorem.lean](lean/A002956/TrimTheorem.lean) and [TrimLocal.lean](lean/A002956/TrimLocal.lean) |
 | How can I reproduce the coefficients? | [Table calculator](lean/verify_rows.py) and [adaptive estimate](lean/adaptive.py) |
 | What is practical at astronomical n? | [Large-input computation](asymptotics/demo/README.md) and [threshold diagnostics](asymptotics/practical/NOTES.md) |

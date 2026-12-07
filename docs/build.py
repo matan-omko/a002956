@@ -26,6 +26,7 @@ REPO_URL = "https://github.com/matan-omko/a002956/blob/main"
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+sys.dont_write_bytecode = True  # do not touch tools/__pycache__
 sys.path.insert(0, str(ROOT / "tools"))
 from fill_values import TARGET as NMAX, load as fv_load, summary as fv_summary  # noqa: E402  (one source of truth)
 
@@ -377,6 +378,18 @@ not justify rounding to the exact count. The final statement is in
 {link("lean/VERIFY.md", "lean/VERIFY.md")}.</p>
 <p>At small n the approximations are far from a(n): see <a href="plot.html">exact values
 against E and F</a> for n &le; {NMAX}.</p>
+
+<h3>Earlier work and Pommerening's questions</h3>
+<p>a(n) &minus; 1 is the number of indecomposable solutions of
+x<sub>1</sub> + 2x<sub>2</sub> + &hellip; + (n&minus;1)x<sub>n&minus;1</sub> &equiv; 0 (mod n),
+<a href="https://oeis.org/A096337">OEIS A096337</a>. Dixmier, Erd&#337;s and Nicolas
+(<a href="https://users.renyi.hu/~p_erdos/1987-30.pdf">C. R. Acad. Sci. Paris 305 (1987)</a>)
+proved a lower bound of order n<sup>1/2</sup>p(n)/(log n log log n). Pommerening
+(<a href="https://arxiv.org/abs/1703.03708">arXiv:1703.03708</a>, &sect;7) asked four questions about
+its size. Corollary 1.4 of the paper derives from a(n) ~ &phi;(n)p(n) that a(n) &minus; 1 = O(n p(n))
+= O(exp(&pi;&radic;(2n/3))) and that (a(2<sup>r</sup>) &minus; 1)/(2<sup>r</sup>p(2<sup>r</sup>)) &rarr; 1/2:
+his Questions 2&ndash;4 have affirmative answers and Question 1 fails for every large even n
+(proved in Lean, namespace <code>A002956.Pommerening</code>). We found no later work that had answered them.</p>
 
 <h3>Further reading</h3>
 <ul>

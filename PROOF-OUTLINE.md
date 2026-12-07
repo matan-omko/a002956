@@ -18,6 +18,10 @@ Some atoms have no such representation. In the group of order six, take {1, 3, 4
 
 The article first uses the localization lemma to compute the coefficients, then proves it. The analytic estimates and the explicit threshold are in appendices.
 
+## What is new, and what is borrowed
+
+The partition asymptotics (Hardy–Ramanujan, Rademacher, Meinardus; for colored partitions the exact formula of Iskander, Jain and Talvola) and the Bessel expansion are classical; the article rederives them only to get explicit constants and uniformity in the number of colors. Exact counts were known only for long atoms (length ≥ ⌊n/2⌋ + 2), which are exponentially rare. The new work is step 1 and step 4: a localization valid for atoms of every length and modulus, and the control of atoms the records omit and of atoms they represent more than once. Corollary 1.4 turns the leading term into answers to Pommerening's four questions about a(n) − 1.
+
 ## Choosing a level of detail
 
 For the original question, take K = 8 and read Table 1 and Theorem 1.3 in the opening section. For uniform control of the error, follow the proof through the two appendices. For exact values, see Section 6 of the article and Section 12 of the [supplement](paper/A002956-reference.pdf); that argument counts atoms directly and is independent of the asymptotics. The supplement has its own page and theorem numbers. [FORMALIZATION.md](FORMALIZATION.md) maps each statement to its Lean name and separates proved estimates from numerical experiments.
