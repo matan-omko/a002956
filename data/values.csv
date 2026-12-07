@@ -193,6 +193,7 @@ n,m,a,F,method,binary_md5,status,notes
 193,194,539905610917058,539905610917057,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/194.txt
 194,195,502762596581512,502762596581511,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/195.txt
 195,196,540379193994513,540379193994512,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/196.txt
+196,197,882449221410835,882449221410834,peak-ratio(rfg GPU),687c14cc070e3d3c45016f05e82082b7,single-source,log data/logs/rfg_197.txt
 197,198,571985483485404,571985483485403,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/198.txt
 198,199,1052244658279174,1052244658279173,peak-ratio(rfg GPU),687c14cc070e3d3c45016f05e82082b7,single-source,log data/logs/rfg_199.txt
 199,200,718273493251529,718273493251528,subgroup-memo(sgg GPU),c4a4e80285ceade741ec60436cdd14c5,single-source,src=a0d241cb9ccf280fcb65b0f2454afa23; log data/logs/200.txt
