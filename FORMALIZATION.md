@@ -5,7 +5,7 @@ Lean 4.19.0 with Mathlib v4.19.0. All names are in namespace `A002956`; files ar
 ## What the formal statement says
 
 - **Objects.** `IsAtom` and `a` (`Basic.lean`): multiplicities indexed by residues, minimality over every nonzero proper subvector, the singleton zero counted once, unit-related multisets counted separately. Colored partitions: `partitionPart` (the zero index of an array of mass m stands for size m; the empty array is the only partition of zero).
-- **Final theorem.** `strict_bounds_reduced` (`TrimTheorem.lean`): for every n ≥ ⌈exp(4,900,200)⌉, a(n) > 0 and max(|a(n) − E(n)|, |a(n) − F(n)|)/a(n) ≤ 2 exp(110400) n^(−9/4) < 1/(4n²). No premise beyond the lower bound on n.
+- **Final theorem.** `strict_bounds_reduced` (`TrimTheorem.lean`): for every n ≥ ⌈exp(4,900,200)⌉, a(n) > 0 and max(|a(n) − E(n)|, |a(n) − F(n)|)/a(n) < 1/(4n²). No premise beyond the lower bound on n. The intermediate bound of Theorem 1.3, |a(n) − U(n)|/a(n) ≤ 2 exp(110400) n^(−9/4) for U = E, F, is `Trim.relative` (`TrimLocal.lean`), stated under `Trim.Huge n` (log n ≥ 4,900,200), which `Trim.of_ceiling` derives from the ceiling bound; `Trim.slack` derives the strict bound from it.
 - **Axioms.** The audit of 5,419 theorem declarations in 364 modules finds only `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Headline statements
@@ -22,7 +22,7 @@ Lean 4.19.0 with Mathlib v4.19.0. All names are in namespace `A002956`; files ar
 | E, F have relative error O(n^(−9/4)) | `relative_errors` | Unconditional.lean |
 | ... and neither is o(n^(−9/4)) | `Deep.individual_sharpness`, `Deep.progression_jump` | DeepSharp.lean |
 | One threshold with error < 1/n² (existence) | `strict_bounds_unconditional` | Unconditional.lean |
-| Explicit threshold ⌈exp(4,900,200)⌉, error < 1/(4n²) (Thm 1.3) | `strict_bounds_reduced`, `Trim.relative`, `Trim.slack` | TrimTheorem.lean, TrimLocal.lean |
+| Explicit threshold ⌈exp(4,900,200)⌉, error < 1/(4n²) (Thm 1.3) | `strict_bounds_reduced` (a(n) > 0 and < 1/(4n²)); `Trim.relative` (≤ 2e^110400 n^(−9/4)), `Trim.slack` (the step to 1/(4n²)), `Trim.of_ceiling` | TrimTheorem.lean, TrimLocal.lean |
 | Eight rows meet 1/n² exactly when 9 ∤ n | `SecondOrder.eight_target_iff` | SecondOrderNine.lean |
 
 ## Pommerening's questions (article Corollary 1.4, supplement Corollary P)

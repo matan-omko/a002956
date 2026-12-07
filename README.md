@@ -38,7 +38,7 @@ The values are in [data/values.csv](data/values.csv) (article §6, supplement §
 | Which statement is which Lean theorem? | [Formalization map](FORMALIZATION.md) (including the Pommerening corollary), [build guide](lean/VERIFY.md) and [audit transcript](lean/audit.txt) |
 | Where is the final theorem? | [TrimTheorem.lean](lean/A002956/TrimTheorem.lean) and [TrimLocal.lean](lean/A002956/TrimLocal.lean) |
 | How can I reproduce the coefficients? | [Table calculator](lean/verify_rows.py) and [adaptive estimate](lean/adaptive.py) |
-| What is practical at astronomical n? | [Large-input computation](asymptotics/demo/README.md) and [threshold diagnostics](asymptotics/practical/NOTES.md) |
+| What is practical at astronomical n? | [Leading digits and digit count at n = 11^4,000,000](asymptotics/demo/README.md) and [threshold diagnostics](asymptotics/practical/NOTES.md) |
 | How are the exact values computed? | [Method](enumeration/METHOD.md), [proofs](enumeration/PROOFS.md) and [values](data/values.csv) |
 
 The example takes n = 11^4,000,000, where only one row contributes. The interval programs recover the first 25 digits of a(n) and its full [decimal length](asymptotics/demo/digit-count.txt), which itself has 2,082,786 digits. Lean proves the estimate and the scaled formula; the interval programs and outputs are separate numerical work.
@@ -53,7 +53,7 @@ The Lean project uses Lean 4.19.0 and Mathlib v4.19.0; external dependencies are
 | `lean/` | the Lean 4 project (unchanged from the author's build; see `lean/VERIFY.md`) | MIT |
 | `asymptotics/` | `demo/` (n = 11^4,000,000) and `practical/` (threshold diagnostics) | MIT |
 | `enumeration/` | exact-count programs: CPU (Rust) and GPU (CUDA) counters, checkers, tests, method, proofs, lemma map; see [enumeration/README.md](enumeration/README.md) | MIT |
-| `data/` | [values.csv](data/values.csv) (n, m, a, F, method, binary_md5, status, notes) and per-value run-log summaries in `logs/` | MIT |
+| `data/` | [values.csv](data/values.csv) (n = m − 1 implementation index, m = group order, a, F = a − 1, method, binary_md5, status, notes) and per-value run-log summaries in `logs/` | MIT |
 | `docs/` | the project site, [matan-omko.github.io/a002956](https://matan-omko.github.io/a002956/), built by `docs/build.py` | MIT |
 | `tools/` | `build_values.py` (data/values.csv from run logs), `fill_values.py` (paper tables), `make_archive.sh` (SHA256SUMS, PDFs, release archive) | MIT |
 
