@@ -8,11 +8,11 @@ defaults. `.github/workflows/pages.yml` runs the same command on every push to `
 deploys `docs/_site/` to GitHub Pages. In the repository settings, set Pages to "GitHub Actions".
 
 Links to repository files (paper, supplement, Lean, code, data) are built from `REPO_URL` at
-the top of `build.py`. **Set it to the real repository URL before publishing**; the default
-`https://github.com/OWNER/a002956/blob/main` is a placeholder.
+the top of `build.py` (currently `https://github.com/matan-omko/a002956/blob/main`).
 
-Rows missing from `values.csv` (m in 182..201 while production runs) are shown as gaps in
-the table, listed on the overview, and left out of the plot.
+Rows missing from `values.csv` are shown as gaps in the table, listed on the overview, and left out
+of the plot. The coverage and verification sentences come from `summary()` in `tools/fill_values.py`,
+the same function that writes the papers' macros and the README block.
 
 ## The approximations E(n) and F(n)
 

@@ -26,7 +26,8 @@ REPO_URL = "https://github.com/matan-omko/a002956/blob/main"
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-NMAX = 201  # largest group order covered by the project
+sys.path.insert(0, str(ROOT / "tools"))
+from fill_values import TARGET as NMAX, load as fv_load, summary as fv_summary  # noqa: E402  (one source of truth)
 
 getcontext().prec = 60
 
@@ -279,23 +280,13 @@ def fmt_int(x):
     return f"{x:,}".replace(",", "&#8201;")
 
 
-def index_html(values):
+def index_html(values, S):
     ms = sorted(values)
-    missing = [m for m in range(2, NMAX + 1) if m not in values]
-    nver = sum(1 for v in values.values() if v["status"] == "verified")
-    nsingle = sum(1 for v in values.values() if v["status"] == "single-source")
-    contiguous = 1
-    while contiguous + 1 in values:
-        contiguous += 1
     samples = [m for m in (10, 50, 100, 150) if m in values]
     if ms and ms[-1] not in samples:
         samples.append(ms[-1])
     sample_rows = "\n".join(
         f"<tr><td>{m}</td><td class=\"num\">{fmt_int(values[m]['a'])}</td></tr>" for m in samples)
-    if missing:
-        miss = "Not yet in this release: m = " + ranges(missing) + "."
-    else:
-        miss = "Every m from 2 to 201 is present."
     body = f"""
 <section>
 <h2>The sequence</h2>
@@ -312,11 +303,9 @@ sum to 12, and no selection sums to 6.</p>
 <section>
 <h2>Exact values</h2>
 <ul class="facts">
-<li><strong>{len(values)}</strong> exact values of a(m), for m from {ms[0] if ms else '-'}
-to <strong>{ms[-1] if ms else '-'}</strong> (complete for m &le; {contiguous}).</li>
-<li>{nver} values have at least one independent check (<code>verified</code>);
-{nsingle} come from a single production program (<code>single-source</code>).</li>
-<li>{miss}</li>
+<li>Coverage: a(n) for <strong>{E_(S["coverage"])}</strong>. {E_(S["pending"])}</li>
+<li>{E_(S["verification"])}</li>
+<li>These values are numerical results of the enumeration programs; they are not part of the Lean proof.</li>
 </ul>
 <table class="small">
 <thead><tr><th>m</th><th>a(m)</th></tr></thead>
@@ -415,7 +404,7 @@ def coef_table():
             + "\n".join(rows) + "\n</tbody></table>")
 
 
-def table_html(values):
+def table_html(values, S):
     rows = []
     prev = 1
     for m in sorted(values):
@@ -434,8 +423,9 @@ def table_html(values):
     body = f"""
 <p>m is the group order and a = a(m) = A002956(m). The enumeration indexes by
 n = m &minus; 1 and counts F = a &minus; 1 (it leaves out the singleton {{0}}).
-<code>verified</code>: at least one independent program agrees;
-<code>single-source</code>: one production program only. Methods are described in
+<code>verified</code>: the production value agrees with at least one independent source
+(the tags are in the notes column of values.csv); <code>single-source</code>: one production program only.
+{E_(S["verification"])} Methods are described in
 {link("enumeration/METHOD.md", "METHOD.md")}. Download: {link("data/values.csv", "values.csv")}.</p>
 <div class="scroll">
 <table class="values">
@@ -465,7 +455,7 @@ def svg_plot(series, ylo, yhi):
 
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
            f'role="img" aria-labelledby="t d" font-family="system-ui, sans-serif" font-size="13">',
-           '<title id="t">a(n), E(n) and F(n) divided by phi(n)p(n), n up to 201</title>',
+           f'<title id="t">a(n), E(n) and F(n) divided by phi(n)p(n), n up to {NMAX}</title>',
            '<desc id="d">Exact ratio a(n)/(phi(n)p(n)) as blue dots, E(n)/(phi(n)p(n)) as orange squares '
            'and F(n)/(phi(n)p(n)) as green crosses. Values outside the plotted range are omitted.</desc>',
            f'<rect width="{W}" height="{H}" fill="#ffffff"/>']
@@ -476,7 +466,7 @@ def svg_plot(series, ylo, yhi):
         out.append(f'<line x1="{L}" x2="{W - R}" y1="{Y(y):.1f}" y2="{Y(y):.1f}" stroke="#e6e6e6"/>')
         out.append(f'<text x="{L - 8}" y="{Y(y) + 4:.1f}" text-anchor="end" fill="#666666">{y:g}</text>')
         y += step
-    for n in range(0, 201, 20):
+    for n in range(0, NMAX, 20):
         out.append(f'<line x1="{X(n):.1f}" x2="{X(n):.1f}" y1="{H - B}" y2="{H - B + 5}" stroke="#666666"/>')
         out.append(f'<text x="{X(n):.1f}" y="{H - B + 20}" text-anchor="middle" fill="#666666">{n}</text>')
     out.append(f'<line x1="{L}" x2="{W - R}" y1="{H - B}" y2="{H - B}" stroke="#666666"/>')
@@ -615,7 +605,7 @@ the GPU programs need compute capability 7.5 or higher.</p>
 make cpu                 # CPU programs and the checker, no CUDA needed
 make gpu ARCHS=120       # optional: GPU programs for one architecture
 ./reproduce.sh small     # build, then check every program against values.csv on small m
-./reproduce.sh full      # recompute m = 2..201 and compare (long)
+./reproduce.sh full      # recompute m = 2..{NMAX} and compare (long)
 FROM=150 TO=160 ./reproduce.sh full   # a sub-range
 ./a002956 100            # one value: m=100 F=...
 ./a002956 --backend cpu --threads 8 60 70</code></pre>
@@ -711,6 +701,7 @@ def main():
     args = ap_.parse_args()
 
     values = read_values(args.values)
+    S = fv_summary(fv_load(Path(args.values)))
     approx = Approx(NMAX)
     check_lines = self_check(approx, values)
     for s in check_lines:
@@ -729,8 +720,8 @@ def main():
         shutil.rmtree(out)
     out.mkdir(parents=True)
     files = {
-        "index.html": index_html(values),
-        "table.html": table_html(values),
+        "index.html": index_html(values, S),
+        "table.html": table_html(values, S),
         "plot.html": plot_html(rows, ylo, yhi, check_lines),
         "reproduce.html": reproduce_html(),
         "ratio.svg": svg_plot(series, ylo, yhi),
