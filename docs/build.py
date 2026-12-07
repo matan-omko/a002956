@@ -695,7 +695,7 @@ partition numbers and one in elementary functions, have relative error \(O(n^{-(
 \(o(n^{-(K+1)/4})\). The expansion runs in quarter powers of \(n\) (<a href="#expansion">&sect;4</a>).</li>
 <li><strong>Arithmetic coefficients.</strong> Every coefficient of positive degree is periodic in \(n\) and
 nonconstant. Through degree \(K\) the least common period is \(Q=L_*\operatorname{rad}(L_*)\) with
-\(L_*=\operatorname{lcm}(1,\ldots,K+1)\), and two orders share their coefficients exactly when they have the same
+\(L_*=\operatorname{lcm}(1,\ldots,K+1)\), and two values of \(n\) have the same coefficients through degree \(K\) exactly when they have the same
 gcd with \(Q\) (<a href="#periodic">&sect;5</a>).</li>
 </ol>
 <p class="lede">As a consequence, the preprint answers all four questions that
