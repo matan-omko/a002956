@@ -18,6 +18,8 @@ Some atoms have no such representation. In the group of order six, take {1, 3, 4
 
 The article first uses the localization lemma to compute the coefficients, then proves it. The analytic estimates and the explicit threshold are in appendices.
 
+**Why prime squares appear.** For n coprime to six, the order-two approximation reduces to φ(n)p(n+1). On the √n scale, the partition shift contributes (π/√6) φ(n)/n and the totient costs (n − φ(n))/√n. This cost tends to zero on primes, equals one on prime squares and is at least 2 − 1/√n on all other large orders. Since 1 < π/√6 < 2, the sign follows. Multiples of two or three are already settled by the leading term. Varying the ratio of two distinct prime factors gives the full ray of negative limits.
+
 ## What is new, and what is borrowed
 
 The partition asymptotics (Hardy–Ramanujan, Rademacher, Meinardus; for colored partitions the exact formula of Iskander, Jain and Talvola) and the Bessel expansion are classical; the article rederives them only to get explicit constants and uniformity in the number of colors. Exact counts were known only for long atoms (length ≥ ⌊n/2⌋ + 2), which are exponentially rare. The new work is step 1 and step 4: a localization valid for atoms of every length and modulus, and the control of atoms the records omit and of atoms they represent more than once. Corollary 1.4 turns the leading term into answers to Pommerening's four questions about a(n) − 1.

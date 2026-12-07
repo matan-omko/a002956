@@ -12,9 +12,24 @@ lake env lean -j1 -DElab.async=false Audit.lean
 
 For a sequential rebuild with an isolated output directory, fetch the Mathlib cache and run `lake env python3 verify_serial.py`. It follows all imports, checks that every project source is reachable, runs the audit and compares the finite coefficient tables. Large certificate modules can take several minutes. The audit may also take several minutes.
 
-The included sources were checked with Lean itself using one thread per compilation and asynchronous elaboration disabled. The final build checked all 365 project modules including the root. The separate audit read 5,427 theorem declarations including generated helpers. Its axiom union was `[propext, Classical.choice, Quot.sound]`. The closing statements and selected definitions are printed in `audit.txt`. The audit checks dependencies and declarations. Comparison of the mathematical definitions with the intended question is a separate part of review.
+The build uses Lean 4.19.0 and Mathlib 4.19.0. The audit covers 8,637 theorem declarations in 387 modules and checks that every axiom dependency belongs to `[propext, Classical.choice, Quot.sound]`. The selection uses source modules so that it also covers private helpers and the global names in the bundled prime number theorem dependency. See [audit.txt](audit.txt) for the statements and the result. The main audit traverses all dependencies once. For the slower optional per-theorem breakdown run `lake env lean -j1 -DElab.async=false AuditIndividual.lean`. The individual checks for the new closing statements are recorded in [sign-axioms.txt](sign-axioms.txt).
 
-The 27 new modules and the project root also passed a separate build in a fresh output tree with warnings treated as errors. The 336 reused source dependencies matched the previous handoff byte for byte. The corollary module `Pommerening.lean` was added afterwards; it also compiles with warnings treated as errors, and the sequential rebuild in `verify_serial.py` recompiled all 365 modules.
+## The arithmetic classification and limiting spectrum
+
+To inspect just the classification and eventual count, build `A002956.SignClassification`. The spectrum and counting asymptotics in `A002956.SignTheorems` additionally import the prime number theorem. The [13 upstream modules](A002956/SignPrimes/PNT/README.md) are included under Apache 2.0. No separate checkout is needed.
+
+```lean
+import A002956.SignTheorems
+open A002956.Sign
+#check classification
+#check eventual_count
+#check count_asymptotic
+#check excess_asymptotic
+#check failure_density_one
+#check limiting_spectrum
+#print axioms A002956.Sign.classification
+#print axioms A002956.Sign.limiting_spectrum
+```
 
 ## Inspect the final statement
 

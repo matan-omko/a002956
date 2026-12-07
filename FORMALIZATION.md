@@ -1,12 +1,12 @@
 # Formalization map
 
-Lean 4.19.0 with Mathlib v4.19.0. All names are in namespace `A002956`; files are under `lean/A002956/`. The formal development indexes orders by L = K + 1 (the article's ℓ). Build instructions are in `lean/VERIFY.md`, the axiom audit transcript in `lean/audit.txt`.
+Lean 4.19.0 with Mathlib v4.19.0. The project statements are in namespace `A002956`; files are under `lean/A002956/`. The formal development indexes orders by L = K + 1 (the article's ℓ). Build instructions are in `lean/VERIFY.md`, the axiom audit transcript in `lean/audit.txt`.
 
 ## What the formal statement says
 
 - **Objects.** `IsAtom` and `a` (`Basic.lean`): multiplicities indexed by residues, minimality over every nonzero proper subvector, the singleton zero counted once, unit-related multisets counted separately. Colored partitions: `partitionPart` (the zero index of an array of mass m stands for size m; the empty array is the only partition of zero).
 - **Final theorem.** `strict_bounds_reduced` (`TrimTheorem.lean`): for every n ≥ ⌈exp(4,900,200)⌉, a(n) > 0 and max(|a(n) − E(n)|, |a(n) − F(n)|)/a(n) < 1/(4n²). No premise beyond the lower bound on n. The intermediate bound of Theorem 1.3, |a(n) − U(n)|/a(n) ≤ 2 exp(110400) n^(−9/4) for U = E, F, is `Trim.relative` (`TrimLocal.lean`), stated under `Trim.Huge n` (log n ≥ 4,900,200), which `Trim.of_ceiling` derives from the ceiling bound; `Trim.slack` derives the strict bound from it.
-- **Axioms.** The audit of 5,427 theorem declarations in 365 modules finds only `propext`, `Classical.choice` and `Quot.sound`.
+- **Axioms.** The audit of 8,637 theorem declarations in 387 modules finds only `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Headline statements
 
@@ -16,6 +16,11 @@ Lean 4.19.0 with Mathlib v4.19.0. All names are in namespace `A002956`; files ar
 | ℓ(n) = a(n) − 1 (singleton zero removed); ℓ(n) + 1 = a(n) for n ≥ 1 | `Pommerening.ell`, `Pommerening.ell_add_one` | Pommerening.lean |
 | ℓ(n) = O(n·p(n)) and ℓ(n) = O(exp(π√(2n/3))) | `Pommerening.ell_isBigO`, `Pommerening.ell_isBigO_exp` | Pommerening.lean |
 | ℓ(2^r)/(2^r·p(2^r)) → 1/2 | `Pommerening.ell_two_pow_ratio` | Pommerening.lean |
+| Eventual sign on every modulus (Thm 1.5) | `Sign.classification` | SignClassification.lean |
+| Exact eventual count including a fixed signed constant (Thm 1.5) | `Sign.eventual_count` | SignClassification.lean |
+| B(x) and B(x) − π(x) equivalents (Thm 1.5) | `Sign.count_asymptotic`, `Sign.excess_asymptotic` | SignTheorems.lean |
+| Densities for >, ≥ and <, respectively (Thm 1.5) | `Sign.density_zero`, `Sign.weak_density_zero`, `Sign.failure_density_one` | SignTheorems.lean |
+| All finite limits along strictly increasing subsequences (Thm 1.6) | `Sign.limiting_spectrum` | SignTheorems.lean |
 | First correction by n mod 4, sharp (Thm 1.1) | `SecondOrder.first_estimate`, `SecondOrder.first_sharp` | SecondOrder.lean |
 | Duplicate unit images of partitions (§1, supp. §1.1) | `Effective.indexOne_bounds`, `Effective.lower_power` | Effective.lean, EffectivePower.lean |
 | Expansion at every order K (Thm 1.2) | `Deep.expansion`, `Deep.all_orders` | DeepExpansion.lean, DeepTheorem.lean |
@@ -39,7 +44,9 @@ Namespace `A002956.Pommerening`, file `Pommerening.lean`. ℓ(n) = a(n) − 1 is
 | ℓ(n) = O(exp(π√(2n/3))) | `ell_isBigO_exp` |
 | ℓ(2^r) / (2^r p(2^r)) → 1/2 | `ell_two_pow_ratio` |
 
-The answers to Questions 2–4 follow from `ell_isBigO` and `ell_isBigO_exp` together with finiteness of ℓ(n) for each n; the negative answer to Question 1 (ℓ(n) < n p(n) for all large even n) follows from `leading_equivalents` and φ(n) ≤ n/2 for even n, and the powers of two (`ell_two_pow_ratio`) already give infinitely many counterexamples. The list of counterexamples n ≤ 201 in the article comes from `data/values.csv` and is not formalized.
+Corollary 1.4 answers Questions 2–4. Theorem 1.5 strengthens the negative answer to Question 1 to a classification with no eventual ties. The numerical table gives no proof of a cutoff. The exact count of exceptional small orders, and hence the signed constant C, remain unknown.
+
+The classification and exact count use the order-two expansion and elementary arithmetic. The asymptotic counts and realization of the full ray of limits also use the [bundled prime number theorem](lean/A002956/SignPrimes/PNT/README.md). Lean uses inclusive natural cutoffs. For real x take its floor.
 
 ## Proof components
 

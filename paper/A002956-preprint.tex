@@ -29,8 +29,8 @@
 \newcommand{\repourl}{https://github.com/\repoowner/a002956}
 \newcommand{\repo}[1]{\href{\repourl/tree/main/#1}{\lean{#1}}}
 % Axiom-audit figures from lean/audit.txt; update together with the audit.
-\newcommand{\AuditDecls}{5\,427}
-\newcommand{\AuditModules}{365}
+\newcommand{\AuditDecls}{8\,637}
+\newcommand{\AuditModules}{387}
 \newcommand{\leanref}[1]{\par\noindent{\small\raggedright Lean: #1.\par}\smallskip}
 \input{values-table}
 \setlength{\emergencystretch}{1.8em}
@@ -40,7 +40,7 @@
 \displaywidowpenalty=10000
 \title{\vspace{-1.1em}Counting minimal zero-sum multisets\\in cyclic groups}
 \author{Matan Sokolovsky}
-\date{6 December 2026\vspace{-0.5em}}
+\date{7 December 2026\vspace{-0.5em}}
 \newcommand{\qed}{\unskip\nobreak\hfill\penalty50\hskip1em\hbox{}\nobreak\hfill\(\square\)}
 \newcommand{\qedhere}{\qquad\square}
 \newenvironment{proof}[1][Proof]{\par\addvspace{6pt}\noindent\textit{#1.}\enspace\ignorespaces}{\qed\par\addvspace{6pt}}
@@ -48,22 +48,20 @@
 \maketitle
 
 \begin{abstract}
-We count minimal zero-sum multisets in the cyclic group of order $n$,
-with no restriction on their length. Their number is asymptotic to
-$\ph(n)p(n)$, where $p$ is the partition function. The first relative
-correction has order $n^{-1/4}$ on even integers and vanishes on odd
-integers. More generally, a quotient with kernel of order $g$ contributes
-first at relative order $n^{-(g-1)/4}$. We obtain an expansion to every
-fixed order in forward differences of colored partition functions and
-determine the least common period of the corresponding coefficients in
-powers of $n^{-1/4}$. A truncation involving up to nine divisors, and its
-elementary counterpart, each have sharp relative error $O(n^{-9/4})$.
-We give an explicit range in which both errors are below $1/(4n^2)$.
-As a corollary we answer four questions of Pommerening on the number
-$a(n)-1$ of indecomposable solutions of $x_1+2x_2+\cdots+(n-1)x_{n-1}\equiv0\pmod n$:
-three affirmatively and one negatively.
-The main results and the corollary are formalized in Lean~4. Separately,
-we describe an exact enumeration that computes $a(n)$ for \ExactCoverage.
+Let $a(n)$ count the minimal zero-sum multisets in the cyclic group of
+order $n$. We prove $a(n)\sim\ph(n)p(n)$, where $p$ is the partition
+function. The first correction, of relative order $n^{-1/4}$, vanishes
+for odd $n$. We obtain an expansion to every fixed order in forward
+differences of colored partition functions and determine the least
+joint period of the coefficients in powers of $n^{-1/4}$. Two explicit
+approximations have sharp relative error $O(n^{-9/4})$, with an effective
+range for error below $1/(4n^2)$. As an application we answer four
+questions of Pommerening. For all sufficiently large $n$, the number
+$a(n)-1$ of indecomposable solutions of the associated congruence
+exceeds $n\,p(n)$ exactly when $n$ is prime or the square of a prime.
+We determine all subsequential limits of the relative excess scaled
+by $\sqrt n$. Lean~4 verifies the expansion, effective bound,
+classification, counting formulas and limiting spectrum. Separately, we compute $a(n)$ for \ExactCoverage.
 \end{abstract}
 
 \section{Partitions and their lifts}\label{sec:intro}
@@ -127,9 +125,12 @@ We give the separate estimate in the supplement, \S1.1
 (Lean: \lean{Effective.indexOne\_bounds}, \lean{Effective.lower\_power}).
 The main problem is to count the other atoms.
 
-Section~\ref{sec:earlier} compares these statements with earlier
-lower bounds, with exact counts of long atoms, and with questions of
-Pommerening, which Corollary~\ref{cor:pommerening} answers.
+A related question of Pommerening asks whether $a(n)-1\ge n\,p(n)$
+for all $n>30$. The leading equivalent settles this on large even
+integers but leaves the comparison open when $\ph(n)/n$ is close
+to~$1$. Taking $K=2$ in the expansion distinguishes primes
+and prime squares from all other sufficiently large integers
+(Theorem~\ref{thm:classification}).
 
 \subsection{A divisor expansion}
 
@@ -303,41 +304,128 @@ so there are infinitely many counterexamples.
 \leanref{\lean{Pommerening.ell}, \lean{Pommerening.ell\_isBigO},
 \lean{Pommerening.ell\_isBigO\_exp}, \lean{Pommerening.ell\_two\_pow\_ratio}}
 \begin{proof}
-By Theorem~\ref{thm:first}, $a(n)/(\ph(n)p(n))\to1$ and
-$a(n)/M(n)\to1$. Since $\ph(n)\le n$,
-\[
- \ell(n)<a(n)\le(1+o(1))\,n\,p(n),\qquad
- \ell(n)\le(1+o(1))\frac{\ph(n)}{4\sqrt3\,n}e^{c\sqrt n}
- \le(1+o(1))\frac{e^{c\sqrt n}}{4\sqrt3},
-\]
-with $c=\pi\sqrt{2/3}$. This gives both bounds. At $n=2^r$ we have
-$\ph(n)=n/2$, and $1/(n\,p(n))\to0$, so
-$\ell(2^r)/(2^rp(2^r))=\tfrac12\,a(n)/(\ph(n)p(n))-1/(n\,p(n))\to\tfrac12$.
-
-Question~2 holds with $b=c$ and a suitable $a$, since $\ell(n)$ is
-finite for each $n$. For Question~3 the ratio $\ell(n)/(n\,p(n))$ is
-bounded for large $n$ and finite for each of the finitely many smaller
-$n\ge2$, so one constant $c$ serves for all $n\ge2$. Question~4 follows
-from Question~3 with $f(n)=cn$. For Question~1, if $n$ is even then
-$\ph(n)\le n/2$, so $\ell(n)/(n\,p(n))\le\tfrac12(1+o(1))$ along even
-$n$, and $\ell(n)<n\,p(n)$ for every sufficiently large even $n$; the
-powers of two alone give infinitely many counterexamples.
+Theorem~\ref{thm:first} gives
+$\ell(n)/(n\,p(n))=(1+o(1))\ph(n)/n$ and
+$\ell(n)\sim M(n)$. Since $\ph(n)\le n$, the two upper bounds
+follow, and one may enlarge their constants to include the finitely
+many small $n$. Take $b=\pi\sqrt{2/3}$ in Question~2 and $f(n)=cn$
+in Question~4. For even $n$ we have $\ph(n)/n\le1/2$, with equality
+for powers of two.
 \end{proof}
 
-The corollary is a consequence of Theorem~\ref{thm:first}; it does not
-identify the least counterexample to Question~1 or the least constant
-in Question~3. Along primes $\ph(n)/n\to1$, so
-$\limsup\ell(n)/(n\,p(n))=1$; any admissible $c$ in Question~3 must
-also cover small $n$, and Pommerening already noted $c>1$ because
-$\ell(23)>23\,p(23)$. In the exact table of Section~\ref{sec:exact},
-the orders $n$ with $30<n\le\ExactTarget$ and $\ell(n)<n\,p(n)$ are
-$n=\QOneList$ (\QOneStatus), and the largest ratio $\ell(n)/(n\,p(n))$
-in the table is $\QThreeMaxRatio$, at $n=\QThreeMaxN$. These are numerical
-observations, not part of the proof. We found no later work that answers
-the four questions: a search in December~2026 of the works citing
-\cite{pom} and \cite{den} (OpenAlex, zbMATH, arXiv) and of the OEIS
-entries A002956 and A096337 found none, but such a search cannot be
-exhaustive.
+To decide Question~1 for the remaining moduli, we compare the
+gain from the shift $p(n)\mapsto p(n+1)$ with the loss from replacing
+$n$ by $\ph(n)$. On the scale $\sqrt n$ the former tends to
+$\pi/\sqrt6$, strictly between the limiting loss for prime squares
+and the smallest possible limiting loss for products of two distinct
+primes. Put
+\[
+ D_n=\sqrt n\left(\frac{\ell(n)}{n\,p(n)}-1\right),\qquad
+ G_n=\frac{n-\ph(n)}{\sqrt n},\qquad
+ \lambda=\frac{\pi}{\sqrt6}.
+\]
+
+\begin{theorem}[Arithmetic classification]\label{thm:classification}
+For all sufficiently large $n$,
+\[
+ \ell(n)>n\,p(n)\quad\Longleftrightarrow\quad
+ n\text{ is prime or the square of a prime}.
+\]
+For all remaining sufficiently large $n$, the reverse strict inequality holds.
+Let $B(x)$ count the integers $1\le n\le x$ satisfying
+$\ell(n)>n\,p(n)$, with $\ell(1)=0$, and let $\pi(x)$ count the
+primes up to $x$. For some integer $C$ and all sufficiently large $x$,
+\[
+ B(x)=\pi(x)+\pi(\sqrt x)+C.
+\]
+Consequently
+\[
+ B(x)\sim\frac{x}{\log x},\qquad
+ B(x)-\pi(x)\sim\frac{2\sqrt x}{\log x}.
+\]
+Thus $B(x)/x\to0$ and the proposed lower bound fails on a set of
+natural density one.
+\end{theorem}
+
+\begin{proof}
+If $2\mid n$ or $3\mid n$, then $\ph(n)/n\le 2/3$, so
+$D_n\to-\infty$ along these integers by Theorem~\ref{thm:first}.
+For $\gcd(n,6)=1$ only the row $g=1$ occurs at order $K=2$.
+Since $c_{1,0}=c_{1,1}=1$, Theorem~\ref{thm:main} gives
+\[
+ E_2(n)=\ph(n)\bigl(p(n)+\Delta p(n)\bigr)=\ph(n)p(n+1).
+\]
+Taking $g=d=1$ in Lemma~\ref{lem:part} gives
+$p(n+1)/p(n)=1+\lambda/\sqrt n+o(n^{-1/2})$ by expanding the
+exponential and the prefactor in~\eqref{eq:bessel}. Hence
+\begin{equation}\label{eq:gap}
+ D_n=\lambda\frac{\ph(n)}{n}-G_n+o(1)
+       \qquad\bigl(\gcd(n,6)=1\bigr).
+\end{equation}
+The subtraction of the singleton contributes only $-1/(\sqrt n\,p(n))$.
+
+For a prime $r$ we have $G_r=1/\sqrt r$ and $G_{r^2}=1$.
+Thus $D_r\to\lambda$ and $D_{r^2}\to\lambda-1$, both positive.
+For distinct primes $r<s$,
+\[
+ G_{rs}=\frac{r+s-1}{\sqrt{rs}}
+       =\sqrt{s/r}+\sqrt{r/s}-\frac1{\sqrt{rs}}
+       \ge 2-\frac1{\sqrt{rs}}.
+\]
+If $n$ has at least three prime factors counted with multiplicity,
+its smallest prime factor $r$ satisfies $r\le n^{1/3}$, whence
+$G_n\ge\sqrt n/r\ge n^{1/6}$. Thus $D_n\le\lambda-2+o(1)$
+outside the primes and their squares. Since $1<\lambda<2$, the
+signs follow. The primes and their squares form disjoint sets with counts
+$\pi(x)$ and $\pi(\sqrt x)$. The finitely many exceptions contribute
+a fixed signed integer to $B(x)$ once $x$ exceeds them all. The prime
+number theorem~\cite[\S27.12]{dlmf} gives both asymptotics.
+\end{proof}
+
+The upper bound $\lambda-2$ is attained as a limit when $r$ and $s$
+are distinct primes of nearly equal size. Varying their ratio
+accounts for all the other finite limits below zero.
+
+\begin{theorem}[Limiting spectrum]\label{thm:spectrum}
+The finite subsequential limits of $D_n$ form the set
+\[
+ (-\infty,\lambda-2]\ \cup\ \{\lambda-1,\lambda\}.
+\]
+\end{theorem}
+\begin{proof}
+Any convergent subsequence has a further subsequence consisting of
+primes, prime squares, or neither. The preceding proof thus gives
+the inclusion in this set and realizes the two isolated points. For any fixed $t\ge1$, let $r$ run through the
+primes and let $s$ be the least prime strictly greater than $tr$.
+The prime number theorem gives $s/r\to t$, since for every $\e>0$
+the interval $(tr,(1+\e)tr]$ contains a prime for all large $r$.
+Now $\ph(rs)/(rs)\to1$, so \eqref{eq:gap} gives
+\[
+ D_{rs}\longrightarrow\lambda-\sqrt t-1/\sqrt t .
+\]
+This continuous function of $t$ takes every value in
+$(-\infty,\lambda-2]$.
+\end{proof}
+
+\paragraph{Small orders.}
+The proof gives neither the last exception to the classification nor
+the value of $C$. In the table of Section~\ref{sec:exact}, the orders
+$30<n\le\ExactTarget$ for which $\ell(n)<n\,p(n)$ are
+\[
+ n=\QOneList\qquad\text{(\QOneStatus)}.
+\]
+The largest tabulated ratio $\ell(n)/(n\,p(n))$ is $\QThreeMaxRatio$,
+at $n=\QThreeMaxN$. These computations play no part in the proof.
+Although the limsup of the ratio is $1$ by Theorem~\ref{thm:first}
+and the prime subsequence, the best constant in Question~3 depends
+on small orders. Pommerening already observed that $\ell(23)>23\,p(23)$.
+
+\paragraph{Related work.}
+
+A December~2026 search of works citing \cite{pom} and \cite{den}
+in OpenAlex, zbMATH and arXiv, and of the OEIS entries A002956 and
+A096337, found no later answers to Pommerening's four questions.
+The search cannot be exhaustive.
 
 \paragraph{Long atoms.}
 Write $p_k(n)$ for the number of partitions of $n$ into $k$ parts.
@@ -394,27 +482,7 @@ prove, this statement.
 
 \subsection{Contributions}\label{sec:contrib}
 
-The results of this paper, in logical order, are the following.
-\begin{enumerate}
-\item The leading equivalent $a(n)\sim\ph(n)p(n)$ for atoms of
- unrestricted length and every modulus (Theorem~\ref{thm:first}).
-\item The first relative correction, $\kappa n^{-1/4}$ times $0$, $1$
- or $1/2$ according to $n$ odd, $n\equiv2\pmod4$ or $4\mid n$, with a
- remainder of sharp order $n^{-1/2}$ (Theorem~\ref{thm:first}).
-\item An expansion to every fixed order $K$ with one array of rational
- coefficients, in colored partition numbers or in elementary functions,
- whose relative remainder $O_K(n^{-(K+1)/4})$ is sharp for each formula
- (Theorem~\ref{thm:main}).
-\item The periodic coefficients $C_k$ of $a(n)/M(n)$ in powers of
- $n^{-1/4}$, their least joint period $Q=L_*\rad(L_*)$ through degree
- $K$, and the fact that the coefficient vector depends exactly on
- $\gcd(n,Q)$ (Theorem~\ref{thm:period}).
-\item An effective nine-row estimate (Theorem~\ref{thm:effective}), a
- Lean formalization of the theorems above and of
- Corollary~\ref{cor:pommerening}, and an exact computation of $a(n)$ for
- \ExactCoverage{} (Section~\ref{sec:exact}).
-\end{enumerate}
-One mechanism connects these statements. Choose $g\mid n$ and pass to
+Choose $g\mid n$ and pass to
 the quotient $C_n\to C_q$, $q=n/g$, whose kernel has order $g$. Most
 atoms are, up to a bounded negative mass, a partition of $q$ read in the
 quotient, together with a choice of one of $g$ lifts for each part and a
@@ -425,7 +493,10 @@ relative order $n^{-(g-1)/4}$. The case $g=1$ is the main term. The case
 $g=2$ exists only for even $n$, and its totient ratio $\ph(n/2)/\ph(n)$
 gives the parity rule. Each $g\le K+1$ adds a weight $\ph(n/g)/\ph(n)$,
 which depends only on divisibility of $n$ by divisors of $g\rad(g)$;
-this gives the periodic coefficients and their gcd classes. The first
+this gives the periodic coefficients of $a(n)/M(n)$. Through order $K$
+their least common period is $Q=L_*\rad(L_*)$, where
+$L_*=\lcm(1,\ldots,K+1)$, and their joint values distinguish exactly
+the classes of $\gcd(n,Q)$ (Theorem~\ref{thm:period}). The first
 divisor that a truncation omits, $g=K+2$, has a weight that is not
 constant, so the remainder cannot be smaller.
 
@@ -1967,24 +2038,27 @@ $8e^{110400}<n^{1/4}$ to conclude
 
 
 \section*{Formal verification}
-The principal theorems, including the explicit threshold, and
-Corollary~\ref{cor:pommerening} are formalized in Lean~4.19.0 with
-Mathlib v4.19.0. All Lean names in this article are in the namespace
-\lean{A002956}; the corollary is in \lean{A002956.Pommerening}. The axiom
-audit of the \AuditDecls{} theorem declarations in the \AuditModules{}
-project modules finds only propositional extensionality, classical
-choice and quotient soundness. The repository file
-\lean{FORMALIZATION.md} maps every numbered statement to its Lean
-declarations. Three kinds of claims in this article must be kept apart.
-Formally proved: Theorems~\ref{thm:first}--\ref{thm:period},
+The Lean~4.19.0 development uses Mathlib v4.19.0. The axiom
+audit covers \AuditDecls{} theorem declarations in \AuditModules{}
+modules, including the prime number theorem dependency, and reports only propositional extensionality,
+classical choice and quotient soundness. It covers
+Theorems~\ref{thm:first}--\ref{thm:effective} and~\ref{thm:period},
 Corollary~\ref{cor:pommerening}, Lemma~\ref{lem:loc},
 Propositions~\ref{prop:adaptive} and~\ref{prop:rounding}, the
-coefficient table and the reductions used by the enumeration. Program
-outputs: the exact values of Section~\ref{sec:exact} and the data file,
-which rest on the enumeration programs and their cross-checks, with
-the verification status stated there. Numerical computations: the
-digits at $n=11^{4\,000\,000}$ and the threshold diagnostics, which use
-interval arithmetic outside Lean. Some intermediate estimates are
+coefficient table and the reductions used by the enumeration.
+For Theorems~\ref{thm:classification} and~\ref{thm:spectrum}, the audit
+covers the declarations in \lean{A002956.Sign} and their dependencies.
+The classification and counting statements are \lean{classification},
+\lean{eventual\_count}, \lean{count\_asymptotic}, \lean{excess\_asymptotic}
+and \lean{density\_zero}. The density-one failure of the original
+inequality is \lean{failure\_density\_one}. The spectrum statement is
+\lean{limiting\_spectrum}. The proofs using the prime number theorem
+draw on the work of Kontorovich, Tao and contributors~\cite{pnt}.
+The file \lean{FORMALIZATION.md} records the correspondence with
+Lean declarations in the namespace \lean{A002956}.
+The tabulated counts, the digits at $n=11^{4\,000\,000}$ and the
+threshold diagnostics come from computations outside Lean.
+Some intermediate estimates are
 presented here with shorter proofs than in the formal development. The
 supplement gives further coefficient identities (\S8.1), comparisons of
 the two formulas (\S11), exact counting algorithms and the full
@@ -1994,11 +2068,11 @@ AI agents (OpenAI Codex, Anthropic Claude) assisted with the research,
 formalization, computations and writing.
 
 \section*{Code and data availability}
-Everything is in the repository \href{\repourl}{\texttt{github.com/\repoowner/a002956}}. The directory
+The project repository is \href{\repourl}{\texttt{github.com/\repoowner/a002956}}. The directory
 \repo{paper} holds this article and the supplement with their sources;
 \repo{lean} holds the Lean project, its build guide \lean{VERIFY.md}, the
 axiom audit \lean{audit.txt} and the coefficient calculator
-\lean{verify\_rows.py}; the final theorem is in
+\lean{verify\_rows.py}. The effective bound is in
 \lean{lean/A002956/TrimTheorem.lean}. The directory
 \repo{asymptotics} holds the interval computation at $n=11^{4\,000\,000}$
 (\lean{demo/}) and the threshold diagnostics (\lean{practical/}).
@@ -2033,7 +2107,8 @@ Paris S\'er.~I Math.} \textbf{305} (1987), 319--322.
 \emph{Digital Library of Mathematical Functions},
 \href{https://dlmf.nist.gov/10.17}{\S10.17},
 \href{https://dlmf.nist.gov/10.40}{\S10.40},
-\href{https://dlmf.nist.gov/23.18}{\S23.18} and
+\href{https://dlmf.nist.gov/23.18}{\S23.18},
+\href{https://dlmf.nist.gov/27.12}{\S27.12} and
 \href{https://dlmf.nist.gov/27.14}{\S27.14}.
 \bibitem{hr} G. H. Hardy and S. Ramanujan,
 \href{https://doi.org/10.1112/plms/s2-17.1.75}{Asymptotic formulae in
@@ -2058,5 +2133,8 @@ sequences of finite cyclic groups}, \emph{Integers} \textbf{4} (2004), A24.
 \bibitem{rad} H. Rademacher,
 \href{https://doi.org/10.1112/plms/s2-43.4.241}{On the partition function
 $p(n)$}, \emph{Proc. London Math. Soc. (2)} \textbf{43} (1937), 241--254.
+\bibitem{pnt} A. Kontorovich, T. Tao and contributors,
+\href{https://github.com/AlexKontorovich/PrimeNumberTheoremAnd/tree/0766218b21b11ddf24103352ece7f0cb730945e0}{\emph{Prime Number Theorem and More}},
+Lean formalization, revision \texttt{0766218b21b1}.
 \end{thebibliography}
 \end{document}

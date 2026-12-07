@@ -1,14 +1,5 @@
-Audited 5427 theorem declarations in namespace A002956.
+Audited 8637 theorem declarations in 387 modules rooted at A002956.
 Union of all dependencies on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.AllColors.explicit_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.absolute_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.leading_equivalents' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.relative_errors' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.strict_bounds_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.SecondOrder.empirical_distribution' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.SecondOrder.eight_target_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.prime_separation_relative' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.joint_sharpness' depends on axioms: [propext, Classical.choice, Quot.sound]
 def A002956.IsAtom : {n : ℕ} → A002956.Counts n → Prop :=
 fun {n} v => v ≠ 0 ∧ n ∣ A002956.weight v ∧ ∀ w ≤ v, w ≠ 0 → n ∣ A002956.weight w → w = v
 def A002956.a : ℕ → ℕ :=
@@ -272,11 +263,6 @@ A002956.Deep.individual_faster (α : ℝ) :
 A002956.DeepPointed.largest_count {g : ℕ} (hg : 0 < g) :
   A002956.a g = Nat.card { v // A002956.ZeroFree v ∧ A002956.DeepPointed.Largest v }
 A002956.DeepExact.correct {n : ℕ} (hn : 0 < n) : A002956.DeepExact.compute n = A002956.a n
-'A002956.Deep.all_orders' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.Deep.progression_jump' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.Deep.individual_sharpness' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.DeepExact.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.Deep.coeff_nine' depends on axioms: [propext, Classical.choice, Quot.sound]
 def A002956.Power.normalized : ℕ → ℝ :=
 fun n => A002956.actual n / A002956.Leading.main n
 def A002956.Power.x : ℕ → ℝ :=
@@ -383,12 +369,6 @@ A002956.FastExact.invocations_eq {n : ℕ} (hn : 0 < n) :
   A002956.FastExact.invocations n + 1 = 2 * Nat.card { v // A002956.ZeroFree v }
 A002956.FastExact.fewer_calls {n : ℕ} (hn : 0 < n) :
   3 * A002956.FastExact.invocations n < 2 * A002956.FastExact.scanInvocations n
-'A002956.Power.canonical' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.Power.Local.common_period_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.Power.Local.residual_period' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.Power.optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.FastExact.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.FastExact.fewer_calls' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Power.Local.nine_period {a : ℕ → ℕ → ℝ} (ha : A002956.Power.Local a) {K : ℕ} (hk : K = 8 ∨ K = 9) (p : ℕ) :
   (∀ k ≤ K, Function.Periodic (A002956.Power.C a k) p) ↔ 529200 ∣ p
 def A002956.Power.modulus : ℕ → ℕ :=
@@ -559,13 +539,6 @@ A002956.Memo.count_coins {m : ℕ} [NeZero m] {V D : ZMod m → Prop} {c : ZMod 
   (ha : ∀ (x : ZMod m), 2 * l ≤ x.val → x.val + 2 * l ≤ c.val → ¬V x) (hw : A002956.Memo.NoWrap V D c) :
   Nat.card { E // A002956.Memo.Closes V c E ∧ ∀ b ∈ E, l ≤ b.val ∧ D b } =
     Nat.card { T // T.sum = c.val ∧ ∀ b ∈ T, l ≤ b ∧ D ↑b ∧ A002956.Memo.Coin V c ↑b }
-'A002956.Power.Local.nine_count' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.Power.Local.observed_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.Diagonal.exists_diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.Reflect.packed_split' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.Prefix.merge' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.PrimePivot.prime_bin' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.Memo.count_coins' depends on axioms: [propext, Classical.choice, Quot.sound]
 def A002956.Adaptive.Pass : (ℕ → ℕ → ℝ) → ℕ → ℕ → Prop :=
 fun F n k =>
   ∀ r ∈ Finset.range (k / 4 + 1), |F k n - A002956.Diagonal.partition (4 * r) n| ≤ A002956.scale n * (1 / ↑n ^ r)
@@ -595,27 +568,21 @@ def A002956.Ratio.score.{u_1} : {G : Type u_1} →
 fun {G} [Group G] [DecidableEq G] r S x => S.inf fun y => if x = y then ⊤ else ↑(r (x⁻¹ * y))
 A002956.Adaptive.fixed {F : ℕ → ℕ → ℝ} (hF : A002956.Adaptive.Expansion F) (k : ℕ) :
   ∀ᶠ (n : ℕ) in Filter.atTop, A002956.Adaptive.Pass F n k
-'A002956.Adaptive.fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Adaptive.selection {test : ℕ → ℕ → Prop} [DecidableRel test] {cap : ℕ → ℕ}
   (hcap : Filter.Tendsto cap Filter.atTop Filter.atTop) (ht : ∀ (k : ℕ), ∀ᶠ (n : ℕ) in Filter.atTop, test n k) :
   Filter.Tendsto (A002956.Adaptive.select test cap) Filter.atTop Filter.atTop ∧
     (∀ (n : ℕ), A002956.Adaptive.select test cap n ≤ cap n) ∧
       ∀ᶠ (n : ℕ) in Filter.atTop, ∀ i ≤ A002956.Adaptive.select test cap n, test n i
-'A002956.Adaptive.selection' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Adaptive.sound {F : ℕ → ℕ → ℝ} {J : ℕ → ℕ} (hJ : Filter.Tendsto J Filter.atTop Filter.atTop)
   (hp : ∀ᶠ (n : ℕ) in Filter.atTop, A002956.Adaptive.Pass F n (J n)) :
   A002956.Diagonal.Superalgebraic fun n => F (J n) n
-'A002956.Adaptive.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Adaptive.finite_bound {F : ℕ → ℕ → ℝ} {k n r : ℕ} (hp : A002956.Adaptive.Pass F n k) (hr : 4 * r ≤ k) :
   |A002956.actual n - F k n| ≤
     |A002956.actual n - A002956.Diagonal.partition (4 * r) n| + A002956.scale n * (1 / ↑n ^ r)
-'A002956.Adaptive.finite_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Adaptive.table_cast (k n : ℕ) : ↑(A002956.Adaptive.table k n) = A002956.Diagonal.partition k n
-'A002956.Adaptive.table_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Adaptive.ratTest_iff (n k : ℕ) :
   A002956.Adaptive.ratTest A002956.Adaptive.table A002956.Adaptive.base n k = true ↔
     A002956.Adaptive.Pass A002956.Diagonal.partition n k
-'A002956.Adaptive.ratTest_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Adaptive.rational {cap : ℕ → ℕ} (hcap : Filter.Tendsto cap Filter.atTop Filter.atTop) :
   Filter.Tendsto (A002956.Adaptive.cutoff A002956.Adaptive.table A002956.Adaptive.base cap) Filter.atTop Filter.atTop ∧
     (∀ (n : ℕ), A002956.Adaptive.cutoff A002956.Adaptive.table A002956.Adaptive.base cap n ≤ cap n) ∧
@@ -623,7 +590,6 @@ A002956.Adaptive.rational {cap : ℕ → ℕ} (hcap : Filter.Tendsto cap Filter.
         Filter.Tendsto J Filter.atTop Filter.atTop →
           J ≤ᶠ[Filter.atTop] A002956.Adaptive.cutoff A002956.Adaptive.table A002956.Adaptive.base cap →
             A002956.Diagonal.Superalgebraic fun n => A002956.Diagonal.partition (J n) n
-'A002956.Adaptive.rational' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Adaptive.joint {c : ℕ → ℕ → ℝ} (hc : A002956.Power.Good A002956.Power.normalized c) {cap : ℕ → ℕ}
   (hcap : Filter.Tendsto cap Filter.atTop Filter.atTop) :
   Filter.Tendsto (A002956.Adaptive.select (A002956.Adaptive.jointTest c) cap) Filter.atTop Filter.atTop ∧
@@ -632,104 +598,75 @@ A002956.Adaptive.joint {c : ℕ → ℕ → ℝ} (hc : A002956.Power.Good A00295
         Filter.Tendsto J Filter.atTop Filter.atTop →
           J ≤ᶠ[Filter.atTop] A002956.Adaptive.select (A002956.Adaptive.jointTest c) cap →
             A002956.Diagonal.Simultaneous c J
-'A002956.Adaptive.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Effective.indexOne_bounds (n : ℕ) [NeZero n] :
   A002956.Effective.indexOne n ≤ A002956.a n ∧ A002956.Effective.indexOne n ≤ n.totient * A002956.partitions 1 n
-'A002956.Effective.indexOne_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Effective.screened {n J H C r : ℕ} [NeZero n] (hw : A002956.LiftedParts.Window n 0 J H C r) {x : ℝ} (hx : 0 < x)
   (hx' : x < 1) :
   ↑n.totient * (↑(A002956.partitions 1 n) - A002956.LiftedParts.sieveBound n n 0 J C r x) ≤
     ↑(A002956.Effective.indexOne n)
-'A002956.Effective.screened' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Effective.two_tails {n H C r : ℕ} [NeZero n] (hw : A002956.LiftedParts.Window n 0 (3 * r) H C r)
   (hsmall : 2 ^ 3 * (A002956.Euler.t n 1 * ↑(3 * r)) ≤ Real.exp (-1)) :
   ↑n.totient *
       (↑(A002956.partitions 1 n) -
         (Real.exp (-↑r) + ↑n * Real.exp (-(A002956.Euler.t n 1 * ↑C))) * A002956.Descent.Z n) ≤
     ↑(A002956.Effective.indexOne n)
-'A002956.Effective.two_tails' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Effective.lower_index {n : ℕ} [NeZero n] {k : ℕ} (hk : 1 ≤ k) (hn : (16 * k) ^ 4 ≤ n) :
   ↑n.totient * (↑(A002956.partitions 1 n) - (↑n + 1) * Real.exp (A002956.Elementary.c * √↑n - ↑k)) ≤
     ↑(A002956.Effective.indexOne n)
-'A002956.Effective.lower_index' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Effective.lower {n k : ℕ} (hk : 1 ≤ k) (hn : (16 * k) ^ 4 ≤ n) :
   ↑n.totient * (↑(A002956.partitions 1 n) - (↑n + 1) * Real.exp (A002956.Elementary.c * √↑n - ↑k)) ≤ ↑(A002956.a n)
-'A002956.Effective.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Effective.index_power_of_log {n d : ℕ} [NeZero n] (hn : 16 ≤ n) (h : 16 * ((↑d + 3) * Real.log ↑n + 1) ≤ √√↑n) :
   ↑n.totient * ↑(A002956.partitions 1 n) - A002956.Leading.main n / ↑n ^ d ≤ ↑(A002956.Effective.indexOne n)
-'A002956.Effective.index_power_of_log' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Effective.index_power {n : ℕ} [NeZero n] (d : ℕ) (h : (128 * (↑d + 3) * Real.log (128 * (↑d + 3))) ^ 4 ≤ ↑n) :
   ↑n.totient * ↑(A002956.partitions 1 n) - A002956.Leading.main n / ↑n ^ d ≤ ↑(A002956.Effective.indexOne n)
-'A002956.Effective.index_power' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Effective.excess_power {n : ℕ} [NeZero n] (d : ℕ) (h : (128 * (↑d + 3) * Real.log (128 * (↑d + 3))) ^ 4 ≤ ↑n) :
   ↑n.totient * ↑(A002956.partitions 1 n) - ↑(A002956.Effective.indexOne n) ∈ Set.Icc 0 (A002956.Leading.main n / ↑n ^ d)
-'A002956.Effective.excess_power' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Effective.lower_power_of_log {n d : ℕ} (hn : 16 ≤ n) (h : 16 * ((↑d + 3) * Real.log ↑n + 1) ≤ √√↑n) :
   ↑n.totient * ↑(A002956.partitions 1 n) - A002956.Leading.main n / ↑n ^ d ≤ ↑(A002956.a n)
-'A002956.Effective.lower_power_of_log' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Effective.lower_power {n : ℕ} (d : ℕ) (h : (128 * (↑d + 3) * Real.log (128 * (↑d + 3))) ^ 4 ≤ ↑n) :
   ↑n.totient * ↑(A002956.partitions 1 n) - A002956.Leading.main n / ↑n ^ d ≤ ↑(A002956.a n)
-'A002956.Effective.lower_power' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Deep.Saving.failed_explicit {n : ℕ} (hn : 16000000 ≤ Real.log ↑n) :
   ↑(A002956.Near.failCount n (A002956.SieveRates.scrap n) (A002956.SieveRates.heights n)) ≤
     4 * Real.exp (A002956.Elementary.c * √↑n - ↑n ^ (1 / 2 - 1 / 200000) / 32)
-'A002956.Deep.Saving.failed_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.LiftedParts.colour_bound {g q b : ℕ} (hg : 0 < g) (hb : 0 < b) (room : 2 * b < q) (spare : b + 2 < q) (M : ℕ) :
   A002956.localCount g b q * (M + 1) ^ A002956.LiftedParts.colourDepth g b ≤
     Nat.card (A002956.LiftedParts.KernelCode g) * A002956.partitions g b *
       A002956.partitions g (A002956.LiftedParts.colourArg g b q M)
-'A002956.LiftedParts.colour_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.LiftedParts.colour_rate {g b : ℕ} (hg : 0 < g) (hb : 0 < b) :
   (fun q => ↑(A002956.localCount g b q)) =O[Filter.atTop] A002956.Deep.unitRate g (A002956.LiftedParts.colourDepth g b)
-'A002956.LiftedParts.colour_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Deep.colour_vanish {g b j : ℕ} (hg : 0 < g) (hb : 0 < b) (hj : j < A002956.LiftedParts.colourDepth g b) :
   A002956.DeepNewton.coeff (A002956.DeepProfile.stencil g b) j = 0
-'A002956.Deep.colour_vanish' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Deep.coeff_short {g j : ℕ} (hg : 0 < g) (hj : 0 < j) :
   A002956.Deep.coeff g j =
     (∑ b ∈ Finset.range (2 * (j - 1) / g + 2), A002956.DeepNewton.coeff (A002956.DeepProfile.stencil g b) j) / ↑g
-'A002956.Deep.coeff_short' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Deep.zero_defect_high {g : ℕ} (hg : 0 < g) {j : ℕ} (hj : 0 < j) :
   A002956.DeepNewton.coeff (A002956.DeepProfile.stencil g 0) j = 0
-'A002956.Deep.zero_defect_high' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Deep.one_defect_hist {g : ℕ} (hg : 0 < g) (j : ℕ) :
   A002956.DeepNewton.coeff (A002956.DeepProfile.stencil g 1) j =
     ↑g * ∑ r ∈ Finset.range (j + 1), ↑(A002956.KernelCount.hist g r) * A002956.newtonCoeff (1 - ↑r) (j - r)
-'A002956.Deep.one_defect_hist' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Deep.coeff_hist {g j : ℕ} (hj : 0 < j) (h : 2 * (j - 1) < g) :
   A002956.Deep.coeff g j =
     ∑ r ∈ Finset.range (j + 1), ↑(A002956.KernelCount.hist g r) * A002956.newtonCoeff (1 - ↑r) (j - r)
-'A002956.Deep.coeff_hist' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.KernelCount.hist_two {g : ℕ} (hg : 0 < g) : A002956.KernelCount.hist g 2 = g - 1
-'A002956.KernelCount.hist_two' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.KernelCount.hist_three {g : ℕ} (hg : 0 < g) : A002956.KernelCount.hist g 3 = g - 1 - if 2 ∣ g then 1 else 0
-'A002956.KernelCount.hist_three' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Deep.quadratic_coeff {g : ℕ} (hg : 3 ≤ g) : A002956.Deep.coeff g 2 = ↑g - 1
-'A002956.Deep.quadratic_coeff' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Deep.cubic_coeff {g : ℕ} (hg : 5 ≤ g) : A002956.Deep.coeff g 3 = if 2 ∣ g then -1 else 0
-'A002956.Deep.cubic_coeff' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.SecondOrder.first_estimate (H : ℕ → ℝ) (hH : H = A002956.scale ∨ H = A002956.Leading.main) :
   (fun n => A002956.actual n / H n - 1 - A002956.SecondOrder.oscillation n * A002956.Power.x n) =O[Filter.atTop]
     fun n => A002956.Power.x n ^ 2
-'A002956.SecondOrder.first_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.SecondOrder.first_sharp (H : ℕ → ℝ) (hH : H = A002956.scale ∨ H = A002956.Leading.main) (r : ℝ) :
   ¬(fun n =>
         A002956.actual n / H n - 1 - A002956.SecondOrder.oscillation n * A002956.Power.x n -
           r * A002956.Power.x n ^ 2) =o[Filter.atTop]
       fun n => A002956.Power.x n ^ 2
-'A002956.SecondOrder.first_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.SecondOrder.scale_second :
   ∃ r,
     (fun n => A002956.scale n / A002956.Leading.main n - 1 - r * A002956.Power.x n ^ 2) =O[Filter.atTop] fun n =>
       A002956.Power.x n ^ 3
-'A002956.SecondOrder.scale_second' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.Power.periodic_sum_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.Power.mark_periodic_sum_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Ratio.prime_weighted (p : ℕ) [Fact (Nat.Prime p)] (r : (ZMod p)ˣ → ℕ) :
   ↑(A002956.a p - 1) =
     ∑ v ∈ {v | 1 ∈ A002956.Ratio.pick r (A002956.PrimeTies.top (A002956.PrimePivot.bag v))},
       ↑(p - 1) / ↑(A002956.Ratio.pick r (A002956.PrimeTies.top (A002956.PrimePivot.bag v))).card
-'A002956.Ratio.prime_weighted' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Ratio.merge.{u_1} {G : Type u_1} [Group G] [DecidableEq G] (r : G → ℕ) {P T : Multiset G}
   (h : Disjoint P.toFinset T.toFinset) (h1 : 1 ∈ A002956.PrimeTies.top P) :
   (A002956.PrimeTies.peak P < A002956.PrimeTies.peak T → 1 ∉ A002956.Ratio.pick r (A002956.PrimeTies.top (P + T))) ∧
@@ -738,32 +675,25 @@ A002956.Ratio.merge.{u_1} {G : Type u_1} [Group G] [DecidableEq G] (r : G → �
         A002956.Ratio.pick r
           (A002956.PrimeTies.top P ∪
             if A002956.PrimeTies.peak P = A002956.PrimeTies.peak T then A002956.PrimeTies.top T else ∅))
-'A002956.Ratio.merge' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Ratio.eligible.{u_1} {G : Type u_1} [Group G] [DecidableEq G] (r : G → ℕ) {S : Finset G} {a : G} (h1 : 1 ∈ S)
   (ha : a ∈ S) (hne : a ≠ 1) (hfirst : ∀ y ∈ S, y ≠ 1 → r a ≤ r y) :
   1 ∈ A002956.Ratio.pick r S ↔ ∀ x ∈ S, ∀ y ∈ S, x ≠ y → r a ≤ r (x⁻¹ * y)
-'A002956.Ratio.eligible' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Ratio.edge.{u_1} {G : Type u_1} [Group G] [DecidableEq G] (r : G → ℕ) {S : Finset G} {a z : G} (hz : z ∈ S)
   (hza : z * a ∈ S) (ha : a ≠ 1) (hmin : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → r a ≤ r (x⁻¹ * y)) (hinj : Function.Injective r) :
   A002956.Ratio.pick r S = {x ∈ S | x * a ∈ S}
-'A002956.Ratio.edge' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Ratio.prune.{u_1} {G : Type u_1} [Group G] [DecidableEq G] (r : G → ℕ) {S T : Finset G} {a : G} (h : S ⊆ T)
   (h1 : 1 ∈ S) (ha : a ∈ S) (hne : a ≠ 1) (hfirst : ∀ y ∈ T, y ≠ 1 → r a ≤ r y) (hbad : 1 ∉ A002956.Ratio.pick r S) :
   1 ∉ A002956.Ratio.pick r T
-'A002956.Ratio.prune' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Ratio.doubling {p : ℕ} [Fact (Nat.Prime p)] {S : Finset (ZMod p)ˣ} {b : (ZMod p)ˣ} (hb : (↑b).val = 2)
   (h1 : 1 ∈ S) (h2 : b ∈ S) : A002956.Ratio.pick (fun u => (↑u).val) S = {x ∈ S | x * b ∈ S}
-'A002956.Ratio.doubling' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Ratio.safe_union.{u_1} {G : Type u_1} [Group G] [DecidableEq G] (r : G → ℕ) {S T : Finset G} (h : Disjoint S T)
   (a : G) :
   A002956.Ratio.Safe r a (S ∪ T) ↔
     A002956.Ratio.Safe r a S ∧ A002956.Ratio.Safe r a T ∧ ∀ y ∈ T, ¬A002956.Ratio.blocked r a S y
-'A002956.Ratio.safe_union' depends on axioms: [propext, Quot.sound]
 A002956.Ratio.edges_union.{u_1} {G : Type u_1} [Group G] [DecidableEq G] {S T : Finset G} (h : Disjoint S T) (a : G) :
   A002956.Ratio.edges a (S ∪ T) =
     A002956.Ratio.edges a S + A002956.Ratio.edges a T + (T ∩ Finset.image (fun x => x * a) S).card +
       (T ∩ Finset.image (fun x => x * a⁻¹) S).card
-'A002956.Ratio.edges_union' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Ratio.obstruction :
   ∃ P Q T,
     (∀ R ∈ {P, Q},
@@ -775,7 +705,6 @@ A002956.Ratio.obstruction :
                   A002956.Memo.Atom (A002956.Prefix.reduce 43 (A002956.Ratio.labels (R + T)))) ∧
       1 ∈ A002956.Ratio.pick (fun u => (↑u).val) (A002956.PrimeTies.top (P + T)) ∧
         1 ∉ A002956.Ratio.pick (fun u => (↑u).val) (A002956.PrimeTies.top (Q + T))
-'A002956.Ratio.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
 def A002956.Certificate.Check : ℕ → ℕ → Prop :=
 fun C m =>
   (m + 1) ^ m ≤ C ∨
@@ -831,29 +760,21 @@ fun N =>
 def A002956.Certificate.start : ℕ → ℕ :=
 fun n => n.sqrt.sqrt
 A002956.Rounding.odd {p : ℕ} [Fact (Nat.Prime p)] (hp : 2 < p) (hm : p % 4 = 1) : A002956.a p % 2 = 1
-'A002956.Rounding.odd' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Rounding.unbounded (N : ℕ) : ∃ p > N, Nat.Prime p ∧ p % 4 = 1
-'A002956.Rounding.unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Rounding.lattice {p k : ℕ} (hp : Nat.Prime p) (hk : k + 1 < p) :
   ∃ z, A002956.Diagonal.partition k p = ↑(p - 1) * ↑z
-'A002956.Rounding.lattice' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Rounding.gap {p k : ℕ} (hp : Nat.Prime p) (hm : p % 4 = 1) (hk : k + 1 < p) :
   1 ≤ |A002956.actual p - A002956.Diagonal.partition k p|
-'A002956.Rounding.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Rounding.tolerance {p : ℕ} (hp : 256 ≤ p) : A002956.scale p * (1 / ↑p ^ ((p - 2) / 4)) < 1 / ↑p
-'A002956.Rounding.tolerance' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Rounding.obstruction {p k : ℕ} (hp : Nat.Prime p) (hm : p % 4 = 1) (hn : 256 ≤ p) {F : ℕ → ℕ → ℝ}
   (ht : A002956.Adaptive.Pass F p k) (hk : p - 2 ≤ k) : 1 - 1 / ↑p < |A002956.actual p - F k p|
-'A002956.Rounding.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Rounding.accepted {p k : ℕ} (hp : Nat.Prime p) (hm : p % 4 = 1) (hn : 256 ≤ p)
   (ht : A002956.Adaptive.Pass A002956.Diagonal.partition p k) :
   1 - 1 / ↑p < |A002956.actual p - A002956.Diagonal.partition k p|
-'A002956.Rounding.accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Rounding.fails (cap : ℕ → ℕ) {p : ℕ} (hp : Nat.Prime p) (hm : p % 4 = 1) (hn : 256 ≤ p) :
   1 - 1 / ↑p <
     |A002956.actual p -
         A002956.Diagonal.partition (A002956.Adaptive.cutoff A002956.Adaptive.table A002956.Adaptive.base cap p) p|
-'A002956.Rounding.fails' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Rounding.infinitely_often (N : ℕ) :
   ∃ p > N,
     Nat.Prime p ∧
@@ -863,36 +784,24 @@ A002956.Rounding.infinitely_often (N : ℕ) :
             |A002956.actual p -
                 A002956.Diagonal.partition (A002956.Adaptive.cutoff A002956.Adaptive.table A002956.Adaptive.base cap p)
                   p|
-'A002956.Rounding.infinitely_often' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Certificate.finite_step {L n : ℕ} (h : A002956.Certificate.Ready L n) :
   |A002956.actual n - A002956.Deep.localSum L n| ≤
     A002956.Deep.remainder L n + ↑n ^ A002956.Deep.exponent n * ↑(A002956.Descent.previous n)
-'A002956.Certificate.finite_step' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Certificate.uniform : ∃ C, ∀ (m : ℕ), A002956.Certificate.Check C m
-'A002956.Certificate.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Certificate.enclosure {C L n : ℕ} (h : A002956.Certificate.Ready L n) (prior : A002956.Certificate.Prior C n) :
   |A002956.actual n - A002956.Deep.localSum L n| ≤ A002956.Certificate.radiusAt C L n
-'A002956.Certificate.enclosure' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Certificate.absorption {N n : ℕ} (hb : 10000 ≤ N) (hn : N ^ 4 ≤ n) : ↑((N + 1) ^ N) ≤ Real.exp (√↑n / 50)
-'A002956.Certificate.absorption' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Certificate.window_bound {N n : ℕ} (w : A002956.Certificate.Window N n) :
   |A002956.actual n - A002956.Deep.localSum 9 n| ≤ A002956.Certificate.radiusAt 1 9 n
-'A002956.Certificate.window_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Certificate.sound {N n : ℕ} {U : ℕ → ℝ} (w : A002956.Certificate.Window N n)
   (h : A002956.Certificate.Margin U n) : A002956.relError U n < 1 / ↑n ^ 2
-'A002956.Certificate.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Certificate.certified {N n : ℕ} (h : A002956.Certificate.Test N n) :
   A002956.relError A002956.E n < 1 / ↑n ^ 2 ∧ A002956.relError A002956.F n < 1 / ↑n ^ 2
-'A002956.Certificate.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Certificate.onset : ∀ᶠ (N : ℕ) in Filter.atTop, A002956.Certificate.Onset N
-'A002956.Certificate.onset' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Certificate.transfer {N : ℕ} (h : A002956.Certificate.Onset N) (n : ℕ) :
   n ≥ N ^ 4 → A002956.relError A002956.E n < 1 / ↑n ^ 2 ∧ A002956.relError A002956.F n < 1 / ↑n ^ 2
-'A002956.Certificate.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Certificate.complete : ∃ N, ∀ᶠ (n : ℕ) in Filter.atTop, A002956.Certificate.Test N n
-'A002956.Certificate.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Certificate.automatic : ∀ᶠ (n : ℕ) in Filter.atTop, A002956.Certificate.Test (A002956.Certificate.start n) n
-'A002956.Certificate.automatic' depends on axioms: [propext, Classical.choice, Quot.sound]
 def A002956.Explicit.Large : ℕ → Prop :=
 fun n => 1000000000000 ≤ Real.log ↑n
 def A002956.Explicit.Huge : ℕ → Prop :=
@@ -916,46 +825,34 @@ fun n =>
 def A002956.Explicit.Rows : (ℕ → ℝ) → ℕ → Prop :=
 fun U n => |A002956.Deep.localSum 9 n - U n| ≤ A002956.Explicit.H * A002956.remainderScale n
 A002956.Explicit.ready {n : ℕ} (h : A002956.Explicit.Large n) {L : ℕ} (hL : L ≤ 9) : A002956.Certificate.Ready L n
-'A002956.Explicit.ready' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.strong {n : ℕ} (h : A002956.Explicit.Large n) : A002956.Certificate.Strong n
-'A002956.Explicit.strong' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.rough {n : ℕ} (h : A002956.Explicit.Large n) :
   ↑(A002956.Deep.omittedBound 0 n (A002956.Near.K (A002956.SieveRates.heights n)) fun x x =>
         A002956.SieveRates.marksFor n) ≤
     ↑n ^ 3 * A002956.Descent.Z n
-'A002956.Explicit.rough' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.failed {n : ℕ} (h : A002956.Explicit.Large n) :
   ↑(A002956.Near.failCount n (A002956.SieveRates.scrap n) (A002956.SieveRates.heights n)) ≤
     4 * (A002956.Descent.Z n / ↑n ^ 10)
-'A002956.Explicit.failed' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.subgroup {n : ℕ} (h : A002956.Explicit.Huge n) :
   ↑n ^ A002956.Deep.exponent n * ↑(A002956.Descent.previous n) ≤ A002956.Descent.Z n / ↑n ^ 4
-'A002956.Explicit.subgroup' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.upper {n : ℕ} (h : A002956.Explicit.Huge n) : A002956.actual n ≤ (5 + ↑n ^ 3) * A002956.Descent.Z n
-'A002956.Explicit.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.local_bound {n : ℕ} (h : A002956.Explicit.Huge n) :
   |A002956.actual n - A002956.Deep.localSum 9 n| ≤ A002956.Certificate.radiusAt 1 9 n
-'A002956.Explicit.local_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.duplicates {n : ℕ} (h : A002956.Explicit.Large n) :
   A002956.Deep.duplicateBound 9 n (4 * A002956.SieveRates.k n ^ 2) (A002956.SieveRates.k n ^ 3)
       (A002956.SieveRates.k n ^ 2) (A002956.Euler.radius n) ≤
     A002956.Descent.Z n / ↑n ^ 4
-'A002956.Explicit.duplicates' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.localization {n : ℕ} (h : A002956.Explicit.Huge n) :
   |A002956.actual n - A002956.Deep.localSum 9 n| ≤
     A002956.DeepTail.finiteCost 9 41600000 n + 7 * (A002956.Descent.Z n / ↑n ^ 4)
-'A002956.Explicit.localization' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.finite_cost {n : ℕ} (h : A002956.Explicit.Large n) (u : A002956.Explicit.Shift n) :
   A002956.DeepTail.finiteCost 9 41600000 n ≤ A002956.Explicit.H ^ 4 * A002956.remainderScale n
-'A002956.Explicit.finite_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.absolute {n : ℕ} (h : A002956.Explicit.Huge n) (lo : A002956.Explicit.Lower n)
   (sh : A002956.Explicit.Shift n) {U : ℕ → ℝ} (hu : A002956.Explicit.Rows U n) :
   |A002956.actual n - U n| ≤ (A002956.Explicit.H ^ 4 + A002956.Explicit.H + 700) * A002956.remainderScale n
-'A002956.Explicit.absolute' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.both {n : ℕ} (h : A002956.Explicit.Range n) (lo : A002956.Explicit.Lower n)
   (sh : A002956.Explicit.Shift n) (he : A002956.Explicit.Rows A002956.E n) (hf : A002956.Explicit.Rows A002956.F n) :
   A002956.relError A002956.E n < 1 / ↑n ^ 2 ∧ A002956.relError A002956.F n < 1 / ↑n ^ 2
-'A002956.Explicit.both' depends on axioms: [propext, Classical.choice, Quot.sound]
 def A002956.Explicit.threshold : ℕ :=
 ⌈Real.exp (10 ^ 32)⌉₊
 def A002956.Explicit.Envelope : ℕ → ℕ → ℕ → Prop :=
@@ -989,33 +886,23 @@ fun x =>
 A002956.Circle.quant_estimate {g m : ℕ} (hg : 0 < g) (hG : g ≤ 41600000) (hx : 10 ^ 100 ≤ A002956.Elementary.X g m) :
   |A002956.partitionPart g m / A002956.Polar.scale g m - A002956.CircleArc.normalized g (A002956.Elementary.X g m)| ≤
     1 / A002956.Elementary.X g m ^ 10
-'A002956.Circle.quant_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.CircleArc.quant_upper (g : ℕ) {x : ℝ} (hx : 0 < x) : A002956.CircleArc.normalized g x ≤ 2
-'A002956.CircleArc.quant_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.CircleArc.quant_taylor {g k : ℕ} (hg : 1 ≤ g) (hG : g ≤ 9) (hk : k = (9 - g) / 2 + 1) (z : ℝ) (hz : 0 ≤ z) :
   |A002956.CircleArc.cut g z - A002956.Watson.poly g k z| ≤ 10 ^ 6 * z ^ k
-'A002956.CircleArc.quant_taylor' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.CircleArc.quant_estimate {g d : ℕ} (hg : 1 ≤ g) (hG : g ≤ 9) (hd : d = (9 - g) / 2) {x : ℝ} (hx : 0 < x) :
   |A002956.CircleArc.normalized g x - A002956.Watson.series g d x| ≤ 10 ^ 22 / x ^ (d + 1)
-'A002956.CircleArc.quant_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.scale_upper {n g q m : ℕ} (h : A002956.Explicit.Range n) (eq : n = g * q) (hg : 0 < g)
   (hi : g ≤ 41600000) (hm : q ≤ m) (hs : ↑m ≤ ↑q + 10 ^ 17 * √↑q) :
   A002956.Polar.scale g m ≤ Real.exp (10 ^ 24) * A002956.Descent.Z n / ↑q ^ ((↑g + 3) / 4)
-'A002956.Explicit.scale_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.scale_lower {n : ℕ} (h : A002956.Explicit.Range n) :
   A002956.Descent.Z n ≤ 50 * ↑n * A002956.Polar.scale 1 n
-'A002956.Explicit.scale_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.uniform {n : ℕ} (h : A002956.Explicit.Range n) (g q : ℕ) (eq : n = g * q) (hg : 0 < g)
   (hi : g ≤ 41600000) : A002956.Explicit.Envelope n g q
-'A002956.Explicit.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.short_error {n : ℕ} (ha : A002956.Explicit.ArcEstimate) (h : A002956.Explicit.Range n) (g q m : ℕ)
   (eq : n = g * q) (hg : 0 < g) (hi : g ≤ 9) (hm : q ≤ m) (hm' : m ≤ q + 4) :
   |A002956.partitionPart g m - A002956.elementaryPart g m| ≤ Real.exp (10 ^ 25) * A002956.Descent.Z n / ↑q ^ (13 / 4)
-'A002956.Explicit.short_error' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.partition_lower {n : ℕ} (h : A002956.Explicit.Range n) : A002956.Explicit.Lower n
-'A002956.Explicit.partition_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.partition_shift {n : ℕ} (h : A002956.Explicit.Range n) : A002956.Explicit.Shift n
-'A002956.Explicit.partition_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.newton_bound {g b q d : ℕ} (hg : 0 < g) (hg9 : g ≤ 9) (hb : b ≤ 7) (hd : d ≤ 4) (hq : 2000 ≤ q) {U : ℝ}
   (hU : 0 ≤ U) (hwin : ∀ (m : ℕ), q ≤ m → ↑m ≤ ↑q + 10 ^ 17 * √↑q → A002956.partitionPart g m ≤ U) :
   |A002956.DeepNewton.apply (A002956.DeepProfile.stencil g b) (A002956.partitionPart g) q -
@@ -1023,7 +910,6 @@ A002956.Explicit.newton_bound {g b q d : ℕ} (hg : 0 < g) (hg9 : g ≤ 9) (hb :
           ↑(A002956.DeepNewton.coeff (A002956.DeepProfile.stencil g b) i) *
             A002956.delta (A002956.partitionPart g) i q| ≤
     Real.exp 10000 * U / ↑q ^ ((↑d + 1) / 2)
-'A002956.Explicit.newton_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.profile_bound {n g q b : ℕ} (h : A002956.Explicit.Range n) (lo : A002956.Explicit.Lower n)
   (eq : n = g * q) (hg : 0 < g) (hi : g ≤ 9) (hb : b ≤ 7) (env : A002956.Explicit.Envelope n g q) :
   ↑q.totient *
@@ -1033,11 +919,9 @@ A002956.Explicit.profile_bound {n g q b : ℕ} (h : A002956.Explicit.Range n) (l
                 A002956.delta (A002956.partitionPart g) i q) /
             ↑g| ≤
     3 * (Real.exp (10 ^ 28) * A002956.remainderScale n / 1000)
-'A002956.Explicit.profile_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.quant_rows {n : ℕ} (h : A002956.Explicit.Range n) (lo : A002956.Explicit.Lower n)
   (henv : ∀ (g q : ℕ), n = g * q → 0 < g → g ≤ 9 → A002956.Explicit.Envelope n g q) :
   |A002956.Deep.localSum 9 n - A002956.E n| ≤ Real.exp (10 ^ 28) * A002956.remainderScale n
-'A002956.Explicit.quant_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.quant_compare {n : ℕ} (h : A002956.Explicit.Range n) (lo : A002956.Explicit.Lower n)
   (he :
     ∀ (g q m : ℕ),
@@ -1049,27 +933,20 @@ A002956.Explicit.quant_compare {n : ℕ} (h : A002956.Explicit.Range n) (lo : A0
                 |A002956.partitionPart g m - A002956.elementaryPart g m| ≤
                   Real.exp (10 ^ 25) * A002956.Descent.Z n / ↑q ^ (13 / 4)) :
   |A002956.E n - A002956.F n| ≤ Real.exp (10 ^ 28) * A002956.remainderScale n
-'A002956.Explicit.quant_compare' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.formula_gap {n : ℕ} (h : A002956.Explicit.Range n) :
   |A002956.E n - A002956.F n| ≤ Real.exp (10 ^ 28) * A002956.remainderScale n
-'A002956.Explicit.formula_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.inputs {n : ℕ} (h : A002956.Explicit.Range n) :
   A002956.Explicit.Lower n ∧
     A002956.Explicit.Shift n ∧ A002956.Explicit.Rows A002956.E n ∧ A002956.Explicit.Rows A002956.F n
-'A002956.Explicit.inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.max_absolute {n : ℕ} (h : A002956.Explicit.Range n) :
   max |↑(A002956.a n) - A002956.E n| |↑(A002956.a n) - A002956.F n| ≤
     (A002956.Explicit.H ^ 4 + A002956.Explicit.H + 700) * A002956.remainderScale n
-'A002956.Explicit.max_absolute' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.simultaneous {n : ℕ} (h : A002956.Explicit.Range n) :
   A002956.relError A002956.E n < 1 / ↑n ^ 2 ∧ A002956.relError A002956.F n < 1 / ↑n ^ 2
-'A002956.Explicit.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Explicit.threshold_pos : 0 < A002956.Explicit.threshold
-'A002956.Explicit.threshold_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.strict_bounds_explicit (n : ℕ) (hn : ⌈Real.exp (10 ^ 32)⌉₊ ≤ n) :
   0 < A002956.a n ∧
     max (|↑(A002956.a n) - A002956.E n| / ↑(A002956.a n)) (|↑(A002956.a n) - A002956.F n| / ↑(A002956.a n)) < 1 / ↑n ^ 2
-'A002956.strict_bounds_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
 def A002956.Low.marks : ℕ → ℕ :=
 fun q => q.sqrt / 10 ^ 20
 def A002956.Low.stableTerm : ℝ → ℕ → ℝ :=
@@ -1082,96 +959,125 @@ fun n => 4900000 ≤ Real.log ↑n
 def A002956.Trim.Huge : ℕ → Prop :=
 fun n => 4900200 ≤ Real.log ↑n
 A002956.Low.ready_barrier {ℓ n : ℕ} (h : A002956.Certificate.Ready ℓ n) : 6906300 < Real.log ↑n
-'A002956.Low.ready_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Low.uniform {n g q m : ℕ} (hq : 10 ^ 210 ≤ q) (eq : n = g * q) (hg : 0 < g) (hi : g ≤ 41600000) (hm : q ≤ m)
   (hs : ↑m ≤ ↑q + 2000 * √↑q) :
   A002956.partitionPart g m ≤ Real.exp (10000 * ↑g) * A002956.Descent.Z n / ↑q ^ ((↑g + 3) / 4)
-'A002956.Low.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Low.short_error {n g q m : ℕ} (hb : 10 ^ 210 ≤ q) (eq : n = g * q) (hg : 0 < g) (hi : g ≤ 9) (hm : q ≤ m)
   (hs : ↑m ≤ ↑q + 2000 * √↑q) :
   |A002956.partitionPart g m - A002956.elementaryPart g m| ≤ Real.exp 100000 * A002956.Descent.Z n / ↑q ^ (13 / 4)
-'A002956.Low.short_error' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Low.marked {g b q : ℕ} (hb : b ≤ 41600000) (hq : 10 ^ 210 ≤ q) :
   ↑(A002956.Majorant.partBound g q b (A002956.Low.marks q)) * ↑q ^ (↑(A002956.LiftedParts.depth b) / 2) ≤
     A002956.LiftedParts.price g b * Real.exp (100 * ↑b) * A002956.partitionPart g (A002956.Low.arg b q)
-'A002956.Low.marked' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Low.arg_range {b q : ℕ} (hb : b ≤ 41600000) (hq : 10 ^ 210 ≤ q) :
   q ≤ A002956.Low.arg b q ∧ ↑(A002956.Low.arg b q) ≤ ↑q + 2000 * √↑q
-'A002956.Low.arg_range' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Low.part {n g q b : ℕ} (h : 1000000 ≤ Real.log ↑n) (eq : n = g * q) (hg : 0 < g) (hi : g ≤ 41600000)
   (hb : b ≤ 41600000) (drop : 9 ≤ A002956.quarterCost g b) :
   ↑(A002956.Majorant.partBound g q b (A002956.Low.marks q)) ≤ Real.exp 110000 * A002956.Descent.Z n / ↑q ^ (13 / 4)
-'A002956.Low.part' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Low.fixed_cost {n : ℕ} (h : 1000000 ≤ Real.log ↑n) (lo : A002956.Explicit.Lower n) :
   A002956.Low.finiteCost 9 41600000 n ≤ Real.exp 110300 * A002956.remainderScale n
-'A002956.Low.fixed_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Low.rows {n : ℕ} (h : 800 ≤ Real.log ↑n) :
   |A002956.Deep.localSum 9 n - A002956.E n| ≤ Real.exp 110100 * A002956.remainderScale n ∧
     |A002956.Deep.localSum 9 n - A002956.F n| ≤ Real.exp 110100 * A002956.remainderScale n
-'A002956.Low.rows' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Low.obstruction {n : ℕ} (hn : 0 < n) (hgap : A002956.E n + A002956.F n ≤ ↑n ^ 2 * |A002956.E n - A002956.F n|) :
   1 / ↑n ^ 2 ≤ max (|↑(A002956.a n) - A002956.E n| / ↑(A002956.a n)) (|↑(A002956.a n) - A002956.F n| / ↑(A002956.a n))
-'A002956.Low.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Low.stable_eleven {k : ℕ} (hk : 0 < k) :
   A002956.F (11 ^ k) / A002956.Descent.Z (11 ^ k) =
     5 * √3 / 66 * ∑ j ∈ Finset.range 5, A002956.Low.oneWeight j * A002956.Low.stableTerm (1 / √↑(11 ^ k)) j
-'A002956.Low.stable_eleven' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Low.transfer {x a f z t : ℝ} (ha : 0 < a) (hz : 0 < z) (ht : 1 ≤ t) (hf : |a - f| / a < 1 / (4 * t))
   (hx : |x - f / z| ≤ f / z / (4 * t)) : |a - z * x| / a < 1 / t
-'A002956.Low.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Trim.ready {n : ℕ} (h : A002956.Trim.Large n) {L : ℕ} (hL : L ≤ 9) : A002956.Trim.Ready L n
-'A002956.Trim.ready' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Trim.ready_barrier {ℓ n : ℕ} (h : A002956.Trim.Ready ℓ n) : 4891820 < Real.log ↑n
-'A002956.Trim.ready_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Trim.far {n : ℕ} (h : A002956.Trim.Large n) : A002956.DeepTail.Far 3 41600000 n
-'A002956.Trim.far' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Trim.subgroup {n : ℕ} (h : A002956.Trim.Huge n) :
   ↑n ^ A002956.Deep.exponent n * ↑(A002956.Descent.previous n) ≤ A002956.Descent.Z n / ↑n ^ 4
-'A002956.Trim.subgroup' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Trim.failed {n : ℕ} (h : A002956.Trim.Large n) :
   ↑(A002956.Near.failCount n (A002956.SieveRates.scrap n) (A002956.SieveRates.heights n)) ≤
     4 * (A002956.Descent.Z n / ↑n ^ 10)
-'A002956.Trim.failed' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Trim.duplicates {n : ℕ} (h : A002956.Trim.Large n) :
   A002956.Deep.duplicateBound 9 n (4 * A002956.SieveRates.k n ^ 2) (A002956.SieveRates.k n ^ 3)
       (A002956.SieveRates.k n ^ 2) (A002956.Euler.radius n) ≤
     A002956.Descent.Z n / ↑n ^ 4
-'A002956.Trim.duplicates' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Trim.localization {n : ℕ} (h : A002956.Trim.Huge n) :
   |A002956.actual n - A002956.Deep.localSum 9 n| ≤
     A002956.Low.finiteCost 9 41600000 n + 7 * (A002956.Descent.Z n / ↑n ^ 4)
-'A002956.Trim.localization' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Trim.absolute {n : ℕ} (h : A002956.Trim.Huge n) {U : ℕ → ℝ} (hu : U = A002956.E ∨ U = A002956.F) :
   |A002956.actual n - U n| ≤ Real.exp 110400 * A002956.remainderScale n
-'A002956.Trim.absolute' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Trim.relative {n : ℕ} (h : A002956.Trim.Huge n) {U : ℕ → ℝ} (hu : U = A002956.E ∨ U = A002956.F) :
   A002956.relError U n ≤ 2 * Real.exp 110400 / ↑n ^ (9 / 4)
-'A002956.Trim.relative' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Trim.slack {n : ℕ} (h : A002956.Trim.Huge n) {U : ℕ → ℝ} (hu : U = A002956.E ∨ U = A002956.F) :
   A002956.relError U n < 1 / (4 * ↑n ^ 2)
-'A002956.Trim.slack' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Trim.scaled {n : ℕ} (h : A002956.Trim.Huge n) {x : ℝ}
   (hx : |x - A002956.F n / A002956.Descent.Z n| ≤ A002956.F n / A002956.Descent.Z n / (4 * ↑n ^ 2)) :
   |↑(A002956.a n) - A002956.Descent.Z n * x| / ↑(A002956.a n) < 1 / ↑n ^ 2
-'A002956.Trim.scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Trim.demo_range : A002956.Trim.Huge (11 ^ 4000000)
-'A002956.Trim.demo_range' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.strict_bounds_reduced (n : ℕ) (hn : ⌈Real.exp 4900200⌉₊ ≤ n) :
   0 < A002956.a n ∧
     max (|↑(A002956.a n) - A002956.E n| / ↑(A002956.a n)) (|↑(A002956.a n) - A002956.F n| / ↑(A002956.a n)) <
       1 / (4 * ↑n ^ 2)
-'A002956.strict_bounds_reduced' depends on axioms: [propext, Classical.choice, Quot.sound]
 def A002956.Pommerening.ell : ℕ → ℕ :=
 fun n => A002956.a n - 1
 A002956.Pommerening.ell_add_one {n : ℕ} (hn : 1 ≤ n) : A002956.Pommerening.ell n + 1 = A002956.a n
-'A002956.Pommerening.ell_add_one' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Pommerening.ell_isBigO :
   (fun n => ↑(A002956.Pommerening.ell n)) =O[Filter.atTop] fun n => ↑n * ↑(A002956.partitions 1 n)
-'A002956.Pommerening.ell_isBigO' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Pommerening.ell_isBigO_exp :
   (fun n => ↑(A002956.Pommerening.ell n)) =O[Filter.atTop] fun n => Real.exp (Real.pi * √(2 * ↑n / 3))
-'A002956.Pommerening.ell_isBigO_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
 A002956.Pommerening.ell_two_pow_ratio :
   Filter.Tendsto (fun r => ↑(A002956.Pommerening.ell (2 ^ r)) / (2 ^ r * ↑(A002956.partitions 1 (2 ^ r)))) Filter.atTop
     (nhds (1 / 2))
-'A002956.Pommerening.ell_two_pow_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+def A002956.Sign.lam : ℝ :=
+Real.pi / √6
+def A002956.Sign.gap : ℕ → ℝ :=
+fun n => (↑n - ↑n.totient) / √↑n
+def A002956.Sign.D : ℕ → ℝ :=
+fun n => √↑n * (↑(A002956.Pommerening.ell n) / (↑n * ↑(A002956.partitions 1 n)) - 1)
+def A002956.Sign.primeSquare : ℕ → Prop :=
+fun n => ∃ p, Nat.Prime p ∧ n = p ^ 2
+def A002956.Sign.above : ℕ → Prop :=
+fun n => n * A002956.partitions 1 n < A002956.Pommerening.ell n
+def A002956.Sign.countUpTo : (ℕ → Prop) → ℕ → ℕ :=
+fun P N => (Finset.filter P (Finset.Icc 1 N)).card
+def A002956.Sign.B : ℕ → ℕ :=
+A002956.Sign.countUpTo A002956.Sign.above
+A002956.Sign.partition_shift :
+  Filter.Tendsto (fun n => √↑n * (↑(A002956.partitions 1 (n + 1)) / ↑(A002956.partitions 1 n) - 1)) Filter.atTop
+    (nhds A002956.Sign.lam)
+A002956.Sign.D_asymptotic :
+  Filter.Tendsto (fun n => A002956.Sign.D n - (↑n.totient / ↑n * A002956.Sign.lam - (↑n - ↑n.totient) / √↑n))
+    (Filter.atTop ⊓ Filter.principal {n | n.Coprime 6}) (nhds 0)
+A002956.Sign.D_bad : Filter.Tendsto A002956.Sign.D (Filter.atTop ⊓ Filter.principal {n | ¬n.Coprime 6}) Filter.atBot
+A002956.Sign.gap_lower {n : ℕ} (hn : 64 ≤ n) (hp : ¬Nat.Prime n) (hs : ¬A002956.Sign.primeSquare n) :
+  2 - 1 / √↑n ≤ A002956.Sign.gap n
+A002956.Sign.D_primes :
+  Filter.Tendsto A002956.Sign.D (Filter.atTop ⊓ Filter.principal {n | Nat.Prime n}) (nhds A002956.Sign.lam)
+A002956.Sign.D_squares :
+  Filter.Tendsto A002956.Sign.D (Filter.atTop ⊓ Filter.principal {n | A002956.Sign.primeSquare n})
+    (nhds (A002956.Sign.lam - 1))
+A002956.Sign.D_others (ε : ℝ) (hε : 0 < ε) :
+  ∀ᶠ (n : ℕ) in Filter.atTop, ¬Nat.Prime n → ¬A002956.Sign.primeSquare n → A002956.Sign.D n ≤ A002956.Sign.lam - 2 + ε
+A002956.Sign.classification :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    (n * A002956.partitions 1 n < A002956.Pommerening.ell n ↔ Nat.Prime n ∨ A002956.Sign.primeSquare n) ∧
+      (A002956.Pommerening.ell n < n * A002956.partitions 1 n ↔ ¬Nat.Prime n ∧ ¬A002956.Sign.primeSquare n)
+A002956.Sign.eventual_count :
+  ∃ C, ∀ᶠ (n : ℕ) in Filter.atTop, ↑(A002956.Sign.B n) = ↑n.primeCounting + ↑n.sqrt.primeCounting + C
+A002956.Sign.count_asymptotic : Filter.Tendsto (fun n => ↑(A002956.Sign.B n) / (↑n / Real.log ↑n)) Filter.atTop (nhds 1)
+A002956.Sign.excess_asymptotic :
+  Filter.Tendsto (fun n => (↑(A002956.Sign.B n) - ↑n.primeCounting) / (2 * √↑n / Real.log ↑n)) Filter.atTop (nhds 1)
+A002956.Sign.density_zero : Filter.Tendsto (fun n => ↑(A002956.Sign.B n) / ↑n) Filter.atTop (nhds 0)
+A002956.Sign.weak_density_zero :
+  Filter.Tendsto
+    (fun n => ↑(A002956.Sign.countUpTo (fun m => m * A002956.partitions 1 m ≤ A002956.Pommerening.ell m) n) / ↑n)
+    Filter.atTop (nhds 0)
+A002956.Sign.failure_density_one :
+  Filter.Tendsto
+    (fun n => ↑(A002956.Sign.countUpTo (fun m => A002956.Pommerening.ell m < m * A002956.partitions 1 m) n) / ↑n)
+    Filter.atTop (nhds 1)
+A002956.prime_ratio_sequences (t : ℝ) (ht : 1 ≤ t) :
+  ∃ p q,
+    Filter.Tendsto p Filter.atTop Filter.atTop ∧
+      Filter.Tendsto q Filter.atTop Filter.atTop ∧
+        (∀ᶠ (i : ℕ) in Filter.atTop, Nat.Prime (p i) ∧ Nat.Prime (q i) ∧ p i ≠ q i) ∧
+          Filter.Tendsto (fun i => ↑(q i) / ↑(p i)) Filter.atTop (nhds t)
+A002956.Sign.limiting_spectrum (x : ℝ) :
+  (∃ u, StrictMono u ∧ Filter.Tendsto (fun i => A002956.Sign.D (u i)) Filter.atTop (nhds x)) ↔
+    x ≤ A002956.Sign.lam - 2 ∨ x = A002956.Sign.lam - 1 ∨ x = A002956.Sign.lam

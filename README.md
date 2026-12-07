@@ -1,6 +1,6 @@
 # Counting minimal zero-sum multisets in cyclic groups
 
-**Matan Sokolovsky · 6 December 2026**
+**Matan Sokolovsky · 7 December 2026**
 
 Start with the [article](paper/A002956-preprint.pdf). The example in the cyclic group of order six explains why ordinary partitions almost suffice and where the first correction comes from.
 
@@ -14,7 +14,7 @@ Let p(n) be the partition function and φ(n) Euler’s totient. As n grows throu
 
 The first relative correction is zero for odd n. For n ≡ 2 modulo 4 it is (32/3)^(1/4) n^(−1/4). For multiples of four it is half as large.
 
-**Earlier work and Pommerening's questions.** a(n) − 1 is the number of indecomposable solutions of x₁ + 2x₂ + ⋯ + (n−1)x_{n−1} ≡ 0 (mod n) ([OEIS A096337](https://oeis.org/A096337)). Dixmier, Erdős and Nicolas (C. R. Acad. Sci. Paris 305 (1987), 319–322) proved the lower bound ≫ n^(1/2) p(n)/(log n log log n); Pommerening ([arXiv:1703.03708](https://arxiv.org/abs/1703.03708), §7) asked four questions about its size. Corollary 1.4 of the article derives from a(n) ~ φ(n)p(n) that a(n) − 1 = O(n p(n)) = O(exp(π√(2n/3))) and (a(2^r) − 1)/(2^r p(2^r)) → 1/2, so his Questions 2–4 have affirmative answers and Question 1 (is a(n) − 1 ≥ n p(n) for n > 30?) fails for all large even n. These are consequences of the theorem; we found no later work that had answered them. Exact counts of long atoms (Ponomarenko; Cziszter, Domokos and Geroldinger) cover only lengths ≥ ⌊n/2⌋ + 2, which contribute at most n φ(n) p(⌊n/2⌋) atoms. The article, §1.3, gives the comparison and a qualified novelty statement.
+**Earlier work and Pommerening’s questions.** Write ℓ(n) = a(n) − 1 ([A096337](https://oeis.org/A096337)). Corollary 1.4 answers Questions 2–4 of [Pommerening](https://arxiv.org/abs/1703.03708), §7. Theorems 1.5–1.6 sharpen the answer to Question 1. For all sufficiently large n, **ℓ(n) > n p(n) exactly at primes and prime squares**. At every other sufficiently large n the reverse strict inequality holds. Thus the proposed lower bound fails on a set of density one. The [article, §1.3](paper/A002956-preprint.pdf) gives the counting formula, all finite limits of the scaled excess and the comparison with earlier work. The last exception and the constant in the counting formula remain unknown.
 
 The divisor expansion gives two approximations at every fixed order K. Their relative errors are O_K(n^(-(K+1)/4)), with constants depending on K, and the exponent is sharp for each formula as n runs through all integers (on particular progressions the error can be smaller). The coefficients of a(n)/M(n) in powers of n^(−1/4) are periodic; through degree K their least joint period is Q = L·rad(L), L = lcm(1, …, K+1), and they depend exactly on gcd(n, Q). Taking K = 8 gives the nine-row formulas E (colored partitions) and F (elementary functions and totients) in Table 1 of the article. For every integer n ≥ ⌈exp(4,900,200)⌉, Lean verifies that a(n) > 0 and
 
@@ -34,23 +34,23 @@ The values are in [data/values.csv](data/values.csv) (article §6, supplement §
 | Question | Start here |
 |---|---|
 | How does the argument work? | [Proof outline](PROOF-OUTLINE.md) and [article source](paper/A002956-preprint.tex) |
-| Full technical and computational details | [Supplement](paper/A002956-reference.pdf), with its own numbering, and [source](paper/A002956-reference.tex) |
-| Which statement is which Lean theorem? | [Formalization map](FORMALIZATION.md) (including the Pommerening corollary), [build guide](lean/VERIFY.md) and [audit transcript](lean/audit.txt) |
-| Where is the final theorem? | [TrimTheorem.lean](lean/A002956/TrimTheorem.lean) and [TrimLocal.lean](lean/A002956/TrimLocal.lean) |
+| Full technical and computational details | [Supplement](paper/A002956-reference.pdf), with its own numbering and earlier audit totals, and [source](paper/A002956-reference.tex) |
+| Which statement is which Lean theorem? | [Formalization map](FORMALIZATION.md) (including Theorems 1.5 and 1.6), [build guide](lean/VERIFY.md) and [audit transcript](lean/audit.txt) |
+| Where is the explicit error bound? | [TrimTheorem.lean](lean/A002956/TrimTheorem.lean) and [TrimLocal.lean](lean/A002956/TrimLocal.lean) |
 | How can I reproduce the coefficients? | [Table calculator](lean/verify_rows.py) and [adaptive estimate](lean/adaptive.py) |
 | What is practical at astronomical n? | [Leading digits and digit count at n = 11^4,000,000](asymptotics/demo/README.md) and [threshold diagnostics](asymptotics/practical/NOTES.md) |
 | How are the exact values computed? | [Method](enumeration/METHOD.md), [proofs](enumeration/PROOFS.md) and [values](data/values.csv) |
 
 The example takes n = 11^4,000,000, where only one row contributes. The interval programs recover the first 25 digits of a(n) and its full [decimal length](asymptotics/demo/digit-count.txt), which itself has 2,082,786 digits. Lean proves the estimate and the scaled formula; the interval programs and outputs are separate numerical work.
 
-The Lean project uses Lean 4.19.0 and Mathlib v4.19.0; external dependencies are fetched separately. The audit of 5,427 theorem declarations in 365 modules finds only propositional extensionality, classical choice and quotient soundness.
+The Lean project uses Lean 4.19.0 and Mathlib v4.19.0; the [prime number theorem sources](lean/A002956/SignPrimes/PNT/README.md) are included with their upstream license. The audit of 8,637 theorem declarations in 387 modules finds only propositional extensionality, classical choice and quotient soundness.
 
 ## Repository layout
 
 | path | contents | licence |
 |---|---|---|
 | `paper/` | the article and the supplement (PDF and LaTeX source); `values-table.tex` is generated from `data/values.csv` | CC BY 4.0 (`paper/LICENSE`) |
-| `lean/` | the Lean 4 project (unchanged from the author's build; see `lean/VERIFY.md`) | MIT |
+| `lean/` | the Lean 4 project and [build instructions](lean/VERIFY.md) | MIT except `A002956/SignPrimes/PNT/` (Apache 2.0) |
 | `asymptotics/` | `demo/` (n = 11^4,000,000) and `practical/` (threshold diagnostics) | MIT |
 | `enumeration/` | exact-count programs: CPU (Rust) and GPU (CUDA) counters, checkers, tests, method, proofs, lemma map; see [enumeration/README.md](enumeration/README.md) | MIT |
 | `data/` | [values.csv](data/values.csv) (n = m − 1 implementation index, m = group order, a, F = a − 1, method, binary_md5, status, notes) and per-value run-log summaries in `logs/` | MIT |

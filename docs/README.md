@@ -23,7 +23,7 @@ settings, set Pages to "GitHub Actions".
 - **Periodicity example.** The table of gcd classes for K = 2 and the list of periods Q for small K on the
   overview (section 5) are computed by `period_example()` from the weights w_g and Q = L_* rad(L_*); the build
   checks the K = 8 case against the preprint's 529 200 and 180.
-- **Pommerening's questions.** The four questions are cut from the preprint's quotation of [Pom, §7].
+- **Pommerening's questions.** The four questions are cut from the preprint's quotation of [Pom, §7]. The sign criterion, eventual count and limiting spectrum on the overview are extracted from Theorems 1.5 and 1.6.
 - **Index convention.** On every page n is the group order. In `values.csv` the column `m` is the group
   order, `n` is the implementation index m − 1, and `F` is ℓ(n) = a(n) − 1 (A096337), unrelated to the
   approximation F(n). `table.html` states this.

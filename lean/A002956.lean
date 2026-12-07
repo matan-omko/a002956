@@ -30,3 +30,4 @@ import A002956.QuantTheorem
 import A002956.TrimTheorem
 import A002956.TrimBarrier
 import A002956.Pommerening
+import A002956.SignTheorems

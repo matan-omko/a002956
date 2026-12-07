@@ -6,24 +6,20 @@ set_option maxHeartbeats 0 in
 run_cmd do
   let env ← getEnv
   let names := env.constants.fold (init := #[]) fun acc n v =>
-    if (`A002956).isPrefixOf n && v.isTheorem then acc.push n else acc
+    if v.isTheorem then
+      match env.getModuleIdxFor? n with
+      | some idx => if (`A002956).isPrefixOf env.header.moduleNames[idx.toNat]! then
+          acc.push n else acc
+      | none => acc
+    else acc
   if names.isEmpty then throwError "no project declarations found"
   let (_, s) := ((names.forM CollectAxioms.collect).run env).run {}
   let allowed := [`propext, `Classical.choice, `Quot.sound]
   for a in s.axioms do
     if !allowed.contains a then throwError "unexpected axiom: {a}"
-  logInfo m!"Audited {names.size} theorem declarations in namespace A002956."
+  let modules := env.header.moduleNames.filter (fun m => (`A002956).isPrefixOf m)
+  logInfo m!"Audited {names.size} theorem declarations in {modules.size} modules rooted at A002956."
   logInfo m!"Union of all dependencies on axioms: {s.axioms.qsort Name.lt |>.toList}"
-
-#print axioms A002956.AllColors.explicit_estimate
-#print axioms A002956.absolute_bounds
-#print axioms A002956.leading_equivalents
-#print axioms A002956.relative_errors
-#print axioms A002956.strict_bounds_unconditional
-#print axioms A002956.SecondOrder.empirical_distribution
-#print axioms A002956.SecondOrder.eight_target_iff
-#print axioms A002956.prime_separation_relative
-#print axioms A002956.joint_sharpness
 
 #print A002956.IsAtom
 #print A002956.a
@@ -106,11 +102,6 @@ run_cmd do
 #check A002956.Deep.individual_faster
 #check A002956.DeepPointed.largest_count
 #check A002956.DeepExact.correct
-#print axioms A002956.Deep.all_orders
-#print axioms A002956.Deep.progression_jump
-#print axioms A002956.Deep.individual_sharpness
-#print axioms A002956.DeepExact.correct
-#print axioms A002956.Deep.coeff_nine
 #print A002956.Power.normalized
 #print A002956.Power.x
 #print A002956.Power.trunc
@@ -149,12 +140,6 @@ run_cmd do
 #check A002956.FastExact.correct
 #check A002956.FastExact.invocations_eq
 #check A002956.FastExact.fewer_calls
-#print axioms A002956.Power.canonical
-#print axioms A002956.Power.Local.common_period_iff
-#print axioms A002956.Power.Local.residual_period
-#print axioms A002956.Power.optimal
-#print axioms A002956.FastExact.correct
-#print axioms A002956.FastExact.fewer_calls
 #check A002956.Power.Local.nine_period
 #print A002956.Power.modulus
 #print A002956.Power.vector
@@ -204,13 +189,6 @@ run_cmd do
 #check A002956.Memo.noWrap_bounds
 #check A002956.Memo.count_interval
 #check A002956.Memo.count_coins
-#print axioms A002956.Power.Local.nine_count
-#print axioms A002956.Power.Local.observed_mean
-#print axioms A002956.Diagonal.exists_diagonal
-#print axioms A002956.Reflect.packed_split
-#print axioms A002956.Prefix.merge
-#print axioms A002956.PrimePivot.prime_bin
-#print axioms A002956.Memo.count_coins
 #print A002956.Adaptive.Pass
 #print A002956.Adaptive.select
 #print A002956.Adaptive.ratTest
@@ -221,91 +199,47 @@ run_cmd do
 #print A002956.Ratio.pick
 #print A002956.Ratio.score
 #check A002956.Adaptive.fixed
-#print axioms A002956.Adaptive.fixed
 #check A002956.Adaptive.selection
-#print axioms A002956.Adaptive.selection
 #check A002956.Adaptive.sound
-#print axioms A002956.Adaptive.sound
 #check A002956.Adaptive.finite_bound
-#print axioms A002956.Adaptive.finite_bound
 #check A002956.Adaptive.table_cast
-#print axioms A002956.Adaptive.table_cast
 #check A002956.Adaptive.ratTest_iff
-#print axioms A002956.Adaptive.ratTest_iff
 #check A002956.Adaptive.rational
-#print axioms A002956.Adaptive.rational
 #check A002956.Adaptive.joint
-#print axioms A002956.Adaptive.joint
 #check A002956.Effective.indexOne_bounds
-#print axioms A002956.Effective.indexOne_bounds
 #check A002956.Effective.screened
-#print axioms A002956.Effective.screened
 #check A002956.Effective.two_tails
-#print axioms A002956.Effective.two_tails
 #check A002956.Effective.lower_index
-#print axioms A002956.Effective.lower_index
 #check A002956.Effective.lower
-#print axioms A002956.Effective.lower
 #check A002956.Effective.index_power_of_log
-#print axioms A002956.Effective.index_power_of_log
 #check A002956.Effective.index_power
-#print axioms A002956.Effective.index_power
 #check A002956.Effective.excess_power
-#print axioms A002956.Effective.excess_power
 #check A002956.Effective.lower_power_of_log
-#print axioms A002956.Effective.lower_power_of_log
 #check A002956.Effective.lower_power
-#print axioms A002956.Effective.lower_power
 #check A002956.Deep.Saving.failed_explicit
-#print axioms A002956.Deep.Saving.failed_explicit
 #check A002956.LiftedParts.colour_bound
-#print axioms A002956.LiftedParts.colour_bound
 #check A002956.LiftedParts.colour_rate
-#print axioms A002956.LiftedParts.colour_rate
 #check A002956.Deep.colour_vanish
-#print axioms A002956.Deep.colour_vanish
 #check A002956.Deep.coeff_short
-#print axioms A002956.Deep.coeff_short
 #check A002956.Deep.zero_defect_high
-#print axioms A002956.Deep.zero_defect_high
 #check A002956.Deep.one_defect_hist
-#print axioms A002956.Deep.one_defect_hist
 #check A002956.Deep.coeff_hist
-#print axioms A002956.Deep.coeff_hist
 #check A002956.KernelCount.hist_two
-#print axioms A002956.KernelCount.hist_two
 #check A002956.KernelCount.hist_three
-#print axioms A002956.KernelCount.hist_three
 #check A002956.Deep.quadratic_coeff
-#print axioms A002956.Deep.quadratic_coeff
 #check A002956.Deep.cubic_coeff
-#print axioms A002956.Deep.cubic_coeff
 #check A002956.SecondOrder.first_estimate
-#print axioms A002956.SecondOrder.first_estimate
 #check A002956.SecondOrder.first_sharp
-#print axioms A002956.SecondOrder.first_sharp
 #check A002956.SecondOrder.scale_second
-#print axioms A002956.SecondOrder.scale_second
-#print axioms A002956.Power.periodic_sum_iff
-#print axioms A002956.Power.mark_periodic_sum_iff
 #check A002956.Ratio.prime_weighted
-#print axioms A002956.Ratio.prime_weighted
 #check A002956.Ratio.merge
-#print axioms A002956.Ratio.merge
 #check A002956.Ratio.eligible
-#print axioms A002956.Ratio.eligible
 #check A002956.Ratio.edge
-#print axioms A002956.Ratio.edge
 #check A002956.Ratio.prune
-#print axioms A002956.Ratio.prune
 #check A002956.Ratio.doubling
-#print axioms A002956.Ratio.doubling
 #check A002956.Ratio.safe_union
-#print axioms A002956.Ratio.safe_union
 #check A002956.Ratio.edges_union
-#print axioms A002956.Ratio.edges_union
 #check A002956.Ratio.obstruction
-#print axioms A002956.Ratio.obstruction
 
 #print A002956.Certificate.Check
 #print A002956.Certificate.Ready
@@ -315,45 +249,25 @@ run_cmd do
 #print A002956.Certificate.Onset
 #print A002956.Certificate.start
 #check A002956.Rounding.odd
-#print axioms A002956.Rounding.odd
 #check A002956.Rounding.unbounded
-#print axioms A002956.Rounding.unbounded
 #check A002956.Rounding.lattice
-#print axioms A002956.Rounding.lattice
 #check A002956.Rounding.gap
-#print axioms A002956.Rounding.gap
 #check A002956.Rounding.tolerance
-#print axioms A002956.Rounding.tolerance
 #check A002956.Rounding.obstruction
-#print axioms A002956.Rounding.obstruction
 #check A002956.Rounding.accepted
-#print axioms A002956.Rounding.accepted
 #check A002956.Rounding.fails
-#print axioms A002956.Rounding.fails
 #check A002956.Rounding.infinitely_often
-#print axioms A002956.Rounding.infinitely_often
 #check A002956.Certificate.finite_step
-#print axioms A002956.Certificate.finite_step
 #check A002956.Certificate.uniform
-#print axioms A002956.Certificate.uniform
 #check A002956.Certificate.enclosure
-#print axioms A002956.Certificate.enclosure
 #check A002956.Certificate.absorption
-#print axioms A002956.Certificate.absorption
 #check A002956.Certificate.window_bound
-#print axioms A002956.Certificate.window_bound
 #check A002956.Certificate.sound
-#print axioms A002956.Certificate.sound
 #check A002956.Certificate.certified
-#print axioms A002956.Certificate.certified
 #check A002956.Certificate.onset
-#print axioms A002956.Certificate.onset
 #check A002956.Certificate.transfer
-#print axioms A002956.Certificate.transfer
 #check A002956.Certificate.complete
-#print axioms A002956.Certificate.complete
 #check A002956.Certificate.automatic
-#print axioms A002956.Certificate.automatic
 #print A002956.Explicit.Large
 #print A002956.Explicit.Huge
 #print A002956.Explicit.Range
@@ -362,131 +276,98 @@ run_cmd do
 #print A002956.Explicit.Shift
 #print A002956.Explicit.Rows
 #check A002956.Explicit.ready
-#print axioms A002956.Explicit.ready
 #check A002956.Explicit.strong
-#print axioms A002956.Explicit.strong
 #check A002956.Explicit.rough
-#print axioms A002956.Explicit.rough
 #check A002956.Explicit.failed
-#print axioms A002956.Explicit.failed
 #check A002956.Explicit.subgroup
-#print axioms A002956.Explicit.subgroup
 #check A002956.Explicit.upper
-#print axioms A002956.Explicit.upper
 #check A002956.Explicit.local_bound
-#print axioms A002956.Explicit.local_bound
 #check A002956.Explicit.duplicates
-#print axioms A002956.Explicit.duplicates
 #check A002956.Explicit.localization
-#print axioms A002956.Explicit.localization
 #check A002956.Explicit.finite_cost
-#print axioms A002956.Explicit.finite_cost
 #check A002956.Explicit.absolute
-#print axioms A002956.Explicit.absolute
 #check A002956.Explicit.both
-#print axioms A002956.Explicit.both
 #print A002956.Explicit.threshold
 #print A002956.Explicit.Envelope
 #print A002956.delta
 #print A002956.moments
 #check A002956.Circle.quant_estimate
-#print axioms A002956.Circle.quant_estimate
 #check A002956.CircleArc.quant_upper
-#print axioms A002956.CircleArc.quant_upper
 #check A002956.CircleArc.quant_taylor
-#print axioms A002956.CircleArc.quant_taylor
 #check A002956.CircleArc.quant_estimate
-#print axioms A002956.CircleArc.quant_estimate
 #check A002956.Explicit.scale_upper
-#print axioms A002956.Explicit.scale_upper
 #check A002956.Explicit.scale_lower
-#print axioms A002956.Explicit.scale_lower
 #check A002956.Explicit.uniform
-#print axioms A002956.Explicit.uniform
 #check A002956.Explicit.short_error
-#print axioms A002956.Explicit.short_error
 #check A002956.Explicit.partition_lower
-#print axioms A002956.Explicit.partition_lower
 #check A002956.Explicit.partition_shift
-#print axioms A002956.Explicit.partition_shift
 #check A002956.Explicit.newton_bound
-#print axioms A002956.Explicit.newton_bound
 #check A002956.Explicit.profile_bound
-#print axioms A002956.Explicit.profile_bound
 #check A002956.Explicit.quant_rows
-#print axioms A002956.Explicit.quant_rows
 #check A002956.Explicit.quant_compare
-#print axioms A002956.Explicit.quant_compare
 #check A002956.Explicit.formula_gap
-#print axioms A002956.Explicit.formula_gap
 #check A002956.Explicit.inputs
-#print axioms A002956.Explicit.inputs
 #check A002956.Explicit.max_absolute
-#print axioms A002956.Explicit.max_absolute
 #check A002956.Explicit.simultaneous
-#print axioms A002956.Explicit.simultaneous
 #check A002956.Explicit.threshold_pos
-#print axioms A002956.Explicit.threshold_pos
 #check A002956.strict_bounds_explicit
-#print axioms A002956.strict_bounds_explicit
 #print A002956.Low.marks
 #print A002956.Low.stableTerm
 #print A002956.Trim.Large
 #print A002956.Trim.Huge
 #check A002956.Low.ready_barrier
-#print axioms A002956.Low.ready_barrier
 #check A002956.Low.uniform
-#print axioms A002956.Low.uniform
 #check A002956.Low.short_error
-#print axioms A002956.Low.short_error
 #check A002956.Low.marked
-#print axioms A002956.Low.marked
 #check A002956.Low.arg_range
-#print axioms A002956.Low.arg_range
 #check A002956.Low.part
-#print axioms A002956.Low.part
 #check A002956.Low.fixed_cost
-#print axioms A002956.Low.fixed_cost
 #check A002956.Low.rows
-#print axioms A002956.Low.rows
 #check A002956.Low.obstruction
-#print axioms A002956.Low.obstruction
 #check A002956.Low.stable_eleven
-#print axioms A002956.Low.stable_eleven
 #check A002956.Low.transfer
-#print axioms A002956.Low.transfer
 #check A002956.Trim.ready
-#print axioms A002956.Trim.ready
 #check A002956.Trim.ready_barrier
-#print axioms A002956.Trim.ready_barrier
 #check A002956.Trim.far
-#print axioms A002956.Trim.far
 #check A002956.Trim.subgroup
-#print axioms A002956.Trim.subgroup
 #check A002956.Trim.failed
-#print axioms A002956.Trim.failed
 #check A002956.Trim.duplicates
-#print axioms A002956.Trim.duplicates
 #check A002956.Trim.localization
-#print axioms A002956.Trim.localization
 #check A002956.Trim.absolute
-#print axioms A002956.Trim.absolute
 #check A002956.Trim.relative
-#print axioms A002956.Trim.relative
 #check A002956.Trim.slack
-#print axioms A002956.Trim.slack
 #check A002956.Trim.scaled
-#print axioms A002956.Trim.scaled
 #check A002956.Trim.demo_range
-#print axioms A002956.Trim.demo_range
 #check A002956.strict_bounds_reduced
-#print axioms A002956.strict_bounds_reduced
 #print A002956.Pommerening.ell
 #check A002956.Pommerening.ell_add_one
-#print axioms A002956.Pommerening.ell_add_one
 #check A002956.Pommerening.ell_isBigO
-#print axioms A002956.Pommerening.ell_isBigO
 #check A002956.Pommerening.ell_isBigO_exp
-#print axioms A002956.Pommerening.ell_isBigO_exp
 #check A002956.Pommerening.ell_two_pow_ratio
-#print axioms A002956.Pommerening.ell_two_pow_ratio
+
+-- Sign of the excess, eventual count, and all finite subsequential limits.
+#print A002956.Sign.lam
+#print A002956.Sign.gap
+#print A002956.Sign.D
+#print A002956.Sign.primeSquare
+#print A002956.Sign.above
+#print A002956.Sign.countUpTo
+#print A002956.Sign.B
+#check A002956.Sign.partition_shift
+#check A002956.Sign.D_asymptotic
+#check A002956.Sign.D_bad
+#check A002956.Sign.gap_lower
+#check A002956.Sign.D_primes
+#check A002956.Sign.D_squares
+#check A002956.Sign.D_others
+#check A002956.Sign.classification
+#check A002956.Sign.eventual_count
+#check A002956.Sign.count_asymptotic
+#check A002956.Sign.excess_asymptotic
+#check A002956.Sign.density_zero
+#check A002956.Sign.weak_density_zero
+#check A002956.Sign.failure_density_one
+#check A002956.prime_ratio_sequences
+#check A002956.Sign.limiting_spectrum
+
+-- Additional named results covered by the same audit.

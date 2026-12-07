@@ -15,11 +15,11 @@ def main():
             return
         seen.add(name)
         source = Path(name.replace('.', '/') + '.lean')
-        for dep in re.findall(r'^import (A002956\.\w+)', source.read_text(), re.M):
+        for dep in re.findall(r'^import (A002956(?:\.\w+)+)', source.read_text(), re.M):
             visit(dep)
         ordered.append(source)
     visit('A002956')
-    assert set(ordered) == set(Path('A002956').glob('*.lean')) | {Path('A002956.lean')}
+    assert set(ordered) == set(Path('A002956').rglob('*.lean')) | {Path('A002956.lean')}
     env = dict(os.environ, LEAN_NUM_THREADS='1')
     with tempfile.TemporaryDirectory(prefix='a002956-verify-') as tmp:
         env['LEAN_PATH'] = tmp + os.pathsep + env.get('LEAN_PATH', '')

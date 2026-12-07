@@ -700,9 +700,9 @@ gcd with \(Q\) (<a href="#periodic">&sect;5</a>).</li>
 </ol>
 <p class="lede">As a consequence, the preprint answers all four questions that
 <a href="https://arxiv.org/abs/1703.03708">Pommerening</a> posed in 2018 about the growth of the number of
-indecomposable solutions of linear congruences. Three receive affirmative answers. The proposed lower bound in
-the first fails for every sufficiently large even modulus (<a href="#pommerening">&sect;2</a>).</p>
-<p>Lean&nbsp;4 checks the proofs of these theorems and of the corollary. The computed values of \(a(n)\) and the
+indecomposable solutions of linear congruences. Three receive affirmative answers. For all sufficiently large orders,
+the lower bound in the first holds <strong>exactly for primes and squares of primes</strong> (<a href="#pommerening">&sect;2</a>).</p>
+<p>Lean&nbsp;4 checks the proofs, including the classification and the limiting spectrum. The computed values of \(a(n)\) and the
 numerical checks lie outside the formal proof (<a href="#lean">&sect;9</a>).</p>
 
 <nav class="toc" aria-label="Sections">
@@ -759,10 +759,26 @@ transcription, with his \(m\) written as \(n\) and his \(P\) as \(p\):</p>
 @@D_COR@@
 <p>Hence Questions 2, 3 and 4 have affirmative answers. Question&nbsp;1 has a negative answer:
 \(\ell(n)&lt;n\,p(n)\) for all sufficiently large even \(n\), so there are infinitely many counterexamples.</p></div>
-<p>The proof uses \(\varphi(n)\le n\) for the upper bounds and \(\varphi(n)\le n/2\) for even \(n\); along
-primes \(\varphi(n)/n\to1\), which is why \(n\,p(n)\) looked like a close bound. Lean proves both
-\(O\)-bounds and the limit along powers of two; the statement for all large even \(n\) is the preprint's
-one-line deduction from the equivalent. In the table, the orders \(30&lt;n\le@@NMAX@@\) with
+<p>For all sufficiently large \(n\), Theorem&nbsp;1.5 gives</p>
+@@D_CLASS@@
+<p>Every other sufficiently large order satisfies the reverse strict inequality.
+If \(B(x)\) counts the positive integers through \(x\) satisfying the displayed strict inequality, then for
+some fixed integer \(C\) and all sufficiently large \(x\),</p>
+@@D_COUNT@@
+<p>Here \(\pi(x)\) counts primes up to \(x\). The proposed lower bound fails on a set of natural density one.
+The last exception and \(C\) remain unknown.</p>
+<details><summary>Why prime squares survive, and the full set of limiting values</summary>
+<p>When \(\gcd(n,6)=1\), the order-two partition approximation is \(\varphi(n)p(n+1)\).
+On multiplying the relative excess \(\ell(n)/(n p(n))-1\) by \(\sqrt n\), the partition shift contributes
+\(\lambda\varphi(n)/n\) up to a vanishing error, where \(\lambda=\pi/\sqrt6\).
+The loss \((n-\varphi(n))/\sqrt n\) tends to zero on primes, equals one on prime squares and is at least
+\(2-1/\sqrt n\) at every other sufficiently large order. Thus \(1&lt;\lambda&lt;2\) determines the sign.
+For multiples of two or three the scaled excess tends to minus infinity.</p>
+<p>Products of distinct primes with a prescribed limiting ratio give the continuous part of the spectrum.
+Theorem&nbsp;1.6 identifies the set of all finite subsequential limits of the scaled excess as</p>
+@@D_SPECTRUM@@
+</details>
+<p>In the table, the orders \(30&lt;n\le@@NMAX@@\) with
 \(\ell(n)&lt;n\,p(n)\) are \(n=@@Q1@@\) (@@Q1S@@, computed, not proved).</p>
 </section>
 
@@ -909,8 +925,8 @@ the interval computation is outside Lean (@@L_DEMO@@).</p>
 
 <section id="lean">
 <h2>9. Formal verification</h2>
-<p>The Lean project (Lean 4.19.0, Mathlib v4.19.0) proves Theorems&nbsp;1.1&ndash;1.3 and&nbsp;4.1,
-Corollary&nbsp;1.4 (Question&nbsp;1 in the powers-of-two form, &sect;2), Lemma&nbsp;2.1,
+<p>The Lean project (Lean 4.19.0, Mathlib v4.19.0) proves Theorems&nbsp;1.1&ndash;1.3, 1.5, 1.6 and&nbsp;4.1,
+Corollary&nbsp;1.4, Lemma&nbsp;2.1,
 Propositions&nbsp;5.1&ndash;5.2 and the reductions used by the enumeration. The axiom audit of the @@DECLS@@
 theorem declarations in @@MODS@@ modules finds only <code>propext</code>, <code>Classical.choice</code> and
 <code>Quot.sound</code>. Fixed-order statements use <code>=O[atTop]</code>, so their constants exist but are not
@@ -946,7 +962,7 @@ earlier expansion and no earlier answer to Pommerening's questions; such a searc
     check("Cor 1.4 even", "$\\ell(n)<n\\,p(n)$ for all sufficiently large even $n$")
     check("Pommerening page", "\\cite[\\S7, p.~21]{pom}")
     check("closeness", "seemed to be a close lower bound for $n>30$")
-    check("no later answer", "We found no later work that answers the four questions")
+    check("no later answer", "found no later answers to Pommerening's four questions")
     check("DEN factor", "between a constant multiple of $n^{1/2}\\log n$ and of $n^{1/2}\\log n\\log\\log n$")
     check("w_3 row", "At degree two there is a constant and a positive multiple of $w_3$")
     pex, pper, b30 = period_example()
@@ -958,6 +974,9 @@ earlier expansion and no earlier answer to Pommerening's questions; such a searc
         D_LEAD=disp(check("leading", "a(n)\\sim\\ph(n)p(n)") + "\\qquad (n\\to\\infty)."),
         D_M=disp(tex("M(n), kappa", "c=\\pi\\sqrt{2/3},\\qquad Z(n)")),
         QUESTIONS=pommerening_questions(),
+        D_CLASS=disp(tex("Theorem 1.5", r"\ell(n)>n\,p(n)\quad\Longleftrightarrow")),
+        D_COUNT=disp(tex("Theorem 1.5 count", r"B(x)=\pi(x)+\pi(\sqrt x)+C.")),
+        D_SPECTRUM=disp(tex("Theorem 1.6", r"(-\infty,\lambda-2]")),
         D_COR=disp(tex("Corollary 1.4", "\\ell(n)=O\\bigl(n\\,p(n)\\bigr)")),
         Q1=", ".join(map(str, q1["bad"])) or "\\text{none}",
         Q1S=("all of them single-source" if q1["bad"] and len(q1["single"]) == len(q1["bad"]) else
@@ -1018,6 +1037,13 @@ HEADLINE = [
      "\\(\\ell(2^r)/(2^rp(2^r))\\to1/2\\)", "Cor 1.4",
      ["Pommerening.ell_isBigO", "Pommerening.ell_isBigO_exp", "Pommerening.ell_two_pow_ratio"],
      "Pommerening.lean"),
+    ("Eventual sign and count up to a fixed integer", "Thm 1.5",
+     ["Sign.classification", "Sign.eventual_count"], "SignClassification.lean"),
+    ("Count, excess over the prime count and density", "Thm 1.5",
+     ["Sign.count_asymptotic", "Sign.excess_asymptotic", "Sign.density_zero", "Sign.weak_density_zero", "Sign.failure_density_one"],
+     "SignTheorems.lean"),
+    ("Finite limits along strictly increasing subsequences", "Thm 1.6",
+     ["Sign.limiting_spectrum"], "SignTheorems.lean"),
 ]
 COMPONENTS = [
     ("Localization", "Lemma 2.1", ["Deep.localization", "Deep.global_bound"], "DeepLocalization.lean"),
@@ -1426,7 +1452,8 @@ describes the build and the audit.</p>
 <h2>What Lean verifies</h2>
 <p>The project uses Lean 4.19.0 with Mathlib v4.19.0, pinned in <code>lean-toolchain</code> and
 <code>lake-manifest.json</code>. All names are in the namespace <code>A002956</code>; the corollary on
-Pommerening's questions is in <code>A002956.Pommerening</code>. The axiom audit of the {macro("AuditDecls")}
+Pommerening's questions is in <code>A002956.Pommerening</code> and the classification and spectrum
+are in <code>A002956.Sign</code>. The axiom audit of the {macro("AuditDecls")}
 theorem declarations in {macro("AuditModules")} project modules finds only <code>propext</code>,
 <code>Classical.choice</code> and <code>Quot.sound</code>. The objects are defined in <code>Basic.lean</code>:
 <code>IsAtom</code> and <code>a</code> count multisets of residues as on the overview, with the singleton zero
