@@ -18,8 +18,12 @@ settings, set Pages to "GitHub Actions".
   same function that writes the papers' macros and the README block; the list of counterexamples to
   Pommerening's Question 1 comes from `pommerening_q1()` there. Rows missing from `values.csv` are
   shown as gaps in the table, listed on the overview, and left out of the plot.
-- **Error statements.** The sentences about the observed errors of E and F (overview, section 5, and
+- **Error statements.** The sentences about the observed errors of E and F (overview, section 7, and
   `plot.html`) are generated from the computed errors (`error_facts()`), not written by hand.
+- **Periodicity example.** The table of gcd classes for K = 2 and the list of periods Q for small K on the
+  overview (section 5) are computed by `period_example()` from the weights w_g and Q = L_* rad(L_*); the build
+  checks the K = 8 case against the preprint's 529 200 and 180.
+- **Pommerening's questions.** The four questions are cut from the preprint's quotation of [Pom, §7].
 - **Index convention.** On every page n is the group order. In `values.csv` the column `m` is the group
   order, `n` is the implementation index m − 1, and `F` is ℓ(n) = a(n) − 1 (A096337), unrelated to the
   approximation F(n). `table.html` states this.
