@@ -213,7 +213,7 @@ Every value carries the list of independent sources that agree on it, in the `ve
   - The CPU and GPU agree on F, canonical-leaf counts and node counts for m ≤ 113.
   - The memo agrees with the GPU orbit DFS on composites from 114 to 140 and at 142, 146, 158, 166 and 178.
   - `sgg` reproduces values.csv for every composite m = 4..140 and at 143, 155, 160, 161, 166, 170, 175–178
-    before production.
+    before production (calibration runs; the `status` column of values.csv does not yet count them).
   - `rfg` reproduces values.csv at every prime 5..139; its per-(peak, size) bins equal the top rule at every
     prime 11..53, and a brute force agrees per bin at 5..37 (Lemma 20). Its 256-bit paths are unit-tested on the
     device at m = 193, 197, 199 (Lemma 24).

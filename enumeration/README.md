@@ -1,6 +1,8 @@
 # enumeration: exact counts of minimal zero-sum sequences over Z_m, m ≤ 201
 
-This repository computes **F(n) = A002956(n+1) − 1** exactly for n = 1..200 (m = n + 1 = 2..201), where
+**Index convention.** In this directory and in `data/values.csv`, m is the group order (the paper's and the website's n), and n = m − 1 is an implementation index, not the group order. F(n) = a(m) − 1 is the count without the singleton {0} (ℓ(m) in the paper, OEIS A096337); it is unrelated to the paper's approximation F.
+
+This repository computes **F(n) = A002956(n+1) − 1** exactly, targeting n = 1..200 (m = n + 1 = 2..201; see `data/values.csv` and the top-level README for current coverage), where
 [OEIS A002956](https://oeis.org/A002956) counts the minimal zero-sum sequences over the cyclic group Z_m. Equivalently,
 F(n) is the number of non-zero vectors x ∈ ℕⁿ with Σ i·xᵢ ≡ 0 (mod n+1) that are not the sum of two such vectors.
 The "− 1" removes the one-element sequence {0}.
@@ -12,7 +14,7 @@ check aborts a run without printing a value.
 
 `../data/values.csv` holds one row per n, with these columns:
 
-- `n`, `m` (= n + 1), `a` (= A002956(m)), `F` (= a − 1);
+- `n` (implementation index m − 1, not the group order), `m` (the group order, = n + 1), `a` (= A002956(m)), `F` (= a − 1 = ℓ(m), the count without {0});
 - `method`: the program that produced the value, and `binary_md5` where it was recorded;
 - `status`: `verified` (at least two independent sources agree) or `single-source`;
 - `notes`: the independent checks (section 7 of `METHOD.md`) or the run log under `../data/logs/`.

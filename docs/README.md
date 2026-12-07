@@ -1,22 +1,38 @@
 # Project site
 
-`python3 docs/build.py` reads `data/values.csv` and writes the static site to `docs/_site/`
-(ignored by git): `index.html`, `table.html`, `plot.html` (with `ratio.svg`),
-`reproduce.html` and `style.css`. It needs only the Python 3.8+ standard library, uses no
-JavaScript, and runs in well under a second. `--values PATH` and `--out DIR` override the
-defaults. `.github/workflows/pages.yml` runs the same command on every push to `main` and
-deploys `docs/_site/` to GitHub Pages. In the repository settings, set Pages to "GitHub Actions".
+`python3 docs/build.py` reads `data/values.csv` and `paper/A002956-preprint.tex` and writes the static
+site to `docs/_site/` (ignored by git): `index.html` (overview), `details.html` (mathematical details),
+`table.html` (exact values), `plot.html` (numerical comparison, with `ratio.svg` and `ratio-narrow.svg`),
+`reproduce.html` (verification and reproduction), `style.css`, `site.js` and a copy of `docs/katex/`.
+It needs only the Python 3.8+ standard library. `--values PATH` and `--out DIR` override the defaults;
+`--audit` prints the preprint line of every displayed formula. `.github/workflows/pages.yml` runs the
+same command on every push to `main` and deploys `docs/_site/` to GitHub Pages. In the repository
+settings, set Pages to "GitHub Actions".
 
-Links to repository files (paper, supplement, Lean, code, data) are built from `REPO_URL` at
-the top of `build.py`. **Set it to the real repository URL before publishing**; the default
-`https://github.com/OWNER/a002956/blob/main` is a placeholder.
+## Sources of the content
 
-Rows missing from `values.csv` (m in 182..201 while production runs) are shown as gaps in
-the table, listed on the overview, and left out of the plot.
+- **Formulas.** Every displayed result is cut from the preprint source at build time (`tex()` and
+  `check()` in `build.py`), so the site shows the article's own TeX. The build stops if a formula, a
+  theorem label, a reference URL or Table 1 is missing from the preprint or differs from it.
+- **Coverage and verification.** The sentences come from `summary()` in `tools/fill_values.py`, the
+  same function that writes the papers' macros and the README block; the list of counterexamples to
+  Pommerening's Question 1 comes from `pommerening_q1()` there. Rows missing from `values.csv` are
+  shown as gaps in the table, listed on the overview, and left out of the plot.
+- **Error statements.** The sentences about the observed errors of E and F (overview, section 5, and
+  `plot.html`) are generated from the computed errors (`error_facts()`), not written by hand.
+- **Index convention.** On every page n is the group order. In `values.csv` the column `m` is the group
+  order, `n` is the implementation index m − 1, and `F` is ℓ(n) = a(n) − 1 (A096337), unrelated to the
+  approximation F(n). `table.html` states this.
+- **Links** to repository files are built from `REPO_URL` at the top of `build.py` (currently
+  `https://github.com/matan-omko/a002956/blob/main`).
+- **KaTeX** 0.19.1 is vendored in `docs/katex/` (from the npm package `katex@0.19.1`, integrity
+  `sha512-jG8uKntjSEcm2EpQOh0XturpPuuC9r3Sq5HLHdsFdWZT27E672SF19QEi+of0/YeOy15lDgRhKvr5614uRrEfA==`;
+  `katex.min.js`, `katex.min.css`, `contrib/auto-render.min.js`, the woff2 fonts and the MIT licence).
+  The pages load nothing from other hosts.
 
 ## The approximations E(n) and F(n)
 
-`plot.html` compares the exact a(n) (n = group order = column `m`) with the paper's K = 8
+`plot.html` compares the exact a(n) (n = group order = column `m` of values.csv) with the paper's K = 8
 approximations E = E_8 and F = F_8 (Theorem 1.2, equations (1.1)-(1.2) and Table 1 of
 `paper/A002956-preprint.pdf`), all divided by phi(n)p(n). `build.py` implements them directly
 from the paper's text: E with exact rationals and integer colored partition numbers, F with
@@ -24,7 +40,8 @@ from the paper's text: E with exact rationals and integer colored partition numb
 
 Verification record (checked on every build; the build stops on any mismatch):
 
-- **Coefficients.** The c_{g,j} array in `build.py` equals Table 1 of the paper and the
+- **Coefficients.** The c_{g,j} array in `build.py` equals Table 1 of the paper (checked against the
+  preprint source on every build) and the
   output of `python3 lean/verify_rows.py --order 8` (run 2026-12-06; identical, 9 rows).
 - **Samples.** `asymptotics/practical/checks.txt` (output of the paper's `scale_check.py`)
   lists E, F and the n^2-scaled relative errors at four n. `build.py` reproduces all of

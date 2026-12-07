@@ -28,7 +28,10 @@
 \newcommand{\repoowner}{matan-omko}
 \newcommand{\repourl}{https://github.com/\repoowner/a002956}
 \newcommand{\repo}[1]{\href{\repourl/tree/main/#1}{\lean{#1}}}
-\newcommand{\leanref}[1]{\par\noindent{\small Lean: #1.}\par\smallskip}
+% Axiom-audit figures from lean/audit.txt; update together with the audit.
+\newcommand{\AuditDecls}{5\,419}
+\newcommand{\AuditModules}{364}
+\newcommand{\leanref}[1]{\par\noindent{\small\raggedright Lean: #1.\par}\smallskip}
 \input{values-table}
 \setlength{\emergencystretch}{1.8em}
 \raggedbottom
@@ -56,8 +59,11 @@ determine the least common period of the corresponding coefficients in
 powers of $n^{-1/4}$. A truncation involving up to nine divisors, and its
 elementary counterpart, each have sharp relative error $O(n^{-9/4})$.
 We give an explicit range in which both errors are below $1/(4n^2)$.
-The main results are formalized in Lean~4. Separately, we describe an exact
-enumeration that computes $a(n)$ for all $n\le201$.
+As a corollary we answer four questions of Pommerening on the number
+$a(n)-1$ of indecomposable solutions of $x_1+2x_2+\cdots+(n-1)x_{n-1}\equiv0\pmod n$:
+three affirmatively and one negatively.
+The main results and the corollary are formalized in Lean~4. Separately,
+we describe an exact enumeration that computes $a(n)$ for \ExactCoverage.
 \end{abstract}
 
 \section{Partitions and their lifts}\label{sec:intro}
@@ -121,20 +127,9 @@ We give the separate estimate in the supplement, \S1.1
 (Lean: \lean{Effective.indexOne\_bounds}, \lean{Effective.lower\_power}).
 The main problem is to count the other atoms.
 
-The distinction between long atoms and atoms of unrestricted length
-is important here. Write $p_k(n)$ for the number of partitions of $n$
-into $k$ parts. Ponomarenko~\cite[Theorem~4.3]{pon} gives the exact count
-$\ph(n)p_k(n)$ for $n\ge10$ and $2n/3<k\le n$. The result of
-Cziszter, Domokos and Geroldinger~\cite[Corollary~3.17]{cdg} gives this
-formula for $n\ge3$ and $\lf{n/2}+2\le k\le n$.
-These lengths contribute only a small fraction of the total. Subtracting
-one from every part of such a partition gives at most $p(n-k)$ choices,
-so the sum over those lengths is at most $n\ph(n)p(\lf{n/2})$,
-exponentially smaller than $M(n)$ on the $\sqrt n$ scale.
-For the connection with invariant theory see~\cite{fmpt}.
-Nguyen and Vu~\cite[Theorem~5.2]{nv} study the exponential scale of
-the related count of zero-sum-free sequences of prime modulus with
-bounded multiplicities.
+Section~\ref{sec:earlier} compares these statements with earlier
+lower bounds, with exact counts of long atoms, and with questions of
+Pommerening, which Corollary~\ref{cor:pommerening} answers.
 
 \subsection{A divisor expansion}
 
@@ -256,6 +251,215 @@ Appendix~\ref{app:effective} explains the large sufficient threshold.
 It arises in constructing an interval of subset sums. Section~\ref{sec:period}
 shows why the ninth row matters exactly on multiples of nine.
 
+\subsection{Earlier work}\label{sec:earlier}
+
+\paragraph{Congruences and invariants.}
+For $n\ge2$ consider the congruence
+$x_1+2x_2+\cdots+(n-1)x_{n-1}\equiv0\pmod n$ in nonnegative integers,
+not all zero. A solution is \emph{indecomposable} if it is not the sum
+of two solutions. Reading $x_i$ as the multiplicity of the residue $i$
+identifies these solutions with the atoms of $C_n$ other than $\{0\}$.
+Dixmier, Erd\H{o}s and Nicolas~\cite{den} write $F(n)$ for their number,
+in connection with the number of fundamental invariants of binary forms,
+and Pommerening~\cite{pom} writes $\ell(n)$ for the same number; it is
+OEIS A096337~\cite{oeis96}. Thus
+\[
+ \ell(n)=a(n)-1 .
+\]
+(The symbol $\ell$ with an argument always means this count; the
+integer $\ell=K+1$ of Section~\ref{sec:profiles} never carries one.)
+Dixmier, Erd\H{o}s and Nicolas~\cite[Lemme~8]{den} proved
+\[
+ \liminf_{n\to\infty}\ \ell(n)\Bigl(\frac{n^{1/2}}{\log n\,\log\log n}\,p(n)\Bigr)^{-1}>0,
+\]
+by summing exact lower bounds over multipliers $k$ prime to $n$ with
+$k\le n^{1/2}/(\log n\cdot f(n))$. Theorem~\ref{thm:first} replaces this
+lower bound by an equivalent: $\ell(n)\sim\ph(n)p(n)$, and
+$n/\log\log n\ll\ph(n)\le n$, so the true size exceeds the shape of
+their bound by a factor between a constant multiple of $n^{1/2}\log n$
+and of $n^{1/2}\log n\log\log n$. Pommerening~\cite{pom} proved upper bounds,
+among them $\ell(n)<3^{n-1}$, observed numerically that $n\,p(n)$
+seemed to be a close lower bound for $n>30$, and asked four questions
+\cite[\S7, p.~21]{pom}, which we quote with his $m$ written as $n$ and
+$P=p$:
+\begin{enumerate}
+\item Is $\ell(n)\ge n\,p(n)$ for $n>30$?
+\item Is $\ell(n)\le a\,e^{b\sqrt n}$ for certain constants $a$ and $b$?
+\item Is $\ell(n)\le c\,n\,p(n)$ for $n\ge2$ for some constant $c$?
+\item Or is at least $\ell(n)\le f(n)\,p(n)$ for some polynomial $f$?
+\end{enumerate}
+
+\begin{corollary}\label{cor:pommerening}
+As $n\to\infty$,
+\[
+ \ell(n)=O\bigl(n\,p(n)\bigr)=O\bigl(e^{\pi\sqrt{2n/3}}\bigr),
+ \qquad
+ \frac{\ell(2^r)}{2^r\,p(2^r)}\longrightarrow\frac12\quad(r\to\infty).
+\]
+Hence Questions 2, 3 and 4 have affirmative answers. Question~1 has a
+negative answer: $\ell(n)<n\,p(n)$ for all sufficiently large even $n$,
+so there are infinitely many counterexamples.
+\end{corollary}
+\leanref{\lean{Pommerening.ell}, \lean{Pommerening.ell\_isBigO},
+\lean{Pommerening.ell\_isBigO\_exp}, \lean{Pommerening.ell\_two\_pow\_ratio}}
+\begin{proof}
+By Theorem~\ref{thm:first}, $a(n)/(\ph(n)p(n))\to1$ and
+$a(n)/M(n)\to1$. Since $\ph(n)\le n$,
+\[
+ \ell(n)<a(n)\le(1+o(1))\,n\,p(n),\qquad
+ \ell(n)\le(1+o(1))\frac{\ph(n)}{4\sqrt3\,n}e^{c\sqrt n}
+ \le(1+o(1))\frac{e^{c\sqrt n}}{4\sqrt3},
+\]
+with $c=\pi\sqrt{2/3}$. This gives both bounds. At $n=2^r$ we have
+$\ph(n)=n/2$, and $1/(n\,p(n))\to0$, so
+$\ell(2^r)/(2^rp(2^r))=\tfrac12\,a(n)/(\ph(n)p(n))-1/(n\,p(n))\to\tfrac12$.
+
+Question~2 holds with $b=c$ and a suitable $a$, since $\ell(n)$ is
+finite for each $n$. For Question~3 the ratio $\ell(n)/(n\,p(n))$ is
+bounded for large $n$ and finite for each of the finitely many smaller
+$n\ge2$, so one constant $c$ serves for all $n\ge2$. Question~4 follows
+from Question~3 with $f(n)=cn$. For Question~1, if $n$ is even then
+$\ph(n)\le n/2$, so $\ell(n)/(n\,p(n))\le\tfrac12(1+o(1))$ along even
+$n$, and $\ell(n)<n\,p(n)$ for every sufficiently large even $n$; the
+powers of two alone give infinitely many counterexamples.
+\end{proof}
+
+The corollary is a consequence of Theorem~\ref{thm:first}; it does not
+identify the least counterexample to Question~1 or the least constant
+in Question~3. Along primes $\ph(n)/n\to1$, so
+$\limsup\ell(n)/(n\,p(n))=1$; any admissible $c$ in Question~3 must
+also cover small $n$, and Pommerening already noted $c>1$ because
+$\ell(23)>23\,p(23)$. In the exact table of Section~\ref{sec:exact},
+the orders $n$ with $30<n\le\ExactTarget$ and $\ell(n)<n\,p(n)$ are
+$n=\QOneList$ (\QOneStatus), and the largest ratio $\ell(n)/(n\,p(n))$
+in the table is $\QThreeMaxRatio$, at $n=\QThreeMaxN$. These are numerical
+observations, not part of the proof. We found no later work that answers
+the four questions: a search in December~2026 of the works citing
+\cite{pom} and \cite{den} (OpenAlex, zbMATH, arXiv) and of the OEIS
+entries A002956 and A096337 found none, but such a search cannot be
+exhaustive.
+
+\paragraph{Long atoms.}
+Write $p_k(n)$ for the number of partitions of $n$ into $k$ parts.
+Ponomarenko~\cite[Theorem~8]{pon} proved that exactly $\ph(n)p_k(n)$
+atoms have length $k$ when $n\ge10$ and $k>2n/3$. Cziszter, Domokos and
+Geroldinger~\cite[Corollary~3.17]{cdg} extended this to $n\ge3$ and
+$\lf{n/2}+2\le k\le n$, using a structure theorem of Savchev and Chen.
+These are exact counts of restricted, sufficiently long atoms. Their
+lengths contribute little to $a(n)$: subtracting one from every part of
+a partition into $k$ parts leaves a partition of $n-k$, so the lengths
+$k\ge\lf{n/2}+2$ contribute at most $n\ph(n)p(\lf{n/2})$ atoms. By the
+Hardy--Ramanujan asymptotic this is
+$\ph(n)p(n)\exp\{-(1-2^{-1/2}+o(1))c\sqrt n\}$, negligible against
+$\ph(n)p(n)$. Almost all atoms have length below $n/2$, where no exact
+count is available. For the connection with invariant theory
+see~\cite{fmpt}.
+
+\paragraph{Prime moduli.}
+Nguyen and Vu~\cite[Theorem~5.2]{nv} showed that, for a prime $p$ and a
+fixed bound $m$ on the multiplicities, the number of zero-sum-free
+sequences in $C_p$ is $\exp\{(\pi\sqrt{(1-1/(m+1))\,2/3}+o(1))\sqrt p\}$.
+Their setting differs in three ways: the modulus is prime, the
+multiplicities are bounded by a fixed $m$, and the estimate is on the
+exponential scale, that is, for the logarithm of the count. Their
+structural theorem, that a dilate has all but few elements with
+integer sum below $p$, is an analogue for prime moduli of the
+localization used here.
+
+\paragraph{Analytic input.}
+The partition asymptotics we use are classical. The asymptotic and
+exact series for $p(n)$ are due to Hardy and Ramanujan~\cite{hr} and
+Rademacher~\cite{rad}; Meinardus~\cite{mein} gave the general theorem
+for products $\prod_j(1-z^j)^{-a_j}$, which includes $P_g$ for fixed
+$g$. Iskander, Jain and Talvola~\cite[Theorem~1.1, Corollary~1.2]{ijt}
+give a Rademacher-type exact formula, in modified Bessel functions
+$I_{g/2+1}$, and the leading asymptotic for the coefficients of
+$\prod_j(1-z^j)^{-g}$ for every real $g>0$. The polynomial factor in
+$B_{g,d}$ is the classical large-argument expansion of
+$I_{(g+2)/2}$~\cite[(10.40.1), (10.17.1)]{dlmf}: $\beta_{g,h}=(-1)^ha_h((g+2)/2)$.
+Appendix~\ref{app:analytic} rederives what we need along a single arc
+because we need explicit constants, a remainder uniform in the number
+of colors, and the expansion to every fixed depth.
+
+\paragraph{What is new.}
+The new work is in the counting: a localization valid for atoms of
+every length and every modulus (Lemma~\ref{lem:loc}), with control of
+the atoms that the partition records omit and of the atoms that they
+represent more than once (Section~\ref{sec:loc}), and the arithmetic of
+the resulting divisor expansion (Section~\ref{sec:period}). To our
+knowledge, Theorem~\ref{thm:first} is the first asymptotic equivalent
+for $a(n)$ or $\ell(n)$, and the expansion and its periodic
+coefficients are new; the search described above supports, but cannot
+prove, this statement.
+
+\subsection{Contributions}\label{sec:contrib}
+
+The results of this paper, in logical order, are the following.
+\begin{enumerate}
+\item The leading equivalent $a(n)\sim\ph(n)p(n)$ for atoms of
+ unrestricted length and every modulus (Theorem~\ref{thm:first}).
+\item The first relative correction, $\kappa n^{-1/4}$ times $0$, $1$
+ or $1/2$ according to $n$ odd, $n\equiv2\pmod4$ or $4\mid n$, with a
+ remainder of sharp order $n^{-1/2}$ (Theorem~\ref{thm:first}).
+\item An expansion to every fixed order $K$ with one array of rational
+ coefficients, in colored partition numbers or in elementary functions,
+ whose relative remainder $O_K(n^{-(K+1)/4})$ is sharp for each formula
+ (Theorem~\ref{thm:main}).
+\item The periodic coefficients $C_k$ of $a(n)/M(n)$ in powers of
+ $n^{-1/4}$, their least joint period $Q=L_*\rad(L_*)$ through degree
+ $K$, and the fact that the coefficient vector depends exactly on
+ $\gcd(n,Q)$ (Theorem~\ref{thm:period}).
+\item An effective nine-row estimate (Theorem~\ref{thm:effective}), a
+ Lean formalization of the theorems above and of
+ Corollary~\ref{cor:pommerening}, and an exact computation of $a(n)$ for
+ \ExactCoverage{} (Section~\ref{sec:exact}).
+\end{enumerate}
+One mechanism connects these statements. Choose $g\mid n$ and pass to
+the quotient $C_n\to C_q$, $q=n/g$, whose kernel has order $g$. Most
+atoms are, up to a bounded negative mass, a partition of $q$ read in the
+quotient, together with a choice of one of $g$ lifts for each part and a
+zero-sum-free multiset in the kernel; the kernel contributes the factor
+$N_g/g$ in $c_{g,0}$. Colored partitions with $g$ colors at mass $q$
+lose $n^{-(g-1)/4}$ against $p(n)$, so the divisor $g$ enters first at
+relative order $n^{-(g-1)/4}$. The case $g=1$ is the main term. The case
+$g=2$ exists only for even $n$, and its totient ratio $\ph(n/2)/\ph(n)$
+gives the parity rule. Each $g\le K+1$ adds a weight $\ph(n/g)/\ph(n)$,
+which depends only on divisibility of $n$ by divisors of $g\rad(g)$;
+this gives the periodic coefficients and their gcd classes. The first
+divisor that a truncation omits, $g=K+2$, has a weight that is not
+constant, so the remainder cannot be smaller.
+
+\subsection{Scope and conventions}\label{sec:scope}
+
+\emph{The count.} An atom is a multiset of residues with fixed labels:
+$a(n)$ counts the singleton $\{0\}$ once, and two atoms that differ by
+multiplication by a unit are counted separately. The count used by
+Dixmier, Erd\H{o}s and Nicolas and by Pommerening omits $\{0\}$ and is
+$a(n)-1$ (Section~\ref{sec:earlier}).
+
+\emph{Fixed order.} In Theorems~\ref{thm:main} and \ref{thm:period}
+the order $K$ is fixed, and the implied constants depend on $K$. The
+theorems say nothing about $K$ growing with $n$;
+Section~\ref{sec:adaptive} gives a separate rule for that.
+
+\emph{Global sharpness.} The sharpness statements are global: the
+remainder is not $o(n^{-(K+1)/4})$ as $n$ runs through all positive
+integers. On particular progressions the error can be smaller. For
+example, on odd $n$ the case $K=0$ has relative error $O(n^{-1/2})$ by
+Theorem~\ref{thm:first}. The supplement, \S11.4, gives the least period
+on any arithmetic progression.
+
+\emph{The threshold.} The bound $\ceil{\exp(4\,900\,200)}$ in
+Theorem~\ref{thm:effective} is sufficient. The least $n_0$ from which the
+inequality holds for all $n\ge n_0$ is unknown.
+
+\emph{Exact values.} A relative error $\e$ recovers $a(n)$ by rounding
+only when $\e a(n)<1/2$. Since $a(n)$ grows like $e^{c\sqrt n}$, this
+needs relative precision $e^{-c\sqrt n}$ up to a power of $n$, far
+beyond $n^{-\alpha}$ for every fixed $\alpha$. No fixed $K$ achieves
+this, and Section~\ref{sec:adaptive} shows that the adaptive rule fails
+to round correctly at infinitely many primes.
+
 \paragraph{Plan of the proof.}
 In a suitable quotient most atoms become a colored partition with
 a bounded amount of negative mass. We state this reduction in
@@ -265,7 +469,7 @@ We then derive sharpness and the first correction from the divisors
 and ask whether taking more terms permits exact recovery.
 Appendix~\ref{app:analytic} supplies the partition estimates.
 Section~\ref{sec:exact} describes the exact computation of $a(n)$ for
-$n\le201$, which is independent of the asymptotic results.
+\ExactCoverage, which is independent of the asymptotic results.
 
 \section{From local counts to differences}\label{sec:profiles}
 
@@ -1208,7 +1412,7 @@ three formulas, now using real comparisons.
 Even such small relative errors leave open the question of rounding.
 For the rule \eqref{eq:test} there is a simple obstruction.
 
-\begin{proposition}
+\begin{proposition}\label{prop:rounding}
 If $p\ge256$ is prime and $p\equiv1\pmod4$, then every accepted order
 $j$ at input $p$ satisfies $|a(p)-E_j(p)|>1-1/p$.
 \end{proposition}
@@ -1269,13 +1473,15 @@ separate from the formal proof.
 \section{Exact values}\label{sec:exact}
 
 The asymptotic results do not determine $a(n)$ exactly at any given $n$
-(Section~\ref{sec:adaptive}). We computed $a(n)$ exactly for every
-$n\le\ExactTarget$ by an enumeration that is independent of the
+(Section~\ref{sec:adaptive}). We computed $a(n)$ exactly for
+\ExactCoverage{} by an enumeration that is independent of the
 asymptotic analysis. The full table is \lean{data/values.csv} in the
 repository (see \emph{Code and data availability}); the method and the proofs
 of the reductions it uses are in \lean{enumeration/METHOD.md} and
 \lean{enumeration/PROOFS.md}. Table~\ref{tab:exact} lists selected
-values. At the time of writing, \ExactStatus. In the data file the
+values. At the time of writing, \ExactStatus. Of these values,
+\ExactVerificationStatement. These are numerical results of programs,
+not formal proofs. In the data file the
 column \lean{m} is the group order and \lean{F} is $a(m)-1$, which
 excludes the singleton $\{0\}$.
 
@@ -1283,8 +1489,8 @@ excludes the singleton $\{0\}$.
 \centering
 \caption{Selected exact values. Values for $n\le39$ are in the OEIS,
 and $n=64$ and $125\le n\le128$ were known from an independent
-implementation. A star marks a value with a single source in the
-\lean{verified\_by} column of \lean{data/values.csv}.
+implementation. A star marks a value whose \lean{status} in
+\lean{data/values.csv} is \lean{single-source}.
 \ExactDraftNote}\label{tab:exact}
 \smallskip
 \small\ExactValuesTable
@@ -1382,7 +1588,9 @@ and GPU programs for $n\le113$, and agreement of the subgroup chain with
 the orbit search on composite $n$ from $114$ to $140$ and at $142$,
 $146$, $158$, $166$ and $178$. Necessary conditions are also checked:
 $a(n)\ge p(n)$, Ponomarenko's formula for long atoms, and a congruence
-modulo $n-1$ from the unit-group action for prime $n$.
+modulo $n-1$ from the unit-group action for prime $n$. A value is
+\lean{verified} in the data file when it agrees with at least one
+independent source; the tags in its \lean{notes} field name them.
 
 \appendix
 
@@ -1759,16 +1967,29 @@ $8e^{110400}<n^{1/4}$ to conclude
 
 
 \section*{Formal verification}
-The principal theorems, including the explicit threshold, are formalized
-in Lean~4.19.0 with Mathlib v4.19.0. All Lean names in this article are in
-the namespace \lean{A002956}. The axiom audit of the 5\,419 theorem
-declarations in the 364 project modules finds only propositional
-extensionality, classical choice and quotient soundness. Some
-intermediate estimates are presented here with shorter proofs than in
-the formal development. The supplement gives further coefficient
-identities (\S8.1), comparisons of the two formulas (\S11), exact counting
-algorithms and the full enumeration measurements (\S12), a finite test for
-the errors (Appendix D) and an index of Lean declarations (Appendix F).
+The principal theorems, including the explicit threshold, and
+Corollary~\ref{cor:pommerening} are formalized in Lean~4.19.0 with
+Mathlib v4.19.0. All Lean names in this article are in the namespace
+\lean{A002956}; the corollary is in \lean{A002956.Pommerening}. The axiom
+audit of the \AuditDecls{} theorem declarations in the \AuditModules{}
+project modules finds only propositional extensionality, classical
+choice and quotient soundness. The repository file
+\lean{FORMALIZATION.md} maps every numbered statement to its Lean
+declarations. Three kinds of claims in this article must be kept apart.
+Formally proved: Theorems~\ref{thm:first}--\ref{thm:period},
+Corollary~\ref{cor:pommerening}, Lemma~\ref{lem:loc},
+Propositions~\ref{prop:adaptive} and~\ref{prop:rounding}, the
+coefficient table and the reductions used by the enumeration. Program
+outputs: the exact values of Section~\ref{sec:exact} and the data file,
+which rest on the enumeration programs and their cross-checks, with
+the verification status stated there. Numerical computations: the
+digits at $n=11^{4\,000\,000}$ and the threshold diagnostics, which use
+interval arithmetic outside Lean. Some intermediate estimates are
+presented here with shorter proofs than in the formal development. The
+supplement gives further coefficient identities (\S8.1), comparisons of
+the two formulas (\S11), exact counting algorithms and the full
+enumeration measurements (\S12), a finite test for the errors
+(Appendix D) and an index of Lean declarations (Appendix F).
 AI agents (OpenAI Codex, Anthropic Claude) assisted with the research,
 formalization, computations and writing.
 
@@ -1783,34 +2004,59 @@ axiom audit \lean{audit.txt} and the coefficient calculator
 (\lean{demo/}) and the threshold diagnostics (\lean{practical/}).
 \repo{enumeration} holds the exact-enumeration programs with
 \lean{METHOD.md} and \lean{PROOFS.md}, and \repo{data} holds
-\lean{values.csv}, the exact values of $a(n)$ for $n\le\ExactTarget$,
-with their sources. The numerical programs and their outputs are not
+\lean{values.csv}, the exact values of $a(n)$ for \ExactCoverage,
+with their sources and verification status. The numerical programs and their outputs are not
 part of the formal proof.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \raggedright
 \bibitem{cdg} K. Cziszter, M. Domokos and A. Geroldinger,
-\href{https://arxiv.org/abs/1505.06059}{The interplay of invariant theory
-with multiplicative ideal theory and with arithmetic combinatorics},
-arXiv:1505.06059.
+\href{https://doi.org/10.1007/978-3-319-38855-7_3}{The interplay of
+invariant theory with multiplicative ideal theory and with arithmetic
+combinatorics}, in \emph{Multiplicative Ideal Theory and Factorization
+Theory}, Springer, 2016, 43--95; arXiv:1505.06059.
 \bibitem{fmpt} B. W. Finklea, T. Moore, V. Ponomarenko and Z. J. Turner,
 \href{https://doi.org/10.2140/involve.2008.1.159}{Invariant polynomials
 and minimal zero sequences}, \emph{Involve} \textbf{1} (2008), 159--165.
 \bibitem{ijt} J. Iskander, V. Jain and V. Talvola,
-\href{https://arxiv.org/abs/1907.03026}{Exact formulae for the fractional
-partition functions}, arXiv:1907.03026.
+\href{https://doi.org/10.1007/s40993-020-00195-0}{Exact formulae for the
+fractional partition functions}, \emph{Res. Number Theory} \textbf{6}
+(2020), Paper No.~20; arXiv:1907.03026.
+\bibitem{mein} G. Meinardus,
+\href{https://doi.org/10.1007/BF01180268}{Asymptotische Aussagen \"uber
+Partitionen}, \emph{Math. Z.} \textbf{59} (1954), 388--398.
+\bibitem{den} J. Dixmier, P. Erd\H{o}s and J.-L. Nicolas,
+\href{https://users.renyi.hu/~p_erdos/1987-30.pdf}{Sur le nombre
+d'invariants fondamentaux des formes binaires}, \emph{C. R. Acad. Sci.
+Paris S\'er.~I Math.} \textbf{305} (1987), 319--322.
 \bibitem{dlmf} National Institute of Standards and Technology,
 \emph{Digital Library of Mathematical Functions},
+\href{https://dlmf.nist.gov/10.17}{\S10.17},
+\href{https://dlmf.nist.gov/10.40}{\S10.40},
 \href{https://dlmf.nist.gov/23.18}{\S23.18} and
 \href{https://dlmf.nist.gov/27.14}{\S27.14}.
-\bibitem{nv} H. Nguyen and V. Vu,
-\href{https://arxiv.org/abs/0811.1310}{Classification theorems for
-sumsets modulo a prime}, arXiv:0811.1310.
+\bibitem{hr} G. H. Hardy and S. Ramanujan,
+\href{https://doi.org/10.1112/plms/s2-17.1.75}{Asymptotic formulae in
+combinatory analysis}, \emph{Proc. London Math. Soc. (2)} \textbf{17}
+(1918), 75--115.
+\bibitem{nv} H. H. Nguyen and V. H. Vu,
+\href{https://doi.org/10.1016/j.jcta.2008.12.002}{Classification theorems
+for sumsets modulo a prime}, \emph{J. Combin. Theory Ser.~A}
+\textbf{116} (2009), 936--959; arXiv:0811.1310.
 \bibitem{oeis} OEIS Foundation Inc.,
 \href{https://oeis.org/A002956}{The On-Line Encyclopedia of Integer
 Sequences, A002956}.
+\bibitem{oeis96} OEIS Foundation Inc.,
+\href{https://oeis.org/A096337}{The On-Line Encyclopedia of Integer
+Sequences, A096337}.
+\bibitem{pom} K. Pommerening,
+\href{https://arxiv.org/abs/1703.03708}{The indecomposable solutions of
+linear congruences}, arXiv:1703.03708v3 (2018).
 \bibitem{pon} V. Ponomarenko,
-\href{https://vadim.sdsu.edu/mzs-cyclic.pdf}{Minimal zero sequences of
-finite cyclic groups}, \emph{Integers} \textbf{4} (2004), A24.
+\href{https://math.colgate.edu/~integers/e24/e24.pdf}{Minimal zero
+sequences of finite cyclic groups}, \emph{Integers} \textbf{4} (2004), A24.
+\bibitem{rad} H. Rademacher,
+\href{https://doi.org/10.1112/plms/s2-43.4.241}{On the partition function
+$p(n)$}, \emph{Proc. London Math. Soc. (2)} \textbf{43} (1937), 241--254.
 \end{thebibliography}
 \end{document}

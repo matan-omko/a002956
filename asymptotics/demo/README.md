@@ -1,4 +1,4 @@
-# Computing at n = 11⁴⁰⁰⁰⁰⁰⁰
+# Leading digits and digit count of a(n) at n = 11⁴⁰⁰⁰⁰⁰⁰
 
 The input is a power of 11 so that only the first of the nine rows contributes. The input still has 4,165,571 decimal digits. A short description of the output fits on a page.
 

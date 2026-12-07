@@ -5,14 +5,14 @@ Lean 4.19.0 with Mathlib v4.19.0. All names are in namespace `A002956`; files ar
 ## What the formal statement says
 
 - **Objects.** `IsAtom` and `a` (`Basic.lean`): multiplicities indexed by residues, minimality over every nonzero proper subvector, the singleton zero counted once, unit-related multisets counted separately. Colored partitions: `partitionPart` (the zero index of an array of mass m stands for size m; the empty array is the only partition of zero).
-- **Final theorem.** `strict_bounds_reduced` (`TrimTheorem.lean`): for every n ≥ ⌈exp(4,900,200)⌉, a(n) > 0 and max(|a(n) − E(n)|, |a(n) − F(n)|)/a(n) ≤ 2 exp(110400) n^(−9/4) < 1/(4n²). No premise beyond the lower bound on n.
+- **Final theorem.** `strict_bounds_reduced` (`TrimTheorem.lean`): for every n ≥ ⌈exp(4,900,200)⌉, a(n) > 0 and max(|a(n) − E(n)|, |a(n) − F(n)|)/a(n) < 1/(4n²). No premise beyond the lower bound on n. The intermediate bound of Theorem 1.3, |a(n) − U(n)|/a(n) ≤ 2 exp(110400) n^(−9/4) for U = E, F, is `Trim.relative` (`TrimLocal.lean`), stated under `Trim.Huge n` (log n ≥ 4,900,200), which `Trim.of_ceiling` derives from the ceiling bound; `Trim.slack` derives the strict bound from it.
 - **Axioms.** The audit of 5,419 theorem declarations in 364 modules finds only `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Headline statements
 
 | Statement (article numbering) | Lean name | File |
 |---|---|---|
-| a(n) ~ φ(n)p(n) ~ φ(n)exp(π√(2n/3))/(4√3 n) | `leading_equivalents` | Unconditional.lean |
+| a(n) ~ φ(n)p(n) ~ φ(n)exp(π√(2n/3))/(4√3 n) (Thm 1.1, leading term) | `leading_equivalents` | Unconditional.lean |
 | First correction by n mod 4, sharp (Thm 1.1) | `SecondOrder.first_estimate`, `SecondOrder.first_sharp` | SecondOrder.lean |
 | Duplicate unit images of partitions (§1, supp. §1.1) | `Effective.indexOne_bounds`, `Effective.lower_power` | Effective.lean, EffectivePower.lean |
 | Expansion at every order K (Thm 1.2) | `Deep.expansion`, `Deep.all_orders` | DeepExpansion.lean, DeepTheorem.lean |
@@ -22,8 +22,21 @@ Lean 4.19.0 with Mathlib v4.19.0. All names are in namespace `A002956`; files ar
 | E, F have relative error O(n^(−9/4)) | `relative_errors` | Unconditional.lean |
 | ... and neither is o(n^(−9/4)) | `Deep.individual_sharpness`, `Deep.progression_jump` | DeepSharp.lean |
 | One threshold with error < 1/n² (existence) | `strict_bounds_unconditional` | Unconditional.lean |
-| Explicit threshold ⌈exp(4,900,200)⌉, error < 1/(4n²) (Thm 1.3) | `strict_bounds_reduced`, `Trim.relative`, `Trim.slack` | TrimTheorem.lean, TrimLocal.lean |
+| Explicit threshold ⌈exp(4,900,200)⌉, error < 1/(4n²) (Thm 1.3) | `strict_bounds_reduced` (a(n) > 0 and < 1/(4n²)); `Trim.relative` (≤ 2e^110400 n^(−9/4)), `Trim.slack` (the step to 1/(4n²)), `Trim.of_ceiling` | TrimTheorem.lean, TrimLocal.lean |
 | Eight rows meet 1/n² exactly when 9 ∤ n | `SecondOrder.eight_target_iff` | SecondOrderNine.lean |
+
+## Pommerening's questions (article Corollary 1.4, supplement Corollary P)
+
+Namespace `A002956.Pommerening`, file `Pommerening.lean`. ℓ(n) = a(n) − 1 is the number of indecomposable solutions of x₁ + 2x₂ + ⋯ + (n−1)x_{n−1} ≡ 0 (mod n) (Dixmier–Erdős–Nicolas's F(n), Pommerening's ℓ(n), OEIS A096337).
+
+| Statement | Lean name |
+|---|---|
+| ℓ(n) = a(n) − 1 (the singleton zero removed) | `ell` (with `ell_add_one`, `ell_cast`) |
+| ℓ(n) = O(n p(n)) | `ell_isBigO` |
+| ℓ(n) = O(exp(π√(2n/3))) | `ell_isBigO_exp` |
+| ℓ(2^r) / (2^r p(2^r)) → 1/2 | `ell_two_pow_ratio` |
+
+The answers to Questions 2–4 follow from `ell_isBigO` and `ell_isBigO_exp` together with finiteness of ℓ(n) for each n; the negative answer to Question 1 (ℓ(n) < n p(n) for all large even n) follows from `leading_equivalents` and φ(n) ≤ n/2 for even n, and the powers of two (`ell_two_pow_ratio`) already give infinitely many counterexamples. The list of counterexamples n ≤ 201 in the article comes from `data/values.csv` and is not formalized.
 
 ## Proof components
 
@@ -62,7 +75,9 @@ Lean 4.19.0 with Mathlib v4.19.0. All names are in namespace `A002956`; files ar
 
 ## Not formalized
 
-- The enumeration programs and the values in `data/values.csv` (method and proofs of the reductions: `enumeration/METHOD.md`, `enumeration/PROOFS.md`).
+Formally proved statements are exactly those in the tables above. The following are outputs of production programs or numerical computations:
+
+- The enumeration programs and the values in `data/values.csv` (method and proofs of the reductions: `enumeration/METHOD.md`, `enumeration/PROOFS.md`). Lean proves the reductions in the "Exact counting" table, not the program outputs. Coverage and verification status are stated in the README from the same CSV.
 - The interval computation at n = 11^4,000,000 (`asymptotics/demo/`): its Taylor tail bound, C++/GMP/MPFR code and outputs.
 - The obstruction at n = 3,682,113,048,184 and the scale estimate near 7.86 × 10¹⁶ (`asymptotics/practical/`). Neither is a certified onset.
 - The sufficient threshold has 2,128,130 digits. The least valid threshold is unknown; the readiness conditions alone force log n > 4,891,820 for this method.
