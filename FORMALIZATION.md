@@ -24,7 +24,6 @@ Lean 4.19.0 with Mathlib v4.19.0. All names are in namespace `A002956`; files ar
 | One threshold with error < 1/n² (existence) | `strict_bounds_unconditional` | Unconditional.lean |
 | Explicit threshold ⌈exp(4,900,200)⌉, error < 1/(4n²) (Thm 1.3) | `strict_bounds_reduced`, `Trim.relative`, `Trim.slack` | TrimTheorem.lean, TrimLocal.lean |
 | Eight rows meet 1/n² exactly when 9 ∤ n | `SecondOrder.eight_target_iff` | SecondOrderNine.lean |
-| Periodic coefficients, least joint period, gcd classes (Thm 4.1) | `Power.canonical`, `Power.Local.common_period_iff`, `Power.Local.prefix_gcd_iff` | PowerMain.lean, PowerCoefficients.lean, ProgressionGcd.lean |
 
 ## Pommerening's questions (article Corollary 1.4, supplement Corollary P)
 
