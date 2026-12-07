@@ -38,7 +38,7 @@
 \noindent This supplement gives a second route through the proofs and collects
 the computational results. It can be read independently. All section,
 theorem and page references here are local to the supplement.
-The first three pages fix notation and reproduce the main statements.
+The opening pages fix notation and reproduce the main statements.
 
 \noindent For the construction of the coefficient table see Sections 7--8.1.
 Sections 10--11.6 discuss periodicity, optimality and adaptive truncation.
@@ -55,13 +55,21 @@ A multiset on $C_n=\Z/n\Z$ is an \emph{atom} if it is nonempty, sums to
 zero, and has no proper nonempty zero-sum submultiset. Let $a(n)$ count these
 atoms, including the singleton $\{0\}$. Residue labels are fixed.
 This is the convention of OEIS A002956 \cite{oeis}.
+The number $\ell(n)=a(n)-1$, without $\{0\}$, is the number of
+indecomposable solutions of $x_1+2x_2+\cdots+(n-1)x_{n-1}\equiv0\pmod n$
+(OEIS A096337 \cite{oeis96}); Dixmier, Erd\H{o}s and Nicolas \cite[Lemme 8]{den}
+proved $\ell(n)\gg n^{1/2}p(n)/(\log n\log\log n)$, and Pommerening
+\cite[\S7]{pom} asked four questions about its size (Corollary P below).
 The connection with invariants is discussed in \cite{fmpt}.
 For prescribed length $k$, the exact formula $\ph(n)p_k(n)$, with
 $p_k$ counting partitions into $k$ parts, holds for $2n/3<k\le n$, $n\ge10$
-\cite{pon}, and more generally for $\lf{n/2}+2\le k\le n$, $n\ge3$
-\cite[Corollary 3.17]{cdg}. Nguyen and Vu \cite[Theorem 5.2]{nv} give
-the exponential scale for zero-sum-free sequences of prime modulus with
-bounded multiplicities. Here we count atoms of all lengths for every modulus.
+\cite[Theorem 8]{pon}, and more generally for $\lf{n/2}+2\le k\le n$, $n\ge3$
+\cite[Corollary 3.17]{cdg}; these lengths contribute at most
+$n\ph(n)p(\lf{n/2})$ atoms, negligible against $\ph(n)p(n)$. Nguyen and
+Vu \cite[Theorem 5.2]{nv} give the exponential scale for zero-sum-free
+sequences of prime modulus with a fixed bound on the multiplicities.
+Here we count atoms of all lengths for every modulus. The article,
+\S1.3, compares these results in detail.
 
 Let $p$ be the ordinary partition function, $\varphi$ Euler's totient, and
 \[
@@ -79,6 +87,19 @@ For either $H(n)=M(n)$ or $H(n)=\varphi(n)p(n)$,
  \end{cases}
  \quad +O(n^{-1/4}).
 \]
+\textbf{Corollary P (Pommerening's questions).} Let $\ell(n)=a(n)-1$.
+Then $\ell(n)=O(n\,p(n))=O(e^{\pi\sqrt{2n/3}})$ and
+$\ell(2^r)/(2^rp(2^r))\to1/2$. Hence his Questions 2--4 \cite[\S7, p.~21]{pom}
+($\ell(n)\le ae^{b\sqrt n}$; $\ell(n)\le c\,n\,p(n)$ for $n\ge2$;
+$\ell(n)\le f(n)p(n)$ with $f$ a polynomial) have affirmative answers, and
+Question 1 ($\ell(n)\ge n\,p(n)$ for $n>30$) fails for every sufficiently
+large even $n$, since $\ph(n)\le n/2$ there. This follows from Theorem A
+because $\ph(n)\le n$ and $n\,p(n)\sim e^{\pi\sqrt{2n/3}}/(4\sqrt3)$;
+the article, Corollary 1.4, gives the details and the Lean names. In the
+exact table, $\ell(n)<n\,p(n)$ for $30<n\le\ExactTarget$ exactly at
+$n=\QOneList$ (\QOneStatus); this is a numerical observation. We found no
+later work answering the four questions.
+
 Thus $a(n)\sim\varphi(n)p(n)\sim M(n)$. The first correction has sharp
 relative order $n^{-1/4}$. After subtracting it from $a/H-1$, even
 subtracting any constant multiple of $n^{-1/2}$ cannot make the
@@ -2277,6 +2298,8 @@ Effective lower bound & \lean{Effective.lower}, \lean{Effective.lower\_power}\\
 Failed cores & \lean{Deep.Saving.failed\_explicit}\\
 Short coefficient sum & \lean{Deep.coeff\_short}, \lean{Deep.coeff\_hist}\\
 First correction & \lean{SecondOrder.first\_estimate}, \lean{SecondOrder.first\_sharp}\\
+Leading equivalents & \lean{leading\_equivalents}\\
+Corollary P & \lean{Pommerening.ell}, \lean{Pommerening.ell\_isBigO}, \lean{Pommerening.ell\_isBigO\_exp}, \lean{Pommerening.ell\_two\_pow\_ratio}\\
 Growing order & \lean{Diagonal.simultaneous}, \lean{Adaptive.rational}, \lean{Adaptive.joint}\\
 Rounding obstruction & \lean{Rounding.odd}, \lean{Rounding.fails}, \lean{Rounding.infinitely\_often}\\
 Finite certificate & \lean{Certificate.certified}, \lean{Certificate.automatic}\\
@@ -2309,29 +2332,44 @@ the exact-enumeration programs with \lean{METHOD.md} and
 (\lean{data/values.csv}).\par}
 
 AI agents (OpenAI Codex, Anthropic Claude) assisted with research, proofs,
-computations and preparation. The article and this supplement make no priority claim.
+computations and preparation. The article, \S1.3, states what is new
+in a qualified form, after a search for later work citing \cite{pom} and \cite{den}.
+
+Formally proved are the theorems and corollary listed above. The values
+in \lean{data/values.csv} are outputs of the enumeration programs, and
+the interval computations of Appendix E.5 are numerical; neither is part
+of the formal proof.
 
 \begingroup\small\raggedright
 \renewcommand{\refname}{References}
 \begin{thebibliography}{9}
 \bibitem{cdg} K. Cziszter, M. Domokos and A. Geroldinger,
-\href{https://arxiv.org/abs/1505.06059}{The interplay of invariant theory with multiplicative ideal theory and with arithmetic combinatorics}, arXiv:1505.06059.
+\href{https://doi.org/10.1007/978-3-319-38855-7_3}{The interplay of invariant theory with multiplicative ideal theory and with arithmetic combinatorics}, in \emph{Multiplicative Ideal Theory and Factorization Theory}, Springer, 2016, 43--95; arXiv:1505.06059.
+\bibitem{den} J. Dixmier, P. Erd\H{o}s and J.-L. Nicolas,
+\href{https://users.renyi.hu/~p_erdos/1987-30.pdf}{Sur le nombre d'invariants fondamentaux des formes binaires},
+\emph{C. R. Acad. Sci. Paris S\'er.~I Math.} \textbf{305} (1987), 319--322.
 \bibitem{fmpt} B. W. Finklea, T. Moore, V. Ponomarenko and Z. J. Turner,
 \href{https://doi.org/10.2140/involve.2008.1.159}{Invariant polynomials and minimal zero sequences},
 \emph{Involve} \textbf{1} (2008), 159--165.
 \bibitem{ijt} J. Iskander, V. Jain and V. Talvola,
-\href{https://arxiv.org/abs/1907.03026}{Exact formulae for the fractional partition functions},
-arXiv:1907.03026.
+\href{https://doi.org/10.1007/s40993-020-00195-0}{Exact formulae for the fractional partition functions},
+\emph{Res. Number Theory} \textbf{6} (2020), Paper No.~20; arXiv:1907.03026.
 \bibitem{nv} H. Nguyen and V. Vu,
-\href{https://arxiv.org/abs/0811.1310}{Classification theorems for sumsets modulo a prime}, arXiv:0811.1310.
+\href{https://doi.org/10.1016/j.jcta.2008.12.002}{Classification theorems for sumsets modulo a prime},
+\emph{J. Combin. Theory Ser.~A} \textbf{116} (2009), 936--959; arXiv:0811.1310.
 \bibitem{oeis} OEIS Foundation Inc.,
 \href{https://oeis.org/A002956}{The On-Line Encyclopedia of Integer Sequences, A002956}.
+\bibitem{oeis96} OEIS Foundation Inc.,
+\href{https://oeis.org/A096337}{The On-Line Encyclopedia of Integer Sequences, A096337}.
 \bibitem{park} S. Park,
 \href{https://www.fq.math.ca/Scanned/36-4/park.pdf}{Complete partitions},
 \emph{Fibonacci Quarterly} \textbf{36} (1998), 354--360.
 \bibitem{pon} V. Ponomarenko,
-\href{https://vadim.sdsu.edu/mzs-cyclic.pdf}{Minimal zero sequences of finite cyclic groups},
+\href{https://math.colgate.edu/~integers/e24/e24.pdf}{Minimal zero sequences of finite cyclic groups},
 \emph{Integers} \textbf{4} (2004), A24.
+\bibitem{pom} K. Pommerening,
+\href{https://arxiv.org/abs/1703.03708}{The indecomposable solutions of linear congruences},
+arXiv:1703.03708v3 (2018).
 \end{thebibliography}
 \endgroup
 \end{document}
