@@ -1,4 +1,4 @@
-Audited 5419 theorem declarations in namespace A002956.
+Audited 5427 theorem declarations in namespace A002956.
 Union of all dependencies on axioms: [propext, Classical.choice, Quot.sound]
 'A002956.AllColors.explicit_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
 'A002956.absolute_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1161,3 +1161,17 @@ A002956.strict_bounds_reduced (n : ℕ) (hn : ⌈Real.exp 4900200⌉₊ ≤ n) :
     max (|↑(A002956.a n) - A002956.E n| / ↑(A002956.a n)) (|↑(A002956.a n) - A002956.F n| / ↑(A002956.a n)) <
       1 / (4 * ↑n ^ 2)
 'A002956.strict_bounds_reduced' depends on axioms: [propext, Classical.choice, Quot.sound]
+def A002956.Pommerening.ell : ℕ → ℕ :=
+fun n => A002956.a n - 1
+A002956.Pommerening.ell_add_one {n : ℕ} (hn : 1 ≤ n) : A002956.Pommerening.ell n + 1 = A002956.a n
+'A002956.Pommerening.ell_add_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+A002956.Pommerening.ell_isBigO :
+  (fun n => ↑(A002956.Pommerening.ell n)) =O[Filter.atTop] fun n => ↑n * ↑(A002956.partitions 1 n)
+'A002956.Pommerening.ell_isBigO' depends on axioms: [propext, Classical.choice, Quot.sound]
+A002956.Pommerening.ell_isBigO_exp :
+  (fun n => ↑(A002956.Pommerening.ell n)) =O[Filter.atTop] fun n => Real.exp (Real.pi * √(2 * ↑n / 3))
+'A002956.Pommerening.ell_isBigO_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+A002956.Pommerening.ell_two_pow_ratio :
+  Filter.Tendsto (fun r => ↑(A002956.Pommerening.ell (2 ^ r)) / (2 ^ r * ↑(A002956.partitions 1 (2 ^ r)))) Filter.atTop
+    (nhds (1 / 2))
+'A002956.Pommerening.ell_two_pow_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
