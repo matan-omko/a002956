@@ -369,5 +369,3 @@ run_cmd do
 #check A002956.Sign.failure_density_one
 #check A002956.prime_ratio_sequences
 #check A002956.Sign.limiting_spectrum
-
--- Additional named results covered by the same audit.

@@ -1451,7 +1451,7 @@ describes the build and the audit.</p>
 
 <h2>What Lean verifies</h2>
 <p>The project uses Lean 4.19.0 with Mathlib v4.19.0, pinned in <code>lean-toolchain</code> and
-<code>lake-manifest.json</code>. All names are in the namespace <code>A002956</code>; the corollary on
+<code>lake-manifest.json</code>. Project names are in the namespace <code>A002956</code> (the bundled prime number theorem code keeps its own names); the corollary on
 Pommerening's questions is in <code>A002956.Pommerening</code> and the classification and spectrum
 are in <code>A002956.Sign</code>. The axiom audit of the {macro("AuditDecls")}
 theorem declarations in {macro("AuditModules")} project modules finds only <code>propext</code>,
