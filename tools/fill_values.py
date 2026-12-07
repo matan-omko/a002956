@@ -112,6 +112,23 @@ def summary(rows: dict, target: int = TARGET) -> dict:
     }
 
 
+def partitions(N: int) -> list:
+    p = [1] + [0] * N
+    for k in range(1, N + 1):
+        for i in range(k, N + 1):
+            p[i] += p[i - k]
+    return p
+
+
+def pommerening_q1(rows: dict) -> dict:
+    """Orders m > 30 in the table with ell(m) = a(m) - 1 < m p(m) (counterexamples to his Question 1)."""
+    p = partitions(max(rows) + 1)
+    bad = [m for m in sorted(rows) if m > 30 and rows[m]["a"] - 1 < m * p[m]]
+    ratio = max(sorted(rows), key=lambda m: (rows[m]["a"] - 1) / (m * p[m]))
+    return {"bad": bad, "single": [m for m in bad if single_source(rows[m]["vb"])],
+            "maxm": ratio, "maxr": (rows[ratio]["a"] - 1) / (ratio * p[ratio])}
+
+
 def render(rows: dict, csv_name: str) -> str:
     S = summary(rows)
     present, missing, contig = S["present"], S["missing"], S["contig"]
@@ -144,6 +161,15 @@ def render(rows: dict, csv_name: str) -> str:
     out.append(f"\\newcommand{{\\ExactVerificationStatement}}{{{verification}}}")
     largest = max(present, key=lambda m: rows[m]["a"])
     out.append(f"\\newcommand{{\\ExactLargestN}}{{{largest}}}")
+    q1 = pommerening_q1(rows)
+    nb, ns = len(q1["bad"]), len(q1["single"])
+    q1status = ("all of them single-source" if nb and ns == nb else
+                "none of them single-source" if ns == 0 else f"{ns} of them single-source")
+    out.append(f"\\newcommand{{\\QOneList}}{{{', '.join(map(str, q1['bad'])) or 'none'}}}")
+    out.append(f"\\newcommand{{\\QOneCount}}{{{nb}}}")
+    out.append(f"\\newcommand{{\\QOneStatus}}{{{q1status}}}")
+    out.append(f"\\newcommand{{\\QThreeMaxN}}{{{q1['maxm']}}}")
+    out.append(f"\\newcommand{{\\QThreeMaxRatio}}{{{q1['maxr']:.3f}}}")
     out.append(f"\\newcommand{{\\ExactLargestA}}{{{group(rows[largest]['a'])}}}")
     if any(m not in rows for m in SELECTED):
         out.append(r"\newcommand{\ExactDraftNote}{\textbf{Draft:} rows marked"
