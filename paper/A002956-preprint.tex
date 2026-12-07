@@ -57,7 +57,7 @@ powers of $n^{-1/4}$. A truncation involving up to nine divisors, and its
 elementary counterpart, each have sharp relative error $O(n^{-9/4})$.
 We give an explicit range in which both errors are below $1/(4n^2)$.
 The main results are formalized in Lean~4. Separately, we describe an exact
-enumeration that computes $a(n)$ for all $n\le201$.
+enumeration that computes $a(n)$ for \ExactCoverage.
 \end{abstract}
 
 \section{Partitions and their lifts}\label{sec:intro}
@@ -265,7 +265,7 @@ We then derive sharpness and the first correction from the divisors
 and ask whether taking more terms permits exact recovery.
 Appendix~\ref{app:analytic} supplies the partition estimates.
 Section~\ref{sec:exact} describes the exact computation of $a(n)$ for
-$n\le201$, which is independent of the asymptotic results.
+\ExactCoverage, which is independent of the asymptotic results.
 
 \section{From local counts to differences}\label{sec:profiles}
 
@@ -1269,13 +1269,15 @@ separate from the formal proof.
 \section{Exact values}\label{sec:exact}
 
 The asymptotic results do not determine $a(n)$ exactly at any given $n$
-(Section~\ref{sec:adaptive}). We computed $a(n)$ exactly for every
-$n\le\ExactTarget$ by an enumeration that is independent of the
+(Section~\ref{sec:adaptive}). We computed $a(n)$ exactly for
+\ExactCoverage{} by an enumeration that is independent of the
 asymptotic analysis. The full table is \lean{data/values.csv} in the
 repository (see \emph{Code and data availability}); the method and the proofs
 of the reductions it uses are in \lean{enumeration/METHOD.md} and
 \lean{enumeration/PROOFS.md}. Table~\ref{tab:exact} lists selected
-values. At the time of writing, \ExactStatus. In the data file the
+values. At the time of writing, \ExactStatus. Of these values,
+\ExactVerificationStatement. These are numerical results of programs,
+not formal proofs. In the data file the
 column \lean{m} is the group order and \lean{F} is $a(m)-1$, which
 excludes the singleton $\{0\}$.
 
@@ -1283,8 +1285,8 @@ excludes the singleton $\{0\}$.
 \centering
 \caption{Selected exact values. Values for $n\le39$ are in the OEIS,
 and $n=64$ and $125\le n\le128$ were known from an independent
-implementation. A star marks a value with a single source in the
-\lean{verified\_by} column of \lean{data/values.csv}.
+implementation. A star marks a value whose \lean{status} in
+\lean{data/values.csv} is \lean{single-source}.
 \ExactDraftNote}\label{tab:exact}
 \smallskip
 \small\ExactValuesTable
@@ -1382,7 +1384,9 @@ and GPU programs for $n\le113$, and agreement of the subgroup chain with
 the orbit search on composite $n$ from $114$ to $140$ and at $142$,
 $146$, $158$, $166$ and $178$. Necessary conditions are also checked:
 $a(n)\ge p(n)$, Ponomarenko's formula for long atoms, and a congruence
-modulo $n-1$ from the unit-group action for prime $n$.
+modulo $n-1$ from the unit-group action for prime $n$. A value is
+\lean{verified} in the data file when it agrees with at least one
+independent source; the tags in its \lean{notes} field name them.
 
 \appendix
 
@@ -1783,8 +1787,8 @@ axiom audit \lean{audit.txt} and the coefficient calculator
 (\lean{demo/}) and the threshold diagnostics (\lean{practical/}).
 \repo{enumeration} holds the exact-enumeration programs with
 \lean{METHOD.md} and \lean{PROOFS.md}, and \repo{data} holds
-\lean{values.csv}, the exact values of $a(n)$ for $n\le\ExactTarget$,
-with their sources. The numerical programs and their outputs are not
+\lean{values.csv}, the exact values of $a(n)$ for \ExactCoverage,
+with their sources and verification status. The numerical programs and their outputs are not
 part of the formal proof.
 
 \begin{thebibliography}{9}

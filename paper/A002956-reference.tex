@@ -43,7 +43,7 @@ The first three pages fix notation and reproduce the main statements.
 \noindent For the construction of the coefficient table see Sections 7--8.1.
 Sections 10--11.6 discuss periodicity, optimality and adaptive truncation.
 Section 12 treats exact enumeration, including memoization and prime moduli,
-and Section 12.5 describes the computation of $a(n)$ for $n\le201$.
+and Section 12.5 describes the computation of $a(n)$ for \ExactCoverage.
 Appendices A--C provide details of the structural argument. Appendix D
 gives a finite accuracy test and a restriction on integer recovery.
 Appendix E tracks the explicit constants and describes the interval
@@ -1558,10 +1558,11 @@ the count $e_a(S)$ and three masks on the possible suffix labels.
 If $2\in S\cup T$, the forbidden mask is empty and only doubling edges
 need be counted. All products and inverses in these tests are modulo $p$.
 
-\sect{12.5 \quad The computation of $a(n)$ for $n\le201$}
+\sect{12.5 \quad The computation of exact values}
 The exact values are in \lean{data/values.csv}. Its column \lean{m} is
 the group order, called $n$ here, and \lean{F} is $a(m)-1$, without the
-singleton zero. At the time of writing, \ExactStatus. The method and the
+singleton zero. At the time of writing, \ExactStatus. Of these values,
+\ExactVerificationStatement. The method and the
 proofs of every reduction the programs use are in
 \lean{enumeration/METHOD.md} and \lean{enumeration/PROOFS.md}. None of
 the asymptotic results is used.
@@ -1571,7 +1572,7 @@ the asymptotic results is used.
 \end{center}
 {\small Values for $n\le39$ are in the OEIS; $n=64$ and
 $125\le n\le128$ were known from an independent implementation. A star
-marks a single source in the column \lean{verified\_by}. \ExactDraftNote\par}
+marks a value whose \lean{status} is \lean{single-source}. \ExactDraftNote\par}
 
 \subh{Search, orbits and the subgroup chain}
 All programs walk zero-sum-free multisets in nondecreasing order and close
@@ -1669,8 +1670,9 @@ $53$ to $139$ with both word counts, and the counts per bin $(k,t)$ agree
 with the top rule of Section 12.3 for $11\le p\le53$.
 
 \subh{Checks}
-The column \lean{verified\_by} lists the sources that agree on each
-value: brute force ($n\le57$), a residue dynamic program sharing no code
+The \lean{notes} field of \lean{data/values.csv} lists the sources that
+agree on each value, and \lean{status} is \lean{verified} when at least one
+of them is independent of the production program: brute force ($n\le57$), a residue dynamic program sharing no code
 with the search ($n\le60$), the OEIS ($n\le39$), the two canonical rules,
 CPU against GPU ($n\le113$), and the subgroup chain against the orbit
 search (composite $n$ from $114$ to $140$ and $n=142,146,158,166,178$).
