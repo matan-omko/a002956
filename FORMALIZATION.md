@@ -6,13 +6,16 @@ Lean 4.19.0 with Mathlib v4.19.0. All names are in namespace `A002956`; files ar
 
 - **Objects.** `IsAtom` and `a` (`Basic.lean`): multiplicities indexed by residues, minimality over every nonzero proper subvector, the singleton zero counted once, unit-related multisets counted separately. Colored partitions: `partitionPart` (the zero index of an array of mass m stands for size m; the empty array is the only partition of zero).
 - **Final theorem.** `strict_bounds_reduced` (`TrimTheorem.lean`): for every n ≥ ⌈exp(4,900,200)⌉, a(n) > 0 and max(|a(n) − E(n)|, |a(n) − F(n)|)/a(n) < 1/(4n²). No premise beyond the lower bound on n. The intermediate bound of Theorem 1.3, |a(n) − U(n)|/a(n) ≤ 2 exp(110400) n^(−9/4) for U = E, F, is `Trim.relative` (`TrimLocal.lean`), stated under `Trim.Huge n` (log n ≥ 4,900,200), which `Trim.of_ceiling` derives from the ceiling bound; `Trim.slack` derives the strict bound from it.
-- **Axioms.** The audit of 5,419 theorem declarations in 364 modules finds only `propext`, `Classical.choice` and `Quot.sound`.
+- **Axioms.** The audit of 5,427 theorem declarations in 365 modules finds only `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Headline statements
 
 | Statement (article numbering) | Lean name | File |
 |---|---|---|
 | a(n) ~ φ(n)p(n) ~ φ(n)exp(π√(2n/3))/(4√3 n) (Thm 1.1, leading term) | `leading_equivalents` | Unconditional.lean |
+| ℓ(n) = a(n) − 1 (singleton zero removed); ℓ(n) + 1 = a(n) for n ≥ 1 | `Pommerening.ell`, `Pommerening.ell_add_one` | Pommerening.lean |
+| ℓ(n) = O(n·p(n)) and ℓ(n) = O(exp(π√(2n/3))) | `Pommerening.ell_isBigO`, `Pommerening.ell_isBigO_exp` | Pommerening.lean |
+| ℓ(2^r)/(2^r·p(2^r)) → 1/2 | `Pommerening.ell_two_pow_ratio` | Pommerening.lean |
 | First correction by n mod 4, sharp (Thm 1.1) | `SecondOrder.first_estimate`, `SecondOrder.first_sharp` | SecondOrder.lean |
 | Duplicate unit images of partitions (§1, supp. §1.1) | `Effective.indexOne_bounds`, `Effective.lower_power` | Effective.lean, EffectivePower.lean |
 | Expansion at every order K (Thm 1.2) | `Deep.expansion`, `Deep.all_orders` | DeepExpansion.lean, DeepTheorem.lean |

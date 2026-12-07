@@ -12,9 +12,9 @@ lake env lean -j1 -DElab.async=false Audit.lean
 
 For a sequential rebuild with an isolated output directory, fetch the Mathlib cache and run `lake env python3 verify_serial.py`. It follows all imports, checks that every project source is reachable, runs the audit and compares the finite coefficient tables. Large certificate modules can take several minutes. The audit may also take several minutes.
 
-The included sources were checked with Lean itself using one thread per compilation and asynchronous elaboration disabled. The final build checked all 364 project modules including the root, reusing unchanged modules from the previous source build. The separate audit read 5,419 theorem declarations including generated helpers. Its axiom union was `[propext, Classical.choice, Quot.sound]`. The closing statements and selected definitions are printed in `audit.txt`. The audit checks dependencies and declarations. Comparison of the mathematical definitions with the intended question is a separate part of review.
+The included sources were checked with Lean itself using one thread per compilation and asynchronous elaboration disabled. The final build checked all 365 project modules including the root. The separate audit read 5,427 theorem declarations including generated helpers. Its axiom union was `[propext, Classical.choice, Quot.sound]`. The closing statements and selected definitions are printed in `audit.txt`. The audit checks dependencies and declarations. Comparison of the mathematical definitions with the intended question is a separate part of review.
 
-The 27 new modules and the project root also passed a separate build in a fresh output tree with warnings treated as errors. The 336 reused source dependencies matched the previous handoff byte for byte.
+The 27 new modules and the project root also passed a separate build in a fresh output tree with warnings treated as errors. The 336 reused source dependencies matched the previous handoff byte for byte. The corollary module `Pommerening.lean` was added afterwards; it also compiles with warnings treated as errors, and the sequential rebuild in `verify_serial.py` recompiled all 365 modules.
 
 ## Inspect the final statement
 
@@ -40,7 +40,7 @@ The displayed ceiling uses the natural exponential and a real exponent. Its nume
 
 The article develops the count from the partition construction. For the first correction inspect SecondOrder.first_estimate and SecondOrder.first_sharp. For the general expansion inspect Deep.all_orders and Power.optimal. For the worked nine-row result inspect Deep.coeff_nine, Deep.recover_E, Deep.recover_F, Trim.relative and strict_bounds_reduced.
 
-The lettered theorems and section numbers in the detailed tables below refer to the [supplement](../supplement/A002956-reference.pdf), which has its own numbering.
+The lettered theorems and section numbers in the detailed tables below refer to the [supplement](../paper/A002956-reference.pdf), which has its own numbering.
 
 All declarations below are in the namespace `A002956`. The article uses n for group order and includes the singleton zero.
 
@@ -51,6 +51,7 @@ All declarations below are in the namespace `A002956`. The article uses n for gr
 | Coefficients | DeepCoefficients.lean, DeepFirst.lean, DeepTen.lean | `Deep.coeff`, `Deep.stable`, `Deep.den_dvd`, `Deep.pointed_coeff`, `Deep.linear_coeff` |
 | Original specialization | DeepRecovery.lean | `Deep.coeff_nine`, `Deep.recover_E`, `Deep.recover_F` |
 | Theorems A and B | Unconditional.lean | `estimates`, `absolute_bounds`, `leading_equivalents`, `relative_errors`, `strict_bounds_unconditional` |
+| Corollaries for ℓ(n) = a(n) − 1 | Pommerening.lean | `Pommerening.ell`, `ell_add_one`, `ell_isBigO`, `ell_isBigO_exp`, `ell_two_pow_ratio` |
 | First correction | SecondOrder.lean, Refinement.lean | `SecondOrder.correction`, `partition_correction`, `quarter_sharp` |
 | Distribution | BandsCluster.lean, BandsDistribution.lean | `SecondOrder.subsequential_limits`, `empirical_distribution` |
 | Sharpness for the pair | SharpJoint.lean | `gapConstant`, `prime_separation_relative`, `joint_sharpness` |

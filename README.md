@@ -43,7 +43,7 @@ The values are in [data/values.csv](data/values.csv) (article §6, supplement §
 
 The example takes n = 11^4,000,000, where only one row contributes. The interval programs recover the first 25 digits of a(n) and its full [decimal length](asymptotics/demo/digit-count.txt), which itself has 2,082,786 digits. Lean proves the estimate and the scaled formula; the interval programs and outputs are separate numerical work.
 
-The Lean project uses Lean 4.19.0 and Mathlib v4.19.0; external dependencies are fetched separately. The audit of 5,419 theorem declarations in 364 modules finds only propositional extensionality, classical choice and quotient soundness.
+The Lean project uses Lean 4.19.0 and Mathlib v4.19.0; external dependencies are fetched separately. The audit of 5,427 theorem declarations in 365 modules finds only propositional extensionality, classical choice and quotient soundness.
 
 ## Repository layout
 

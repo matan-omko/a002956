@@ -481,3 +481,12 @@ run_cmd do
 #print axioms A002956.Trim.demo_range
 #check A002956.strict_bounds_reduced
 #print axioms A002956.strict_bounds_reduced
+#print A002956.Pommerening.ell
+#check A002956.Pommerening.ell_add_one
+#print axioms A002956.Pommerening.ell_add_one
+#check A002956.Pommerening.ell_isBigO
+#print axioms A002956.Pommerening.ell_isBigO
+#check A002956.Pommerening.ell_isBigO_exp
+#print axioms A002956.Pommerening.ell_isBigO_exp
+#check A002956.Pommerening.ell_two_pow_ratio
+#print axioms A002956.Pommerening.ell_two_pow_ratio
