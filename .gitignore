@@ -5,3 +5,5 @@ enumeration/tests/logs/
 enumeration/ckpt/
 enumeration/logs/
 dist/
+__pycache__/
+*.pyc

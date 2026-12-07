@@ -1,6 +1,6 @@
 # enumeration: exact counts of minimal zero-sum sequences over Z_m, m ≤ 201
 
-This repository computes **F(n) = A002956(n+1) − 1** exactly for n = 1..200 (m = n + 1 = 2..201), where
+This repository computes **F(n) = A002956(n+1) − 1** exactly, targeting n = 1..200 (m = n + 1 = 2..201; see `data/values.csv` and the top-level README for current coverage), where
 [OEIS A002956](https://oeis.org/A002956) counts the minimal zero-sum sequences over the cyclic group Z_m. Equivalently,
 F(n) is the number of non-zero vectors x ∈ ℕⁿ with Σ i·xᵢ ≡ 0 (mod n+1) that are not the sum of two such vectors.
 The "− 1" removes the one-element sequence {0}.
