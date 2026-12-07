@@ -600,219 +600,203 @@ def plot_figure(caption):
 </figure>"""
 
 
+def inline_tex(s):
+    """Preprint inline math $...$ -> KaTeX inline delimiters, HTML-escaped."""
+    return re.sub(r"\$([^$]*)\$", lambda m: "\\(" + m.group(1) + "\\)", html.escape(s, quote=False))
+
+
+def pommerening_questions():
+    """The four questions of [Pom, Section 7] as the preprint quotes them (its enumerate block)."""
+    i = PRE.index("which we quote with his")
+    block = PRE[PRE.index("\\begin{enumerate}", i) + len("\\begin{enumerate}"):PRE.index("\\end{enumerate}", i)]
+    items = [_norm(s) for s in block.split("\\item") if s.strip()]
+    if len(items) != 4:
+        sys.exit("build.py: expected four questions of Pommerening in the preprint")
+    AUDIT.append(("Pommerening questions", PRE.count("\n", 0, i) + 1, items[0][:70]))
+    return '<ol class="questions">\n' + "\n".join(f"<li>{inline_tex(s)}</li>" for s in items) + "\n</ol>"
+
+
+def _rad(n):
+    r, p = 1, 2
+    while p * p <= n:
+        if n % p == 0:
+            r *= p
+            while n % p == 0:
+                n //= p
+        p += 1
+    return r * (n if n > 1 else 1)
+
+
+def period_data(K):
+    """L_* = lcm(1..K+1), Q = L_* rad(L_*), and the number of divisors of Q (Theorem 4.1)."""
+    L = 1
+    for i in range(1, K + 2):
+        L = L * i // math.gcd(L, i)
+    Q = L * _rad(L)
+    return L, Q, sum(1 for d in range(1, Q + 1) if Q % d == 0)
+
+
+def weight(g, n):
+    """w_g(n) = phi(n/g)/phi(n) for g | n, else 0 (preprint, Section 4)."""
+    return Q(phi(n // g), phi(n)) if n % g == 0 else Q(0)
+
+
+def period_example():
+    """The K = 2 example of Theorem 4.1 and the periods for small K, computed from the definitions."""
+    # K = 8: the preprint states Q = 529 200 with 180 coefficient vectors; recompute both.
+    assert period_data(8)[1:] == (529200, 180)
+    b = diag_b()
+    assert abs(b[2] - (32 / 3) ** 0.25) < 1e-12 and abs(b[3] - 15 / (2 * math.sqrt(2))) < 1e-12
+    # rows: the class of n for C_1 = kappa w_2; columns: the class of n for w_3
+    rows = [(1, "\\(n\\) odd"), (2, "\\(n\\equiv2\\pmod 4\\)"), (4, "\\(4\\mid n\\)")]
+    cols = [(1, "\\(3\\nmid n\\)"), (3, "\\(3\\,\\|\\,n\\)"), (9, "\\(9\\mid n\\)")]
+
+    def frac(q):
+        return "0" if q == 0 else (f"{q.numerator}" if q.denominator == 1 else f"{q.numerator}/{q.denominator}")
+    c1 = {1: "0", 2: "\\kappa", 4: "\\kappa/2"}
+    head = "<tr><th></th>" + "".join(
+        f"<th>{lab}: \\(w_3={frac(weight(3, c))}\\)</th>" for c, lab in cols) + "</tr>"
+    body = []
+    for r, lab in rows:
+        cells = ""
+        for c, _ in cols:
+            n = r * c
+            assert weight(2, n) == weight(2, r) and weight(3, n) == weight(3, c)  # classes are independent
+            cells += f'<td class="num">{math.gcd(n, 36)}</td>'
+        body.append(f"<tr><th>{lab}: \\(C_1={c1[r]}\\)</th>{cells}</tr>")
+    # the gcd classes are exactly the divisors of 36, as Theorem 4.1 states for K = 2
+    seen = {math.gcd(r * c, 36) for r, _ in rows for c, _ in cols}
+    assert seen == {d for d in range(1, 37) if 36 % d == 0}
+    table = ('<div class="scroll"><table class="example"><thead>' + head + "</thead><tbody>\n"
+             + "\n".join(body) + "\n</tbody></table></div>")
+    ks = [1, 2, 3, 4, 6, 8]
+    per = ("for \\(K=" + ",".join(str(k) for k in ks) + "\\), \\(Q\\) is "
+           + ", ".join(f"{period_data(k)[1]:,}".replace(",", "&#8239;") for k in ks) + ", with "
+           + ", ".join(str(period_data(k)[2]) for k in ks) + " classes")
+    return table, per, f"{b[3]:.3f}"
+
+
 def index_html(values, S, ap, ef, q1):
     first_terms = ", ".join(["1"] + [str(values[n]["a"]) for n in range(2, 12) if n in values])
     lean_link = link("lean/VERIFY.md", "Lean formalization")
     T = r"""
 <p class="author">Matan Sokolovsky</p>
-<p class="links">@@L_PRE@@ &middot; @@L_LEAN@@ &middot; <a href="table.html">Exact enumeration</a>
+<p class="links">@@L_PRE@@ &middot; @@L_LEAN@@ &middot; <a href="table.html">Exact values</a>
 &middot; <a href="@@REPO@@">GitHub repository</a></p>
 
-<p class="lede">Let \(a(n)\) be the number of minimal zero-sum multisets in the cyclic group of order \(n\)
-(OEIS A002956). We prove that \(a(n)\sim\varphi(n)p(n)\), that the first correction depends on \(n\) modulo 4,
-and that \(a(n)\) has an expansion to every fixed order in \(n^{-1/4}\) whose coefficients are periodic in \(n\).
-Lean&nbsp;4 checks the proofs of these theorems. The preprint @@L_PRE_TITLE@@ (@@DATE@@) gives the full
-arguments.</p>
+<p class="lede">A multiset of residues modulo \(n\) is an <em>atom</em> if its elements sum to zero and no
+proper nonempty submultiset does. Let \(a(n)\) count the atoms in \(\mathbb Z/n\mathbb Z\) (OEIS A002956).
+The preprint @@L_PRE_TITLE@@ (@@DATE@@) proves three results about the growth of \(a(n)\).</p>
+<ol class="headline">
+<li><strong>The asymptotic equivalent</strong> \(a(n)\sim\varphi(n)p(n)\), with \(\varphi\) Euler's totient and
+\(p\) the partition function (<a href="#leading">&sect;2</a>).</li>
+<li><strong>An expansion to every order.</strong> For each \(K\ge0\), two explicit approximations, one in colored
+partition numbers and one in elementary functions, have relative error \(O(n^{-(K+1)/4})\), and neither error is
+\(o(n^{-(K+1)/4})\). The expansion runs in quarter powers of \(n\) (<a href="#expansion">&sect;4</a>).</li>
+<li><strong>Arithmetic coefficients.</strong> Every coefficient of positive degree is periodic in \(n\) and
+nonconstant. Through degree \(K\) the least common period is \(Q=L_*\operatorname{rad}(L_*)\) with
+\(L_*=\operatorname{lcm}(1,\ldots,K+1)\), and two orders share their coefficients exactly when they have the same
+gcd with \(Q\) (<a href="#periodic">&sect;5</a>).</li>
+</ol>
+<p class="lede">As a consequence, the preprint answers all four questions that
+<a href="https://arxiv.org/abs/1703.03708">Pommerening</a> posed in 2018 about the growth of the number of
+indecomposable solutions of linear congruences. Three receive affirmative answers. The proposed lower bound in
+the first fails for every sufficiently large even modulus (<a href="#pommerening">&sect;2</a>).</p>
+<p>Lean&nbsp;4 checks the proofs of these theorems and of the corollary. The computed values of \(a(n)\) and the
+numerical checks lie outside the formal proof (<a href="#lean">&sect;9</a>).</p>
 
 <nav class="toc" aria-label="Sections">
 <ol>
 <li><a href="#problem">The problem</a></li>
-<li><a href="#main">The main result</a></li>
+<li><a href="#leading">The leading term</a></li>
 <li><a href="#first">The first arithmetic correction</a></li>
-<li><a href="#proof">Why the proof works</a></li>
-<li><a href="#exact">Exact values and numerical comparison</a></li>
-<li><a href="#expansion">The general expansion</a></li>
-<li><a href="#effective">Effective bounds and limitations</a></li>
-<li><a href="#lean">Formal verification and reproducibility</a></li>
-<li><a href="#related">Related work and further reading</a></li>
+<li><a href="#expansion">The expansion to every order</a></li>
+<li><a href="#periodic">Periodic coefficients</a></li>
+<li><a href="#proof">How the proof works</a></li>
+<li><a href="#exact">Exact values</a></li>
+<li><a href="#effective">The effective bound</a></li>
+<li><a href="#lean">Formal verification</a></li>
+<li><a href="#related">Earlier work</a></li>
 </ol>
 </nav>
 
 <section id="problem">
 <h2>1. The problem</h2>
-<p>Write \(C_n=\mathbb Z/n\mathbb Z\). A nonempty multiset of elements of \(C_n\) is a <em>minimal zero-sum
-multiset</em>, or <em>atom</em>, if its elements sum to \(0\) and no proper nonempty submultiset sums to \(0\).
-Let \(a(n)\) be the number of atoms in \(C_n\). The count includes the singleton \(\{0\}\), and two atoms that
-differ by multiplication by a unit count separately. With these conventions \(a(n)\) is
+<p>Write \(C_n=\mathbb Z/n\mathbb Z\). We count the singleton \(\{0\}\), and two atoms that differ by
+multiplication by a unit count separately. With these conventions \(a(n)\) is
 <a href="https://oeis.org/A002956">OEIS A002956</a>, starting @@FIRST@@, &hellip; for \(n=1,2,\dots\)
-The count without \(\{0\}\), \(\ell(n)=a(n)-1\), is <a href="https://oeis.org/A096337">OEIS A096337</a>.</p>
-
-<p>Partitions give atoms. Read a partition of \(n\) as a multiset of residues modulo \(n\). Its parts sum to
-\(n\equiv0\), and every proper nonempty selection of parts has a sum strictly between \(0\) and \(n\), so no
-such selection sums to zero in \(C_n\). Multiplying every part by a unit of \(C_n\) preserves both properties.
-With \(\varphi\) Euler's totient and \(p\) the partition function, this gives \(\varphi(n)p(n)\) pairs of a unit
-and a partition, each of which yields an atom.</p>
-
-<p>This construction misses atoms. In \(C_6\) take \(\{1,3,4,4\}\). Its sum is \(12\equiv0\), and no proper
-nonempty submultiset sums to \(0\) in \(C_6\). Its representatives in \(\{1,\dots,5\}\) add up to \(12\), so it
-is not a partition of \(6\). The units modulo \(6\) are \(1\) and \(5\); multiplication by \(5\) gives
-\(\{2,2,3,5\}\), whose representatives again add up to \(12\). Neither unit turns the atom into representatives
-summing to \(6\), so ordinary partitions and their unit multiples do not capture every atom.</p>
-
-<p>Reduction modulo \(3\) shows where this atom comes from. Its image is \(\{1,0,1,1\}\). The \(0\) is the
-image of \(3\), which lies in the kernel \(\{0,3\}\). The three \(1\)s form the partition \(3=1+1+1\) of the
-quotient order, and each part has two lifts to \(C_6\): \(1\) and \(4\). Partitions of \(n/g\) with a
-choice of lift for each part and a small multiset in the kernel give the corrections to the leading term
-(<a href="#first">Section&nbsp;3</a>).</p>
+The count without \(\{0\}\), \(\ell(n)=a(n)-1\), is <a href="https://oeis.org/A096337">A096337</a>.</p>
+<p>Partitions give atoms. Read a partition of \(n\) as a multiset of residues. Its parts sum to
+\(n\equiv0\), and every proper nonempty selection of parts has a sum strictly between \(0\) and \(n\), so it is
+not zero in \(C_n\). Multiplying every part by a unit preserves both properties. This gives \(\varphi(n)p(n)\)
+pairs of a unit and a partition, each yielding an atom.</p>
+<p>The construction misses atoms. In \(C_6\) the atom \(\{1,3,4,4\}\) has representatives summing to \(12\), and
+so does its multiple \(\{2,2,3,5\}\) by the other unit; neither is a partition of \(6\). Reduction modulo \(3\)
+explains it. The image is \(\{1,0,1,1\}\): the three \(1\)s form the partition \(3=1+1+1\) of the quotient
+order, each part has the two lifts \(1\) and \(4\), and the remaining element \(3\) lies in the kernel
+\(\{0,3\}\). A partition of \(n/g\), a lift of each part and a small multiset in the kernel: atoms of this
+shape produce every correction to the leading term.</p>
 </section>
 
-<section id="main">
-<h2>2. The main result</h2>
-<p>The leading term is the partition count:</p>
-@@D_LEAD@@
-<p>By the Hardy&ndash;Ramanujan formula for \(p(n)\), equivalently \(a(n)\sim M(n)\) with the
-notation</p>
+<section id="leading">
+<h2>2. The leading term</h2>
+<div class="thm"><p><strong>Theorem</strong> (leading term, part of Theorem&nbsp;1.1).</p>
+@@D_LEAD@@</div>
+<p>The construction has two defects. Different pairs can give the same atom, and atoms such as
+\(\{1,3,4,4\}\) come from no pair. The repetitions are negligible to every fixed power of \(n\)
+(<a href="details.html#repeated">explicit bound</a>). The missed atoms come from proper quotients; the largest
+such family (\(g=2\)) is smaller by a factor of order \(n^{-1/4}\) (<a href="#first">&sect;3</a>). By the
+Hardy&ndash;Ramanujan formula, \(a(n)\sim M(n)\) with</p>
 @@D_M@@
-<p>The constant \(\kappa\) appears in the first correction (Section&nbsp;3).</p>
-<p>The heuristic count \(\varphi(n)p(n)\) has two defects. Different pairs of a unit and a partition can give
-the same atom, and atoms such as \(\{1,3,4,4\}\) come from no pair. Both effects are of lower order.
-Repetitions are negligible to every fixed order: if \(I(n)\) counts the distinct atoms that the construction
-produces, then for every integer \(d\ge0\), with \(B=128(d+3)\),</p>
-@@D_DUP@@
-<p>The missed atoms produce the lower-order terms, and the preprint determines these terms to every fixed
-order:</p>
-<ul class="results">
-<li><strong>An expansion to every fixed order.</strong> For each \(K\ge0\) it gives two explicit approximations,
-one in colored partition numbers and one in elementary functions, each with relative error
-\(O_K(n^{-(K+1)/4})\) (Theorem&nbsp;1.2, <a href="#expansion">Section&nbsp;6</a>).</li>
-<li><strong>Explicit arithmetic coefficients.</strong> One array of rational numbers \(c_{g,j}\), independent of
-\(K\), serves at every order. In powers of \(n^{-1/4}\), the coefficients of \(a(n)/M(n)\) are periodic in
-\(n\) and depend on \(n\) only through \(\gcd(n,Q)\) for an explicit \(Q\) (Theorem&nbsp;4.1).</li>
-<li><strong>Sharp remainders.</strong> For each \(K\) and each of the two approximations, the relative error is
-not \(o(n^{-(K+1)/4})\) as \(n\) runs through all positive integers.</li>
-<li><strong>Machine-checked proofs.</strong> Lean&nbsp;4 proofs cover Theorems&nbsp;1.1&ndash;1.3 and&nbsp;4.1,
-Corollary&nbsp;1.4, Lemma&nbsp;2.1, Propositions&nbsp;5.1&ndash;5.2 and the reductions used by the enumeration
-programs. The computed values of \(a(n)\) and the numerical interval computations lie outside the formal
-proof. <a href="#lean">Section&nbsp;8</a> gives the Lean name of each statement.</li>
-</ul>
+
+<h3 id="pommerening">Pommerening's questions</h3>
+<p>Pommerening [<a href="details.html#ref-Pom">Pom</a>] proved upper bounds for \(\ell(n)\), observed numerically
+that \(n\,p(n)\) seemed to be a close lower bound for \(n&gt;30\), and asked four questions
+(<a href="https://arxiv.org/abs/1703.03708">arXiv:1703.03708</a>, &sect;7, p.&nbsp;21). In the preprint's
+transcription, with his \(m\) written as \(n\) and his \(P\) as \(p\):</p>
+@@QUESTIONS@@
+<div class="thm"><p><strong>Corollary 1.4.</strong> As \(n\to\infty\),</p>
+@@D_COR@@
+<p>Hence Questions 2, 3 and 4 have affirmative answers. Question&nbsp;1 has a negative answer:
+\(\ell(n)&lt;n\,p(n)\) for all sufficiently large even \(n\), so there are infinitely many counterexamples.</p></div>
+<p>The proof uses \(\varphi(n)\le n\) for the upper bounds and \(\varphi(n)\le n/2\) for even \(n\); along
+primes \(\varphi(n)/n\to1\), which is why \(n\,p(n)\) looked like a close bound. Lean proves both
+\(O\)-bounds and the limit along powers of two; the statement for all large even \(n\) is the preprint's
+one-line deduction from the equivalent. In the table, the orders \(30&lt;n\le@@NMAX@@\) with
+\(\ell(n)&lt;n\,p(n)\) are \(n=@@Q1@@\) (@@Q1S@@, computed, not proved).</p>
 </section>
 
 <section id="first">
 <h2>3. The first arithmetic correction</h2>
-<div class="thm"><p><strong>Theorem 1.1</strong> (first correction). For either \(H(n)=\varphi(n)p(n)\) or
-\(H(n)=M(n)\) we have</p>
+<div class="thm"><p><strong>Theorem 1.1</strong> (first correction). Here \(\kappa=(32/3)^{1/4}\approx@@KAPPA@@\).
+For either \(H(n)=\varphi(n)p(n)\) or \(H(n)=M(n)\) we have</p>
 @@D_FIRST@@
 <p>No constant multiple of \(n^{-1/2}\) can replace the remainder with an error \(o(n^{-1/2})\).</p></div>
-<p>Here \(\kappa=(32/3)^{1/4}\approx@@KAPPA@@\). The formula has three notable features.</p>
-<ul>
-<li>The correction vanishes for odd \(n\). On odd \(n\) the leading term is accurate to \(O(n^{-1/2})\).</li>
-<li>Its coefficient is \(\kappa\) for \(n\equiv2\pmod4\) and \(\kappa/2\) for \(4\mid n\): twice as large when
-\(n/2\) is odd as when \(n/2\) is even.</li>
-<li>Arithmetic structure appears at the first correction: the second term depends on the residue of \(n\)
-modulo 4, beyond its size. Over
-\(n\le N\) as \(N\to\infty\), the three values \(0,\kappa/2,\kappa\) occur with frequencies \(1/2,1/4,1/4\).</li>
-</ul>
-<h3>Where the correction comes from</h3>
-<p>For even \(n\), project \(C_n\) onto \(C_{n/2}\), with kernel \(\{0,n/2\}\). Start from a partition of
-\(n/2\), read it in \(C_{n/2}\), choose one of the two lifts of each part to \(C_n\), and add the kernel
-element \(n/2\) or not. The atom \(\{1,3,4,4\}\) in \(C_6\) arises this way, with the kernel element added.
-Three counts fix the size of this family.</p>
-<ul>
-<li><em>Lifts.</em> Choosing lifts turns partitions of \(n/2\) into 2-colored partitions, counted by
-\(P_2(n/2)\), the coefficient of \(z^{n/2}\) in \(\prod_{j\ge1}(1-z^j)^{-2}\). This count has the same
-exponential growth \(e^{\pi\sqrt{2n/3}}\) as \(p(n)\) but is smaller by a factor of order \(n^{-1/4}\).</li>
-<li><em>Kernel.</em> The zero-sum-free multisets in \(C_2\) are \(\varnothing\) and \(\{1\}\), so
-\(N_2=2\). Up to a negligible error, half of the lifted multisets have sum zero in \(C_n\), and the kernel
-contributes the factor \(c_{2,0}=N_2/2=1\).</li>
-<li><em>Orientations.</em> The units of the quotient give \(\varphi(n/2)\) orientations, against
-\(\varphi(n)\) for the main term. The ratio \(\varphi(n/2)/\varphi(n)\) equals \(1\) when \(n/2\) is odd and
-\(1/2\) when \(n/2\) is even.</li>
-</ul>
-<p>The last ratio is the factor of two between the cases \(n\equiv2\pmod4\) and \(4\mid n\). Odd \(n\) have no
-subgroup of order \(2\), so the family is empty. The constant is \(\kappa=c_{2,0}\,2^{2}\,24^{-1/4}\), the
-case \(g=2\) of the diagonal coefficient \(b_{g,0}\) in Section&nbsp;4.1 of the preprint.</p>
-<p>The same mechanism applies to every divisor \(g\) of \(n\). The subgroup of order \(g\) enters at relative
-order \(n^{-(g-1)/4}\) with weight \(\varphi(n/g)/\varphi(n)\), and this weight depends only on which divisors
-of \(g\operatorname{rad}(g)\) divide \(n\). That dependence makes every coefficient of the expansion periodic in
-\(n\) (<a href="details.html#periodic">details</a>).</p>
-</section>
-
-<section id="proof">
-<h2>4. Why the proof works</h2>
-<p>The proof turns the construction of Section&nbsp;3 into an exact count, in four steps. The preprint
-(Sections&nbsp;2&ndash;4 and Appendix&nbsp;A) gives the estimates and complete arguments; the
-@@L_OUTLINE@@ summarizes them.</p>
-<h3>Records in a quotient</h3>
-<p>Fix a divisor \(g\) of \(n\), put \(q=n/g\), and represent each residue modulo \(q\) by its
-<em>weight</em> in \((-q/2,q/2]\). A <em>record</em> describes an atom by an orientation (a unit modulo \(q\)), a
-zero-sum-free multiset in the kernel of \(C_n\to C_q\), a colored partition of the negative weights, whose total
-\(b\) is the <em>defect</em>, and a \(g\)-colored partition of the positive weights. The localization lemma
-(Lemma&nbsp;2.1) states that, to any fixed order, \(a(n)\) equals a count of records with \(g\le K+1\) and
-bounded defect. Each unit of defect forbids parts of the positive partition, and each such exclusion costs a
-factor of order \(\sqrt q\); at a given order only finitely many defects matter.</p>
-<h3>Records are colored partitions</h3>
-<p>Once the kernel and the negative parts are fixed, finitely many choices remain for them, and the positive
-parts form a \(g\)-colored partition that avoids finitely many forbidden subsums. The count is then a finite
-combination of shifted values \(P_g(q+s)\) of the \(g\)-colored partition function. Expanding the shift around
-\(1\) rewrites it in forward differences \(\Delta^jP_g(q)\). Two scalings fix the order of each term: \(P_g(n/g)\)
-has the exponential growth of \(p(n)\) but is smaller by \(n^{-(g-1)/4}\), and each difference costs another
-\(n^{-1/2}\). A term with \(g\) colors and \(j\) differences enters at relative order \(n^{-(g-1+2j)/4}\), and
-the order-\(K\) formula keeps the terms with \(g-1+2j\le K\).</p>
-<h3>The exceptional atoms</h3>
-<p>Most of the proof bounds the remaining atoms. Section&nbsp;3 of the preprint treats four
-kinds:</p>
-<ul>
-<li><em>Atoms without a good quotient.</em> A Fourier argument finds a quotient in which all but a few
-occurrences lie near zero (Lemma&nbsp;3.1). A typical colored partition has so many subset sums that minimality
-then forces the rest of the atom into the shape of a record.</li>
-<li><em>Atypical partitions.</em> Explicit partition estimates show that partitions without this property are
-rare.</li>
-<li><em>Repeated records.</em> Atoms with more than one record are negligible to every fixed order.</li>
-<li><em>Atoms concentrated in a proper subgroup.</em> Induction on \(n\) bounds them by
-\(n^{-A}e^{\pi\sqrt{2n/3}}\) for every fixed \(A\).</li>
-</ul>
-<h3>Arithmetic and sharpness</h3>
-<p>After division by \(M(n)\), the row of a divisor \(g\) carries the weight \(\varphi(n/g)/\varphi(n)\), and
-an expansion in \(x=n^{-1/4}\) produces periodic coefficients. The passage from the array \(c_{g,j}\) to these
-coefficients is triangular with a positive diagonal. The first divisor that an order-\(K\) formula omits,
-\(g=K+2\), therefore leaves a nonconstant periodic term in the error that no other term cancels, and every
-remainder exponent is sharp.</p>
-<p>The analytic input is classical: Hardy&ndash;Ramanujan, Rademacher, Meinardus, and the large-argument
-expansion of Bessel functions. The preprint rederives it along a single arc to obtain explicit constants and
-uniformity in the number of colors (Appendix&nbsp;A).</p>
-</section>
-
-<section id="exact">
-<h2>5. Exact values and numerical comparison</h2>
-<p>An exact enumeration, independent of the asymptotic analysis, gives \(a(n)\) for @@COVERAGE@@.
-@@PENDING@@A value is <em>verified</em> when the production value agrees with at least one independent source,
-and <em>single-source</em> when one production program produced it and no independent check has reproduced it.
-@@VERIFICATION@@ The independent sources are brute force (\(n\le57\)), a residue dynamic
-program that shares no code with the search (\(n\le60\)), the OEIS (\(n\le39\)), a second canonical rule, CPU
-against GPU programs (\(n\le113\)), and the subgroup chain against the orbit search on composite \(n\) from
-\(114\) to \(140\) and at \(142, 146, 158, 166, 178\). Lean proves the reductions that the programs use; the
-values are program outputs and lie outside the formal proof.</p>
-@@REP@@
-<p class="more"><a href="table.html">All values with their sources</a> &middot;
-@@L_CSV@@ &middot; <a href="plot.html">numerical comparison</a> &middot; @@L_METHOD@@</p>
-
-@@FIG@@
-
-<h3>Why the approximations are inaccurate at these \(n\)</h3>
-@@ERRTEXT@@
-<p>The exact ratio \(a(n)/\varphi(n)p(n)\) itself ranges from @@RAMIN@@ (\(n=@@RAMINN@@\)) to @@RAMAX@@
-(\(n=@@RAMAXN@@\)), so at these \(n\) the lower-order terms are as large as the leading term. Theorem&nbsp;1.2
-fixes \(K\) and lets \(n\to\infty\); it gives no bound at a particular \(n\). Two facts make the omitted
-terms large in this range. The expansion variable \(n^{-1/4}\) is still about @@XSMALL@@ at \(n=@@NMAX@@\). And the
-coefficients grow fast with the divisor: the row of \(g\) enters \(a(n)/M(n)\) with diagonal coefficient
-\(b_{g,0}=c_{g,0}\,g^{(g+2)/2}24^{-(g-1)/4}\), which rises from \(1\) at \(g=1\) to about @@B9@@ at \(g=9\).
-A numerical estimate in @@L_NOTES@@ puts the scaled coefficient of the first omitted term near
-\(1.6\times10^4\). The truncated expansion becomes accurate once \(n^{1/4}\) is large compared with such numbers.</p>
+<p>The correction is the family of the \(C_6\) example. For even \(n\), take a partition of \(n/2\), choose
+one of the two lifts of each part to \(C_n\), and add the kernel element \(n/2\) or not. Choosing lifts turns
+partitions of \(n/2\) into 2-colored partitions; their number \(P_2(n/2)\) has the exponential growth of
+\(p(n)\) but a polynomial factor smaller by \(n^{-1/4}\), and this is the source of the quarter power. A lifted
+multiset sums to \(0\) or \(n/2\), and exactly one of the two zero-sum-free kernel multisets, \(\varnothing\)
+or \(\{n/2\}\), corrects the sum. The quotient has \(\varphi(n/2)\) units against \(\varphi(n)\) for the main
+term, a ratio of \(1\) when \(n/2\) is odd and \(1/2\) when \(n/2\) is even: hence the dependence on
+\(n\bmod4\). Odd \(n\) have no subgroup of order \(2\), and the correction vanishes.</p>
 </section>
 
 <section id="expansion">
-<h2>6. The general expansion</h2>
-<p>Section&nbsp;3 showed how the subgroup of order \(g\) contributes through \(g\)-colored partitions of
-\(n/g\). The general expansion sums these contributions over the divisors \(g\le K+1\) of \(n\) and refines
-each by forward differences. For \(g\ge1\) let \(P_g\) count \(g\)-colored partitions,</p>
+<h2>4. The expansion to every order</h2>
+<p>Every divisor \(g\) of \(n\) contributes a family of the same kind: \(g\)-colored partitions of
+\(n/g\), with \(\varphi(n/g)\) orientations and a kernel factor. Their number is smaller than \(p(n)\) by
+\(n^{-(g-1)/4}\), and each forward difference, which corrects a count by a bounded shift of its argument, costs
+another \(n^{-1/2}\). A term with \(g\) colors and \(j\) differences therefore enters at relative order
+\(n^{-(g-1+2j)/4}\).</p>
+<p>To write the approximation, let \(P_g\) count \(g\)-colored partitions,</p>
 @@D_PG@@
-<p>and write \(\Delta f(m)=f(m+1)-f(m)\). For an integer \(K\ge0\) put \(\ell=K+1\) and
-\(d_g=\lfloor(\ell-g)/2\rfloor\) for \(1\le g\le\ell\). Given an array \(c_{g,j}\) and a family of functions
-\(U_g\), set</p>
+<p>let \(\Delta f(m)=f(m+1)-f(m)\), put \(\ell=K+1\) (without an argument, \(\ell\) is this integer) and
+\(d_g=\lfloor(\ell-g)/2\rfloor\) for \(1\le g\le\ell\). Given an array \(c_{g,j}\) and functions \(U_g\), set</p>
 @@D_TK@@
-<p>The first approximation is \(E_K(n)=\mathcal T_K(P;n)\). The second, \(F_K(n)=\mathcal T_K(B;n)\), replaces
-each \(P_g\) by an elementary function \(B_g\) (defined below) and uses only totients, exponentials and square
-roots.</p>
+<p>The approximation \(E_K(n)=\mathcal T_K(P;n)\) uses colored partition numbers. Its elementary counterpart
+\(F_K(n)=\mathcal T_K(B;n)\) replaces each \(P_g\) by an explicit function \(B_g\) built from exponentials and
+square roots (<a href="details.html#approx">definition</a>).</p>
 <div class="thm"><p><strong>Theorem 1.2</strong> (divisor expansion). There is one array of rational numbers
 \(c_{g,j}\), independent of \(K\), such that for every fixed integer \(K\ge0\) and either \(U=E_K\) or
 \(U=F_K\),</p>
@@ -821,129 +805,136 @@ roots.</p>
 infinity through all integers. If \(N_g\) counts multisets in \(C_g\) having no nonempty zero-sum submultiset,
 including the empty multiset, then</p>
 @@D_CG@@</div>
-<p>The divisor \(g\) contributes only when \(g\mid n\), first at relative order \(n^{-(g-1)/4}\). At \(K=0\)
-the sum is \(\varphi(n)p(n)\). At \(K=1\) it acquires the term \(\varphi(n/2)P_2(n/2)\) on even \(n\), the
-family of Section&nbsp;3.</p>
-<details>
-<summary>The elementary functions \(B_g\)</summary>
-<p>Put \(T=24m-g\) and \(X=\pi\sqrt{gT}/6\) for \(T>0\), and define</p>
-@@D_BESSEL@@
-<p>Set \(B_{g,d}(m)=0\) for \(24m\le g\), and use \(B_g=B_{g,d_g}\). The polynomial factor is the classical
-large-argument expansion of the Bessel function \(I_{(g+2)/2}\).</p>
-</details>
-<details>
-<summary>The coefficients for \(K=8\) (Table&nbsp;1)</summary>
-<p>Use row \(g\) only when \(g\mid n\); a blank lies beyond the cutoff \(d_g\). The script
-@@L_ROWS@@ <code>--order 8</code> reproduces the table, and Lean proves it.</p>
-@@COEF@@
-<p>For a prime \(p_0>9\) only the first row occurs:</p>
-@@D_EP0@@
-</details>
-<details>
-<summary>Periodic coefficients (Theorem&nbsp;4.1)</summary>
-<p>Write \(x=n^{-1/4}\). There is a unique sequence of periodic real functions \(C_k\) on the positive
-integers such that, for every fixed \(K\ge0\),</p>
+<p>The two approximations differ already at the first truncations. At \(K=0\), \(E_0(n)=\varphi(n)p(n)\), while
+\(F_0(n)=\varphi(n)B_{1,0}(n)\) replaces \(p(n)\) by an elementary function asymptotic to it. At \(K=1\), on even
+\(n\), \(E_1\) adds \(\varphi(n/2)P_2(n/2)\), the family of &sect;3, and \(F_1\) adds
+\(\varphi(n/2)B_{2,0}(n/2)\). The constants in \(O_K\) depend on \(K\) and are not computed (&sect;8 gives explicit
+ones for \(K=8\)). Table&nbsp;1 lists the coefficients for \(K=8\) (<a href="details.html#theorem">details</a>).</p>
+</section>
+
+<section id="periodic">
+<h2>5. Periodic coefficients</h2>
+<p>Divide by \(M(n)\). The row of a divisor \(g\) then carries the weight</p>
+@@D_W@@
+<p>and the totient formula shows that \(w_g(n)\) depends only on \(\gcd(n,D_g)\). Expanding each row in
+\(x=n^{-1/4}\) turns these weights into the coefficients of the expansion.</p>
+<div class="thm"><p><strong>Theorem 4.1</strong> (periodic coefficients). There is a unique sequence of periodic
+real functions \(C_k\) on the positive integers such that, for every fixed \(K\ge0\),</p>
 @@D_PERIOD@@
 <p>Here \(C_0=1\) and every \(C_k\) with \(k\ge1\) is nonconstant. Put \(L_*=\operatorname{lcm}(1,\ldots,K+1)\)
 and \(Q=L_*\operatorname{rad}(L_*)\). The least common period through degree \(K\) is \(Q\), and</p>
-@@D_GCD@@
-</details>
-<p class="more">The <a href="details.html">mathematical details</a> page collects the localization lemma, the
-weights and arithmetic profiles, remainders on progressions, the effective estimate and the adaptive choice of
-order.</p>
+@@D_GCD@@</div>
+<p>In words: through degree \(K\), the expansion sees \(n\) only through the exponents of the primes
+\(p\le K+1\) in \(n\), each capped at \(e_p+1\), where \(p^{e_p}\) is the largest power of \(p\) not
+exceeding \(K+1\). Different capped exponents give different coefficient vectors, so the number of distinct
+vectors equals the number of divisors of \(Q\).</p>
+<p><em>Example.</em> The first two coefficients are \(C_1=\kappa w_2\), the parity rule of Theorem&nbsp;1.1, and
+\(C_2=b_{1,1}+b_{3,0}w_3\) with a constant \(b_{1,1}\) and \(b_{3,0}=15/(2\sqrt2)\approx@@B30@@\). For
+\(K=2\), \(L_*=6\) and \(Q=36\). The table gives \(\gcd(n,36)\) for each pair of classes; the nine cells are the
+nine divisors of \(36\) and the nine values of \((C_1,C_2)\).</p>
+@@PEX@@
+<p>The period and the number of classes grow with the degree: @@PPER@@.</p>
+<p>The same structure makes every remainder exponent sharp. The passage from the array \(c_{g,j}\) to the
+\(C_k\) is triangular with positive diagonal \(b_{g,0}\). An order-\(K\) formula omits the divisor \(g=K+2\), so
+its error at degree \(K+1\) contains \(b_{K+2,0}w_{K+2}\), a nonconstant periodic term that no other row
+cancels (<a href="details.html#periodic">details</a>).</p>
+</section>
+
+<section id="proof">
+<h2>6. How the proof works</h2>
+<p>For \(q=n/g\), a <em>record</em> describes an atom by a unit modulo \(q\), a zero-sum-free kernel multiset
+and a \(g\)-colored partition of residues near zero, with a bounded <em>defect</em> (total of the negative
+parts). The localization lemma (Lemma&nbsp;2.1,
+<a href="details.html#local">statement</a>) says that, to any fixed order, \(a(n)\) equals a count of records with
+\(g\le K+1\) and bounded defect; that count is a finite combination of values \(P_g(q+s)\), which forward
+differences rewrite as in &sect;4.</p>
+<p>Most of the proof bounds the other atoms. A Fourier argument finds a quotient in which almost every element
+lies near zero (Lemma&nbsp;3.1), and since a typical colored partition has many subset sums, minimality forces the
+rest of the atom into record shape. Explicit estimates show that atypical partitions are rare and that atoms with
+several records are negligible; induction on \(n\) bounds atoms concentrated in a proper subgroup by
+\(n^{-A}e^{\pi\sqrt{2n/3}}\) for every fixed \(A\).
+The analytic input is classical [<a href="details.html#ref-HR">HR</a>, <a href="details.html#ref-Rad">Rad</a>,
+<a href="details.html#ref-Mei">Mei</a>]; the preprint rederives it with explicit constants, uniform in the number
+of colors. The @@L_OUTLINE@@ summarizes the argument.</p>
+</section>
+
+<section id="exact">
+<h2>7. Exact values</h2>
+<p>An exact enumeration, independent of the asymptotic analysis, gives \(a(n)\) for @@COVERAGE@@.
+@@PENDING@@@@VERIFICATION@@ A value is <em>verified</em> when an independent program or source reproduces it
+(<a href="table.html">all values and sources</a>). The values are program outputs, outside the formal
+proof.</p>
+@@FIG@@
+<p>At these \(n\) the lower-order terms are as large as the leading term. The ratio \(a(n)/\varphi(n)p(n)\)
+ranges from @@RAMIN@@ to @@RAMAX@@, and for \(@@NFROM@@\le n\le@@NMAX@@\) the relative errors of \(E=E_8\) and
+\(F=F_8\) lie between @@OBSLO@@ and @@OBSHI@@. Theorem&nbsp;1.2 promises nothing at a given \(n\)
+(<a href="plot.html">why, and all errors</a>).</p>
 </section>
 
 <section id="effective">
-<h2>7. Effective bounds and limitations</h2>
-<p>Take \(K=8\) and abbreviate \(E=E_8\), \(F=F_8\). Both relative errors are \(O(n^{-9/4})\), and neither is
-\(o(n^{-9/4})\). The preprint also proves an explicit version.</p>
-<div class="thm"><p><strong>Theorem 1.3</strong> (effective bound). If \(@@THRESH@@\), then \(a(n)>0\) and</p>
+<h2>8. The effective bound</h2>
+<div class="thm"><p><strong>Theorem 1.3</strong> (effective bound). Let \(E=E_8\) and \(F=F_8\).
+If \(@@THRESH@@\), then \(a(n)>0\) and</p>
 @@D_EFF@@</div>
-<p>Theorem&nbsp;1.3 is the strongest explicit result. Five kinds of statement about it need to be kept
-apart.</p>
+<p>Theorem&nbsp;1.2 asserts only that constants exist; Theorem&nbsp;1.3 makes every constant explicit, and Lean
+checks it. The range starts far beyond any computation, so the theorem says nothing about the orders in the
+table, but it certifies digits of \(a(n)\) at inputs no enumeration can reach. Five quantities are easy to
+confuse.</p>
 <dl class="scope">
-<dt>Asymptotic validity</dt>
-<dd>Theorem&nbsp;1.2 holds for every fixed \(K\), with implied constants that depend on \(K\) and are not
-computed.</dd>
+<dt>Sharp exponent</dt>
+<dd>The relative errors of \(E\) and \(F\) are \(O(n^{-9/4})\) and not \(o(n^{-9/4})\) (Theorem&nbsp;1.2), with
+uncomputed constants.</dd>
 <dt>Proven sufficient threshold</dt>
-<dd>The proof guarantees the bound of Theorem&nbsp;1.3 for every \(n\ge\lceil\exp(4\,900\,200)\rceil\), a number
-with @@DIGITS@@ decimal digits. The size comes from one geometric step, the construction of an interval of
-subset sums; that step alone forces \(\log n>4\,891\,820\) (Appendix&nbsp;B of the preprint).</dd>
-<dt>Observed numerical behavior</dt>
-<dd>At the computed orders the errors are far above \(1/(4n^2)\): for \(@@NFROM@@\le n\le@@NMAX@@\) both lie
-between @@OBSLO@@ and @@OBSHI@@ (<a href="#exact">Section&nbsp;5</a>).</dd>
-<dt>Unknown optimal threshold</dt>
-<dd>The least \(n_0\) from which the bound holds for all \(n\ge n_0\) is unknown. For the weaker target
-\(1/n^2\), an interval computation outside Lean shows that \(E\) and \(F\) cannot both reach it at
-\(n=3\,682\,113\,048\,184\); a threshold for that target, and so for Theorem&nbsp;1.3, must exceed this \(n\).
-Lean proves the general test (<code>Low.obstruction</code>). A leading-term extrapolation suggests a scale near
-\(7.86\times10^{16}\), which is neither a sufficient nor a necessary threshold (@@L_NOTES@@).</dd>
-<dt>Relative approximation and exact values</dt>
-<dd>A relative error \(\varepsilon\) recovers \(a(n)\) by rounding only when \(@@ROUND@@\). Since \(a(n)\) grows
-like \(e^{\pi\sqrt{2n/3}}\), this needs relative precision \(e^{-\pi\sqrt{2n/3}}\) up to a power of \(n\), which
-no fixed \(K\) provides. A natural adaptive choice of order fails to round correctly at infinitely many primes
-(Proposition&nbsp;5.2).</dd>
-<dt>What the bound gives</dt>
-<dd>In its range the bound determines leading digits and the number of digits. For
-\(n=11^{4\,000\,000}\), an interval computation based on \(F\) gives the first 25 digits of \(a(n)\),
-\(3024881436079007295439796\), and its exact number of digits, itself a number with \(2\,082\,786\) digits. Lean
-proves the scaled formula and that this \(n\) lies in the range; the interval computation is outside Lean
-(@@L_DEMO@@).</dd>
+<dd>\(\lceil\exp(4\,900\,200)\rceil\), a number with @@DIGITS@@ digits (Lean). The construction of an
+interval of subset sums alone forces \(\log n>4\,891\,820\) (<a href="details.html#effective">details</a>).</dd>
+<dt>Computed obstruction</dt>
+<dd>At \(n=3\,682\,113\,048\,184\), \(E\) and \(F\) cannot both have relative error below \(1/n^2\), so
+the bound of Theorem&nbsp;1.3 fails there and any \(n_0\) from which it holds for all \(n\ge n_0\) is larger.
+The interval computation is outside Lean, which proves the test it applies (<code>Low.obstruction</code>).</dd>
+<dt>Heuristic scale</dt>
+<dd>A leading-term extrapolation suggests a scale near \(7.86\times10^{16}\). It is neither a sufficient nor a
+necessary threshold (@@L_NOTES@@).</dd>
+<dt>Optimal threshold</dt>
+<dd>Unknown.</dd>
 </dl>
+<p><em>Digits, not exact values.</em> Rounding recovers \(a(n)\) from a relative error \(\varepsilon\) only
+when \(@@ROUND@@\); no fixed \(K\) gives that, and a natural adaptive order fails at infinitely many primes
+(<a href="details.html#adaptive">Proposition&nbsp;5.2</a>). An error bound gives an interval containing \(a(n)\),
+which fixes the leading digits and the digit count only if it crosses no decimal boundary (a power of ten, or a
+change in the last wanted digit). At \(n=11^{4\,000\,000}\) an interval computation from \(F\) checks both
+conditions and gives the first 25 digits, \(3024881436079007295439796\), and the number of digits, itself a
+number with \(2\,082\,786\) digits. Lean proves the scaled formula and that this \(n\) lies in the range;
+the interval computation is outside Lean (@@L_DEMO@@).</p>
 </section>
 
 <section id="lean">
-<h2>8. Formal verification and reproducibility</h2>
-<p>The Lean project (Lean 4.19.0, Mathlib v4.19.0) proves the principal theorems, including the explicit
-threshold, and Corollary&nbsp;1.4. The axiom audit of the @@DECLS@@ theorem declarations in @@MODS@@ project
-modules finds only <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>. The
-fixed-order statements use Mathlib's <code>=O[atTop]</code> and <code>=o[atTop]</code>, so their constants
-exist but are not explicit; Theorem&nbsp;1.3 is explicit. The
-<a href="reproduce.html#map">statement map</a> pairs each theorem with its Lean declaration.</p>
-<p>To check the proofs, install elan and run in <code>lean/</code>:</p>
-<pre><code>lake exe cache get
-LEAN_NUM_THREADS=1 lake build A002956
-lake env lean -j1 -DElab.async=false Audit.lean</code></pre>
-<p>To recompute the exact values, run <code>make cpu</code> and <code>./reproduce.sh small</code> in
-<code>enumeration/</code> (about 15&ndash;25 minutes on four CPU threads); <code>./reproduce.sh full</code>
-recomputes every \(n\le@@NMAX@@\) and needs GPU-days.</p>
-<p>Outside the formal proof: the values in @@L_CSV@@ and the enumeration programs, the interval computation at
-\(n=11^{4\,000\,000}\), the threshold diagnostics in <code>asymptotics/practical/</code>, and the numerical
-comparison on this site. The <a href="reproduce.html">verification and reproduction</a> page has the full
-statement map and instructions; the repository's @@L_FORMAL@@ lists every proved statement.</p>
+<h2>9. Formal verification</h2>
+<p>The Lean project (Lean 4.19.0, Mathlib v4.19.0) proves Theorems&nbsp;1.1&ndash;1.3 and&nbsp;4.1,
+Corollary&nbsp;1.4 (Question&nbsp;1 in the powers-of-two form, &sect;2), Lemma&nbsp;2.1,
+Propositions&nbsp;5.1&ndash;5.2 and the reductions used by the enumeration. The axiom audit of the @@DECLS@@
+theorem declarations in @@MODS@@ modules finds only <code>propext</code>, <code>Classical.choice</code> and
+<code>Quot.sound</code>. Fixed-order statements use <code>=O[atTop]</code>, so their constants exist but are not
+explicit. The enumeration, the interval computation and the numerical diagnostics are outside the formal
+proof. The reproduction page has the <a href="reproduce.html#map">statement map</a> and the
+<a href="reproduce.html">build instructions</a>.</p>
 </section>
 
 <section id="related">
-<h2>9. Related work and further reading</h2>
-<p><em>Indecomposable solutions.</em> Reading \(x_i\) as the multiplicity of the residue \(i\) identifies the
-indecomposable solutions of \(x_1+2x_2+\cdots+(n-1)x_{n-1}\equiv0\pmod n\) with the atoms of \(C_n\) other
-than \(\{0\}\); their number is \(\ell(n)=a(n)-1\). Dixmier, Erd&#337;s and Nicolas [DEN] studied it in
-connection with invariants of binary forms and proved</p>
+<h2>10. Earlier work</h2>
+<p>Reading \(x_i\) as the multiplicity of the residue \(i\) identifies the indecomposable solutions of
+\(x_1+2x_2+\cdots+(n-1)x_{n-1}\equiv0\pmod n\) with the atoms of \(C_n\) other than \(\{0\}\), so their number is
+\(\ell(n)\). Dixmier, Erd&#337;s and Nicolas [<a href="details.html#ref-DEN">DEN</a>] studied it for invariants of
+binary forms and proved</p>
 @@D_DEN@@
-<p>Theorem&nbsp;1.1 replaces this lower bound by an equivalent, \(\ell(n)\sim\varphi(n)p(n)\).</p>
-<p><em>Pommerening's questions.</em> Pommerening [Pom] proved upper bounds for \(\ell(n)\) and asked four
-questions about its size (&sect;7). Corollary&nbsp;1.4 of the preprint derives from Theorem&nbsp;1.1 that</p>
-@@D_COR@@
-<p>Hence Questions 2, 3 and 4 have affirmative answers, and Question&nbsp;1 (is \(\ell(n)\ge n\,p(n)\) for
-\(n&gt;30\)?) has a negative answer: \(\ell(n)&lt;n\,p(n)\) for all sufficiently large even \(n\). In the exact
-table, the orders \(30&lt;n\le@@NMAX@@\) with \(\ell(n)&lt;n\,p(n)\) are \(n=@@Q1@@\) (@@Q1S@@); these are
-numerical observations, not part of the proof.</p>
-<p><em>Long atoms and prime moduli.</em> Ponomarenko [Pon] proved that exactly \(\varphi(n)p_k(n)\) atoms
-have length \(k\) when \(n\ge10\) and \(k&gt;2n/3\), where \(p_k(n)\) counts partitions of \(n\) into \(k\)
-parts; Cziszter, Domokos and Geroldinger [CDG] extended this to \(n\ge3\) and
-\(\lfloor n/2\rfloor+2\le k\le n\). These lengths contribute a negligible fraction of \(a(n)\). For prime moduli and bounded multiplicities, Nguyen and Vu [NV] estimated the number of
-zero-sum-free sequences on the exponential scale.</p>
-<p><em>Analytic input.</em> The partition asymptotics are due to Hardy and Ramanujan [HR], Rademacher [Rad] and
-Meinardus [Mei]; Iskander, Jain and Talvola [IJT] give an exact formula for colored partitions.</p>
-<p><em>What is new.</em> The preprint states: &ldquo;To our knowledge, Theorem&nbsp;1.1 is the first
-asymptotic equivalent for \(a(n)\) or \(\ell(n)\), and the expansion and its periodic coefficients are new; the
-search described above supports, but cannot prove, this statement.&rdquo; The search covered works citing
-[DEN] and [Pom] and the OEIS entries in December 2026. The new work is in the counting: a localization valid for
-atoms of every length and modulus, control of omitted and repeated records, and the arithmetic of the divisor
-expansion.</p>
-@@REFS@@
-<p class="more">Further reading: @@L_PRE@@ &middot; @@L_SUPP@@ &middot; @@L_OUTLINE@@ &middot;
-@@L_FORMAL@@ &middot; <a href="details.html">mathematical details</a>.</p>
+<p>The true size exceeds this bound by a factor between constant multiples of \(n^{1/2}\log n\) and
+\(n^{1/2}\log n\log\log n\). For Pommerening's questions see <a href="#pommerening">&sect;2</a>. Exact counts are known for long atoms
+[<a href="details.html#ref-Pon">Pon</a>, <a href="details.html#ref-CDG">CDG</a>], whose lengths contribute a
+negligible fraction of \(a(n)\), and for prime moduli with bounded multiplicities there is an estimate on the
+exponential scale [<a href="details.html#ref-NV">NV</a>] (<a href="details.html#related">details</a>). A search in December 2026 of the
+works citing [DEN] and [Pom] and of the OEIS entries found no earlier asymptotic equivalent for \(a(n)\), no
+earlier expansion and no earlier answer to Pommerening's questions; such a search cannot be exhaustive.</p>
+<p class="more">@@L_PRE@@ &middot; @@L_SUPP@@ &middot; @@L_OUTLINE@@ &middot; @@L_FORMAL@@ &middot;
+<a href="details.html">mathematical details</a> &middot; <a href="details.html#refs">references</a></p>
 </section>
 """
     e_lo = min(ef["lateE"][0][0], ef["lateF"][0][0])
@@ -952,6 +943,13 @@ expansion.</p>
                f"(crosses), divided by \\(\\varphi(n)p(n)\\), for \\(2\\le n\\le{NMAX}\\). The dashed line is "
                f"the leading term. Values outside the range 0 to 6 are omitted; "
                f"<a href=\"plot.html\">the comparison page</a> lists them.")
+    check("Cor 1.4 even", "$\\ell(n)<n\\,p(n)$ for all sufficiently large even $n$")
+    check("Pommerening page", "\\cite[\\S7, p.~21]{pom}")
+    check("closeness", "seemed to be a close lower bound for $n>30$")
+    check("no later answer", "We found no later work that answers the four questions")
+    check("DEN factor", "between a constant multiple of $n^{1/2}\\log n$ and of $n^{1/2}\\log n\\log\\log n$")
+    check("w_3 row", "At degree two there is a constant and a positive multiple of $w_3$")
+    pex, pper, b30 = period_example()
     body = fill(
         T,
         L_PRE=link("paper/A002956-preprint.pdf", "Preprint (PDF)"),
@@ -959,44 +957,39 @@ expansion.</p>
         L_LEAN=lean_link, REPO=E_(REPO_ROOT_URL), DATE=E_(PAPER_DATE), FIRST=first_terms,
         D_LEAD=disp(check("leading", "a(n)\\sim\\ph(n)p(n)") + "\\qquad (n\\to\\infty)."),
         D_M=disp(tex("M(n), kappa", "c=\\pi\\sqrt{2/3},\\qquad Z(n)")),
-        D_DUP=disp(tex("repetitions I(n)", "0\\le \\ph(n)p(n)-I(n)")),
-        D_FIRST=disp(tex("Theorem 1.1", "\\frac{a(n)}{H(n)}")),
-        KAPPA=f"{(32 / 3) ** 0.25:.3f}",
-        L_OUTLINE=link("PROOF-OUTLINE.md", "proof outline"),
-        COVERAGE=coverage_html(S)[0], PENDING=coverage_html(S)[1], VERIFICATION=coverage_html(S)[2],
-        REP=rep_table(values, ap, [6, 10, 20, 39, 50, 64, 90, 100, 128, 150, 179, 199, 200, 201]),
-        L_CSV=link("data/values.csv", "values.csv"), L_METHOD=link("enumeration/METHOD.md", "method"),
-        FIG=plot_figure(caption), ERRTEXT=error_text(ef),
-        RAMIN=f"{ef['ra_min'][0]:.2f}", RAMINN=ef["ra_min"][1],
-        RAMAX=f"{ef['ra_max'][0]:.2f}", RAMAXN=ef["ra_max"][1],
-        XSMALL=f"{NMAX ** -0.25:.2f}", NMAX=NMAX, B9=f"{diag_b()[9]:,.0f}",
-        L_NOTES=link("asymptotics/practical/NOTES.md", "the threshold diagnostics"),
-        D_PG=disp(tex("P_g", "P_g(m)=[z^m]\\prod")),
-        D_TK=disp(tex("T_K (1.1)", "\\mathcal T_K(U;n)=", "\\end{equation}")),
-        D_EXP=disp(tex("Theorem 1.2 (1.3)", "a(n)-U(n)=O_K\\bigl(", "\\end{equation}")),
-        D_CG=disp(tex("c_{g,0}, c_{g,1}", "c_{g,0}=N_g/g,\\qquad c_{g,1}=1")),
-        D_BESSEL=disp(tex("S_g, beta, B (1.2)", "\\begin{aligned}\n S_g(m)", "\\end{aligned}", True)),
-        L_ROWS=link("lean/verify_rows.py", "<code>lean/verify_rows.py</code>"),
-        COEF=coef_table(),
-        D_EP0=disp(tex("E(p_0)", "E(p_0)=(p_0-1)")),
-        D_PERIOD=disp(tex("Theorem 4.1 (4.2)", "\\frac{a(n)}{M(n)}=\\sum_{k=0}^K", "\\end{equation}")),
-        D_GCD=disp(tex("Theorem 4.1 gcd", "(C_0(n),\\ldots,C_K(n))=(C_0(m)")),
-        THRESH=check("Theorem 1.3 threshold", "n\\ge\\ceil{\\exp(4\\,900\\,200)}").replace(
-            "\\ceil{\\exp(4\\,900\\,200)}", "\\lceil\\exp(4\\,900\\,200)\\rceil"),
-        D_EFF=disp(tex("Theorem 1.3", "\\frac{\\max\\{|a(n)-E(n)|")),
-        DIGITS=f"{math.floor(4900200 / math.log(10)) + 1:,}",
-        NFROM=ef["n_from"], OBSLO=pct(e_lo), OBSHI=pct(e_hi),
-        ROUND=check("rounding", "\\e a(n)<1/2").replace("\\e", "\\varepsilon"),
-        L_DEMO=link("asymptotics/demo/README.md", "leading digits and digit count"),
-        DECLS=macro("AuditDecls"), MODS=macro("AuditModules"),
-        L_FORMAL=link("FORMALIZATION.md", "formalization map"),
-        D_DEN=disp(tex("DEN lower bound", "\\liminf_{n\\to\\infty}\\ \\ell(n)").rstrip(",") + "."),
+        QUESTIONS=pommerening_questions(),
         D_COR=disp(tex("Corollary 1.4", "\\ell(n)=O\\bigl(n\\,p(n)\\bigr)")),
         Q1=", ".join(map(str, q1["bad"])) or "\\text{none}",
         Q1S=("all of them single-source" if q1["bad"] and len(q1["single"]) == len(q1["bad"]) else
              f"{len(q1['single'])} of them single-source"),
-        REFS=references(),
+        D_FIRST=disp(tex("Theorem 1.1", "\\frac{a(n)}{H(n)}")),
+        KAPPA=f"{(32 / 3) ** 0.25:.3f}",
+        D_PG=disp(tex("P_g", "P_g(m)=[z^m]\\prod")),
+        D_TK=disp(tex("T_K (1.1)", "\\mathcal T_K(U;n)=", "\\end{equation}")),
+        D_EXP=disp(tex("Theorem 1.2 (1.3)", "a(n)-U(n)=O_K\\bigl(", "\\end{equation}")),
+        D_CG=disp(tex("c_{g,0}, c_{g,1}", "c_{g,0}=N_g/g,\\qquad c_{g,1}=1")),
+        D_W=disp(tex("w_g, D_g", "w_g(n)=\n")),
+        D_PERIOD=disp(tex("Theorem 4.1 (4.2)", "\\frac{a(n)}{M(n)}=\\sum_{k=0}^K", "\\end{equation}")),
+        D_GCD=disp(tex("Theorem 4.1 gcd", "(C_0(n),\\ldots,C_K(n))=(C_0(m)")),
+        B30=b30, PEX=pex, PPER=pper,
+        L_OUTLINE=link("PROOF-OUTLINE.md", "proof outline"),
+        COVERAGE=coverage_html(S)[0], PENDING=coverage_html(S)[1], VERIFICATION=coverage_html(S)[2],
+        FIG=plot_figure(caption),
+        RAMIN=f"{ef['ra_min'][0]:.2f}",
+        RAMAX=f"{ef['ra_max'][0]:.2f}",
+        NFROM=ef["n_from"], OBSLO=pct(e_lo), OBSHI=pct(e_hi),
+        NMAX=NMAX,
+        THRESH=check("Theorem 1.3 threshold", "n\\ge\\ceil{\\exp(4\\,900\\,200)}").replace(
+            "\\ceil{\\exp(4\\,900\\,200)}", "\\lceil\\exp(4\\,900\\,200)\\rceil"),
+        D_EFF=disp(tex("Theorem 1.3", "\\frac{\\max\\{|a(n)-E(n)|")),
+        DIGITS=f"{math.floor(4900200 / math.log(10)) + 1:,}",
+        L_NOTES=link("asymptotics/practical/NOTES.md", "threshold diagnostics"),
+        ROUND=check("rounding", "\\e a(n)<1/2").replace("\\e", "\\varepsilon"),
+        L_DEMO=link("asymptotics/demo/README.md", "method and code"),
+        DECLS=macro("AuditDecls"), MODS=macro("AuditModules"),
+        D_DEN=disp(tex("DEN lower bound", "\\liminf_{n\\to\\infty}\\ \\ell(n)").rstrip(",") + "."),
         L_SUPP=link("paper/A002956-reference.pdf", "supplement (PDF)"),
+        L_FORMAL=link("FORMALIZATION.md", "formalization map"),
     )
     title = "Minimal Zero-Sum Multisets in Cyclic Groups"
     return page("index.html", title, f"<h1>{title}</h1>\n" + body, h1=False)
@@ -1021,7 +1014,8 @@ HEADLINE = [
      "Thm 1.3", ["strict_bounds_reduced"], "TrimTheorem.lean"),
     ("Intermediate bound \\(\\le2e^{110400}n^{-9/4}\\) for \\(\\log n\\ge4\\,900\\,200\\), and the step to "
      "\\(1/(4n^2)\\)", "Thm 1.3", ["Trim.relative", "Trim.slack"], "TrimLocal.lean"),
-    ("Pommerening's questions", "Cor 1.4",
+    ("Pommerening's questions: \\(\\ell(n)=O(n\\,p(n))\\), \\(\\ell(n)=O(e^{\\pi\\sqrt{2n/3}})\\), and "
+     "\\(\\ell(2^r)/(2^rp(2^r))\\to1/2\\)", "Cor 1.4",
      ["Pommerening.ell_isBigO", "Pommerening.ell_isBigO_exp", "Pommerening.ell_two_pow_ratio"],
      "Pommerening.lean"),
 ]
@@ -1099,12 +1093,15 @@ def details_html():
 <nav class="toc" aria-label="Contents"><ol>
 <li><a href="#approx">The two approximations</a></li>
 <li><a href="#theorem">The divisor expansion and its coefficients</a></li>
+<li><a href="#repeated">Repeated images of partitions</a></li>
 <li><a href="#local">The localization lemma</a></li>
 <li><a href="#periodic">Weights and periodic coefficients</a></li>
 <li><a href="#progressions">Remainders on progressions</a></li>
 <li><a href="#effective">The effective estimate</a></li>
 <li><a href="#adaptive">Growing order and exact recovery</a></li>
 <li><a href="#digits">Leading digits at \(n=11^{4\,000\,000}\)</a></li>
+<li><a href="#related">Related results</a></li>
+<li><a href="#refs">References</a></li>
 </ol></nav>
 
 <section id="approx">
@@ -1143,8 +1140,17 @@ only when \(g\mid n\); a blank lies beyond the cutoff \(d_g\).</p>
 <p>Both relative errors of \(E\) and \(F\) are \(O(n^{-9/4})\) and neither is \(o(n^{-9/4})\).</p>
 </section>
 
+<section id="repeated">
+<h2>3. Repeated images of partitions</h2>
+<p>Different pairs of a unit and a partition of \(n\) can give the same atom. If \(I(n)\) counts the distinct
+atoms that the partition construction produces, then for every integer \(d\ge0\), with \(B=128(d+3)\),</p>
+@@D_DUP@@
+<p>The supplement (&sect;1.1) proves this estimate; Lean: <code>Effective.indexOne_bounds</code>,
+<code>Effective.lower_power</code>.</p>
+</section>
+
 <section id="local">
-<h2>3. The localization lemma</h2>
+<h2>4. The localization lemma</h2>
 <p>For \(n=gq\), the <em>weight</em> of a residue in \(C_n\) is its representative modulo \(q\) in
 \((-q/2,q/2]\); its <em>color</em> distinguishes the \(g\) lifts of that representative. The <em>defect</em> of a
 multiset is the total magnitude of its negative weights. Let \(L_{g,b}(q)\) count the atoms of total weight
@@ -1159,7 +1165,7 @@ they represent more than once.</p>
 </section>
 
 <section id="periodic">
-<h2>4. Weights and periodic coefficients</h2>
+<h2>5. Weights and periodic coefficients</h2>
 <p>Write \(x=n^{-1/4}\) and</p>
 @@D_W@@
 <p>where \(\operatorname{rad}(g)\) is the product of the distinct primes dividing \(g\). By the totient formula
@@ -1180,7 +1186,7 @@ divisor.</p>
 </section>
 
 <section id="progressions">
-<h2>5. Remainders on progressions</h2>
+<h2>6. Remainders on progressions</h2>
 <p>The sharpness statements are global: the remainder is not \(o(n^{-(K+1)/4})\) as \(n\) runs through all
 positive integers. On particular progressions the error can be smaller; on odd \(n\), for example, the case
 \(K=0\) has relative error \(O(n^{-1/2})\). Deleting only the ninth row of \(F\) gives a function
@@ -1192,7 +1198,7 @@ when \(9\nmid n\) (Lean: <code>SecondOrder.eight_target_iff</code>). Section&nbs
 </section>
 
 <section id="effective">
-<h2>6. The effective estimate</h2>
+<h2>7. The effective estimate</h2>
 <div class="thm"><p><strong>Theorem 1.3</strong> (effective bound). If \(n\ge\lceil\exp(4\,900\,200)\rceil\), then
 \(a(n)>0\) and</p>
 @@D_EFF@@</div>
@@ -1206,7 +1212,7 @@ from it.</p>
 </section>
 
 <section id="adaptive">
-<h2>7. Growing order and exact recovery</h2>
+<h2>8. Growing order and exact recovery</h2>
 <p>The constants in Theorem&nbsp;1.2 depend on \(K\), so one cannot substitute a growing function of \(n\) for
 \(K\). The preprint compares each new estimate with earlier ones instead.</p>
 <div class="thm"><p><strong>Proposition 5.1.</strong> Let \(B(n)\) be any nonnegative integer cap tending to
@@ -1223,15 +1229,36 @@ are unbounded, so nearest-integer recovery fails for every choice of cap.</p>
 </section>
 
 <section id="digits">
-<h2>8. Leading digits at \(n=11^{4\,000\,000}\)</h2>
+<h2>9. Leading digits at \(n=11^{4\,000\,000}\)</h2>
 <p>For \(n=11^k\) only the first row occurs in \(F\). Rewriting \(F(n)/Z(n)\) removes the large common
 exponential, and in the range of Theorem&nbsp;1.3 an approximation of \(F(n)/Z(n)\) to relative error
-\(1/(4n^2)\) gives \(a(n)\) to relative error below \(1/n^2\). At \(n=11^{4\,000\,000}\), a directed interval
-computation gives the first 25 digits of \(a(n)\) as \(3024881436079007295439796\), and the number of digits
+\(1/(4n^2)\) gives \(a(n)\) to relative error below \(1/n^2\). Such a bound places \(\log_{10}a(n)\) in an
+interval of width at most \(4/n^2\). The interval determines the number of digits only if both endpoints have the
+same integer part, and the first 25 digits only if both endpoints give the same 25-digit prefix. At
+\(n=11^{4\,000\,000}\) a directed interval computation checks both conditions, and the program stops if either
+fails. It gives the first 25 digits of \(a(n)\) as \(3024881436079007295439796\), and the number of digits
 of \(a(n)\), which itself has \(2\,082\,786\) digits. Lean proves the rewritten formula, the rescaling step and
 that this \(n\) lies in the range (<code>Low.stable_eleven</code>, <code>Trim.scaled</code>,
 <code>Trim.demo_range</code>). The programs and their outputs are outside the formal proof: see
 @@L_DEMO@@.</p>
+</section>
+
+<section id="related">
+<h2>10. Related results</h2>
+<p>Ponomarenko [<a href="#ref-Pon">Pon</a>] proved that exactly \(\varphi(n)p_k(n)\) atoms have length \(k\) when
+\(n\ge10\) and \(k&gt;2n/3\), where \(p_k(n)\) counts partitions of \(n\) into \(k\) parts; Cziszter,
+Domokos and Geroldinger [<a href="#ref-CDG">CDG</a>] extended this to \(n\ge3\) and
+\(\lfloor n/2\rfloor+2\le k\le n\). These lengths contribute at most \(n\varphi(n)p(\lfloor n/2\rfloor)\)
+atoms, a negligible fraction of \(a(n)\). For a prime \(p\) and multiplicities bounded by a fixed \(m\), Nguyen
+and Vu [<a href="#ref-NV">NV</a>] estimated the logarithm of the number of zero-sum-free sequences in \(C_p\).
+Iskander, Jain and Talvola [<a href="#ref-IJT">IJT</a>] give a Rademacher-type exact formula for colored
+partitions.</p>
+</section>
+
+<section id="refs">
+<h2>11. References</h2>
+<p>The preprint's bibliography has further entries, among them the DLMF for the Bessel expansion.</p>
+@@REFS@@
 </section>
 """
     b = diag_b()
@@ -1269,6 +1296,8 @@ that this \(n\) lies in the range (<code>Low.stable_eleven</code>, <code>Trim.sc
         D_ADAPT=disp(tex("Prop 5.1 conclusion", "\\frac{|a(n)-E_{J(n)}(n)|}{a(n)}=o(n^{-\\alpha})")),
         ROUNDP=check("Prop 5.2", "|a(p)-E_j(p)|>1-1/p"),
         L_DEMO=link("asymptotics/demo/README.md", "asymptotics/demo"),
+        D_DUP=disp(tex("repetitions I(n)", "0\\le \\ph(n)p(n)-I(n)")),
+        REFS=references(),
     )
     return page("details.html", "Mathematical details", body)
 
@@ -1296,7 +1325,11 @@ def table_html(values, S):
 the notes column name them (brute force, a residue dynamic program, a second canonical rule, a second program,
 the OEIS or an external implementation; see {link("enumeration/METHOD.md", "METHOD.md")}, section&nbsp;7).
 <em>Single-source</em> means that one production program produced the value and no independent check has
-reproduced it. These values are program outputs and lie outside the formal proof.</p>
+reproduced it. The independent sources cover these ranges: brute force (\\(n\\le57\\)), a residue dynamic
+program that shares no code with the search (\\(n\\le60\\)), the OEIS (\\(n\\le39\\)), a second canonical rule,
+CPU against GPU programs (\\(n\\le113\\)), and the subgroup chain against the orbit search on composite \\(n\\)
+from \\(114\\) to \\(140\\) and at \\(142, 146, 158, 166, 178\\). Lean proves the reductions that the programs
+use; the values are program outputs and lie outside the formal proof.</p>
 <p class="note">Column names in {link("data/values.csv", "values.csv")}: <code>m</code> is the group order
 \\(n\\); <code>n</code> is the enumeration's implementation index \\(m-1\\), not the group order;
 <code>F</code> is \\(\\ell(n)=a(n)-1\\), unrelated to the approximation \\(F(n)\\) on the other pages.</p>
@@ -1347,8 +1380,19 @@ here the omitted terms still dominate.</p>
 {error_text(ef)}
 {lastline}
 <p>The scatter in each series follows the divisors of \\(n\\): every divisor \\(g\\le9\\) of \\(n\\) adds a row
-to \\(E\\) and \\(F\\). The <a href="index.html#exact">overview</a> explains why the approximations are poor in
-this range.</p>
+to \\(E\\) and \\(F\\).</p>
+<h2>Why the approximations are inaccurate here</h2>
+<p>The exact ratio \\(a(n)/\\varphi(n)p(n)\\) ranges from {ef['ra_min'][0]:.2f} (\\(n={ef['ra_min'][1]}\\)) to
+{ef['ra_max'][0]:.2f} (\\(n={ef['ra_max'][1]}\\)), so in this range the lower-order terms are as large as the
+leading term. Theorem&nbsp;1.2 fixes \\(K\\) and lets \\(n\\to\\infty\\); it gives no bound at a particular
+\\(n\\). Two facts make the omitted terms large. The expansion variable \\(n^{{-1/4}}\\) is still about
+{NMAX ** -0.25:.2f} at \\(n={NMAX}\\). And the coefficients grow fast with the divisor: the row of \\(g\\) enters
+\\(a(n)/M(n)\\) with diagonal coefficient \\(b_{{g,0}}=c_{{g,0}}\\,g^{{(g+2)/2}}24^{{-(g-1)/4}}\\), which rises from
+\\(1\\) at \\(g=1\\) to about {diag_b()[9]:,.0f} at \\(g=9\\) (<a href="details.html#periodic">table</a>). A
+numerical estimate in {link("asymptotics/practical/NOTES.md", "the threshold diagnostics")} puts the scaled
+coefficient of the first omitted term near \\(1.6\\times10^4\\). The truncated expansion becomes accurate once
+\\(n^{{1/4}}\\) is large compared with such numbers; the proof guarantees accuracy only from
+\\(\\lceil\\exp(4\\,900\\,200)\\rceil\\) on (<a href="index.html#effective">effective bound</a>).</p>
 <h2>Check of the implementation</h2>
 <p>Before writing these pages the build compares Table&nbsp;1 with the preprint source and recomputes \\(E(n)\\)
 and \\(F(n)\\) at the sample points recorded in
@@ -1505,9 +1549,16 @@ nav.toc a { margin: 0; white-space: normal; display: inline; }
 .eq { margin: .6rem 0 1rem; }
 .katex-display { margin: 0; overflow-x: auto; overflow-y: hidden; padding: .3rem 0; }
 .katex { font-size: 1.06em; }
-ul.results li { margin: .45rem 0; }
-dl.scope dt { font-weight: 600; margin-top: .8rem; }
-dl.scope dd { margin: .15rem 0 0 0; }
+ol.headline { padding-left: 1.4rem; margin-bottom: 1.1rem; }
+ol.headline li { margin: .5rem 0; padding-left: .2rem; }
+ol.questions { padding-left: 1.6rem; }
+table.example th, table.example td { text-align: center; }
+table.example tbody th { text-align: left; font-weight: 400; border-bottom: 1px solid var(--line); }
+table.example thead th { font-weight: 400; }
+table.periods th { text-align: left; font-weight: 400; }
+dl.scope { display: grid; grid-template-columns: 12rem 1fr; column-gap: 1rem; row-gap: .45rem; }
+dl.scope dt { font-weight: 600; }
+dl.scope dd { margin: 0; }
 .note, figcaption, footer, .more { color: var(--muted); font-size: .92rem; }
 footer { border-top: 1px solid var(--line); margin-top: 3.5rem; padding-top: .6rem; padding-bottom: 2.5rem; }
 code, pre { font-family: ui-monospace, "SFMono-Regular", "DejaVu Sans Mono", monospace; font-size: .82em; }
@@ -1547,6 +1598,8 @@ section { scroll-margin-top: 1rem; }
   .katex { font-size: 1em; }
   .katex-display > .katex { font-size: .86em; }
   .thm { margin-left: 0; }
+  dl.scope { display: block; }
+  dl.scope dt { margin-top: .7rem; }
   table { font-size: 13.5px; }
   th, td { padding: .28rem .5rem; }
 }
