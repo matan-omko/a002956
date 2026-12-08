@@ -49,6 +49,10 @@ The exact enumeration (independent of the asymptotic results) gives a(n) for eve
 
 The [data](data/values.csv) and [enumeration programs](enumeration/README.md) are independent of the proof. The CSV column `m` is the group order called $n$ in the paper. Its column `n` is the program index $m-1$, and `F` excludes the singleton zero.
 
+## Companion paper: optimal recovery from divisor weights
+
+[Optimal recovery from divisor weights](divisor-recovery/paper/Divisor-recovery.pdf) ([LaTeX](divisor-recovery/paper/Divisor-recovery.tex)) is a separate five-page paper. It determines how many exact arithmetic readings recover a prescribed divisor-weight profile and what uncertainty remains at the next order. It characterizes the contractive coefficient multipliers by positive semidefinite lcm kernels. As an application, six readings at 2, 3, 5, 7, 8 and 27 recover the coefficients of $a(n)$ through degree nine. Its Lean development is in [divisor-recovery/lean](divisor-recovery/lean) and imports the counting proofs from [lean/A002956](lean/A002956). See [its README](divisor-recovery/README.md) and the [novelty review](divisor-recovery/Novelty-review.md).
+
 ## Citation and credits
 
 See [CITATION.cff](CITATION.cff). Original code is [MIT licensed](LICENSE), the [article](paper/LICENSE) is CC BY 4.0, and the adapted [Lindemann proof](lean/A002956/Lindemann/LICENSE) retains its Apache 2.0 license. [KaTeX](docs/katex/LICENSE) is distributed under its own license. OpenAI Codex and Anthropic Claude assisted with research, formalization, computations and writing.

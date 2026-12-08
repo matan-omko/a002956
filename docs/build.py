@@ -201,6 +201,7 @@ PRE = PREPRINT.read_text(encoding="utf-8")
 AUDIT = {}
 PAPER_TITLE = "Counting minimal zero-sum multisets in cyclic groups"
 PAPER_PDF = PREPRINT.with_suffix(".pdf")
+PAPER2_PDF = HERE.parent / "divisor-recovery" / "paper" / "Divisor-recovery.pdf"
 
 
 def checked(pattern, description):
@@ -350,6 +351,7 @@ def page(fname, title, body, h1=True):
 </main>
 <footer>
 <p>Matan Sokolovsky &middot; {E_(PAPER_DATE)} &middot; <a href="A002956-preprint.pdf">Paper (PDF)</a>
+&middot; <a href="Divisor-recovery.pdf">Paper II (PDF)</a>
 &middot; <a href="{E_(REPO_ROOT_URL)}">GitHub</a></p>
 </footer>
 </body>
@@ -550,6 +552,7 @@ def index_html(values):
 <p class="links"><a href="A002956-preprint.pdf">Read the paper (PDF)</a> &middot;
 <a href="details.html">The derivation</a> &middot; <a href="reproduce.html">Lean proofs</a>
 &middot; <a href="@@REPO@@">GitHub</a></p>
+<p class="links">Companion paper: <a href="Divisor-recovery.pdf">Optimal recovery from divisor weights (PDF)</a></p>
 <section id="problem">
 <p class="lede">How many nonempty multisets of residues modulo \(n\) sum to zero
 but contain no proper nonempty submultiset that sums to zero?</p>
@@ -1078,6 +1081,7 @@ def main():
         (out / name).write_text(text, encoding="utf-8")
     shutil.copytree(HERE / "katex", out / "katex", dirs_exist_ok=True)
     shutil.copy2(PAPER_PDF, out / PAPER_PDF.name)
+    shutil.copy2(PAPER2_PDF, out / PAPER2_PDF.name)
     print(f"wrote {len(files)} files, the PDF and katex/ to {out} ({len(values)} values, max n = {max(values) if values else '-'})")
     if args.audit:
         for key, line in AUDIT.items():

@@ -1,0 +1,15 @@
+name = "DivisorMinimax"
+version = "0.1.0"
+defaultTargets = ["DivisorMinimax"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.19.0"
+
+[[lean_lib]]
+name = "A002956"
+
+[[lean_lib]]
+name = "DivisorMinimax"
+roots = ["Application", "ArithmeticInfo", "ArithmeticWeight", "AsymptoticMinimax", "Bottleneck", "Budget", "Closed", "Dictionary", "DivisorMinimax", "FiberMinimax", "FiberTransfer", "General", "Hull", "Information", "LinearBest", "LinearClass", "LinearDual", "LinearMinimax", "LinearTransfer", "LinearUnitary", "Mask", "Multipliers", "Nested", "Norming", "Positivity", "Projection", "RowDiameter", "Sample", "Schedule", "Series", "SingleRow", "Six", "Sparse", "SparseAccuracy", "TotientDictionary", "Triangular", "WeightHull", "WindowRecovery"]

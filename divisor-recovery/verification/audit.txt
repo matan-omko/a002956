@@ -1,0 +1,214 @@
+Divisor minimax: audited 549 theorem declarations in 38 modules.
+Axiom dependencies: [propext, Classical.choice, Quot.sound]
+A002956 dependencies: audited 3020 theorem declarations in 219 modules.
+Axiom dependencies: [propext, Classical.choice, Quot.sound]
+structure Minimax.Dictionary : Type
+number of parameters: 0
+fields:
+  Minimax.Dictionary.w : ℕ → ℕ → ℝ
+  Minimax.Dictionary.one : ∀ (n : ℕ), self.w 1 n = 1
+  Minimax.Dictionary.zero : ∀ {g n : ℕ}, ¬g ∣ n → self.w g n = 0
+  Minimax.Dictionary.mul : ∀ {g h : ℕ},
+      0 < g → 0 < h → g.Coprime h → ∀ (n : ℕ), self.w (g * h) n = self.w g n * self.w h n
+  Minimax.Dictionary.diag : ∀ {g : ℕ}, 0 < g → 0 < self.w g g
+  Minimax.Dictionary.peak : ∀ {p e n : ℕ},
+      Nat.Prime p → 0 < e → p ^ e ∣ n → ¬p ^ (e + 1) ∣ n → self.w (p ^ e) n = self.w (p ^ e) (p ^ e)
+  Minimax.Dictionary.tail : ∀ {p e n : ℕ}, Nat.Prime p → 0 < e → p ^ (e + 1) ∣ n → self.w (p ^ e) n = self.w (p ^ e) 0
+  Minimax.Dictionary.bounds : ∀ {p e : ℕ},
+      Nat.Prime p → 0 < e → 0 < self.w (p ^ e) 0 ∧ self.w (p ^ e) 0 < self.w (p ^ e) (p ^ e)
+constructor:
+  Minimax.Dictionary.mk (w : ℕ → ℕ → ℝ) (one : ∀ (n : ℕ), w 1 n = 1) (zero : ∀ {g n : ℕ}, ¬g ∣ n → w g n = 0)
+    (mul : ∀ {g h : ℕ}, 0 < g → 0 < h → g.Coprime h → ∀ (n : ℕ), w (g * h) n = w g n * w h n)
+    (diag : ∀ {g : ℕ}, 0 < g → 0 < w g g)
+    (peak : ∀ {p e n : ℕ}, Nat.Prime p → 0 < e → p ^ e ∣ n → ¬p ^ (e + 1) ∣ n → w (p ^ e) n = w (p ^ e) (p ^ e))
+    (tail : ∀ {p e n : ℕ}, Nat.Prime p → 0 < e → p ^ (e + 1) ∣ n → w (p ^ e) n = w (p ^ e) 0)
+    (bounds : ∀ {p e : ℕ}, Nat.Prime p → 0 < e → 0 < w (p ^ e) 0 ∧ w (p ^ e) 0 < w (p ^ e) (p ^ e)) : Minimax.Dictionary
+structure Minimax.Triangular (D : Minimax.Dictionary) (c : ℕ → ℕ → ℝ) (a : ℕ → ℝ) : Prop
+number of parameters: 3
+fields:
+  Minimax.Triangular.nz : ∀ (i : ℕ), a i ≠ 0
+  Minimax.Triangular.step : ∀ (i x y : ℕ),
+      (∀ (g : ℕ), 0 < g → g ≤ i → D.w g x = D.w g y) → c i x - c i y = a i * (D.w (i + 1) x - D.w (i + 1) y)
+constructor:
+  Minimax.Triangular.mk {D : Minimax.Dictionary} {c : ℕ → ℕ → ℝ} {a : ℕ → ℝ} (nz : ∀ (i : ℕ), a i ≠ 0)
+    (step :
+      ∀ (i x y : ℕ),
+        (∀ (g : ℕ), 0 < g → g ≤ i → D.w g x = D.w g y) → c i x - c i y = a i * (D.w (i + 1) x - D.w (i + 1) y)) :
+    Minimax.Triangular D c a
+def AsymptoticMinimax.Uses.{u_1} : {X : Type u_1} →
+  Filter X → (ℕ → X → ℝ) → ℕ → (X → ℝ) → (ℕ → (X → ℝ) → Prop) → Prop :=
+fun {X} L p s u V => ∃ b, (∀ i ≤ s, V i (b i)) ∧ AsymptoticMinimax.Fits L p s u b
+def AsymptoticMinimax.AtMost.{u_1} : {X : Type u_1} → Filter X → (X → ℝ) → (X → ℝ) → (X → ℝ) → ℝ → Prop :=
+fun {X} L q f u r => ∀ R > r, ∀ᶠ (x : X) in L, |(f x - u x) / q x| ≤ R
+AsymptoticMinimax.approximation_iff.{u_1} {X : Type u_1} {L : Filter X} {s : ℕ} {p c : ℕ → X → ℝ} {f : X → ℝ} {r : ℝ}
+  {V : ℕ → (X → ℝ) → Prop} (hp : AsymptoticMinimax.Scale L p s) (hf : AsymptoticMinimax.Fits L p s f c)
+  (hr : ∀ (b : ℕ → X → ℝ), (∀ i ≤ s, V i (b i)) → AsymptoticMinimax.Recurrent L s c b) :
+  (∃ u, AsymptoticMinimax.Uses L p s u V ∧ AsymptoticMinimax.AtMost L (p s) f u r) ↔
+    (∀ i < s, V i (c i)) ∧ ∃ v, V s v ∧ ∀ (x : X), |c s x - v x| ≤ r
+FiberMinimax.weighted_minimax.{u_1, u_2} {X : Type u_1} {Y : Type u_2} (obs : X → Y) (f : X → ℝ) [Nonempty X]
+  (w : X → ℝ) (hw : ∀ (x : X), 0 < w x) (hb : BddAbove (FiberMinimax.weightedGaps obs f w)) :
+  IsLeast {r | ∃ g, ∀ (x : X), |f x - g (obs x)| ≤ r * w x} (sSup (FiberMinimax.weightedGaps obs f w))
+FiberMinimax.pair_recovery.{u_1} {Y : Type u_1} {obs : ℕ → Y} {p c : ℕ → ℕ → ℝ} {f : ℕ → ℝ} {s P : ℕ} {a D : ℝ}
+  {w : ℕ → ℝ} (hp : AsymptoticMinimax.Scale Filter.atTop p s) (hf : AsymptoticMinimax.Fits Filter.atTop p s f c)
+  (hc : ∀ i ≤ s, ∃ t, 0 < t ∧ Function.Periodic (c i) t) (hP : 0 < P) (ho : Function.Periodic obs P)
+  (hper : Function.Periodic (c s) P) (hlow : ∀ i < s, FiberMinimax.Factors obs (c i))
+  (htop : ∀ (x y : ℕ), obs x = obs y → c s x - c s y = a * (w x - w y))
+  (hbound : ∀ (x y : ℕ), obs x = obs y → |w x - w y| ≤ D) {i j : ℕ} (e : obs i = obs j) (he : |w i - w j| = D) :
+  IsLeast
+      {r |
+        ∃ u,
+          (AsymptoticMinimax.Uses Filter.atTop p s u fun x => FiberMinimax.Factors obs) ∧
+            AsymptoticMinimax.AtMost Filter.atTop (p s) f u r}
+      (|a| * D / 2) ∧
+    (∀ (k : ℕ), obs (i + k * P) = obs (j + k * P)) ∧
+      Filter.Tendsto
+        (fun k => |FiberMinimax.residual p s f c (i + k * P) - FiberMinimax.residual p s f c (j + k * P)| / 2)
+        Filter.atTop (nhds (|a| * D / 2))
+Minimax.Triangular.cheapest {D : Minimax.Dictionary} {c : ℕ → ℕ → ℝ} {a : ℕ → ℝ} (hc : Minimax.Triangular D c a)
+  (N : ℕ) :
+  IsLeast {b | ∃ T, 0 ∉ T ∧ (∀ i < N, FiberMinimax.Factors (D.observe ↑T) (c i)) ∧ T.card = b} (Minimax.Design.cost N)
+Minimax.Triangular.recovers_iff {D : Minimax.Dictionary} {c : ℕ → ℕ → ℝ} {a : ℕ → ℝ} {S : Set ℕ} {N : ℕ}
+  (hc : Minimax.Triangular D c a) (hS : S.Finite) :
+  (∀ i < N, FiberMinimax.Factors (D.observe S) (c i)) ↔ Minimax.Design.Covers N S
+Minimax.Design.threshold_at (b : ℕ) :
+  ∃! m, Minimax.Design.Threshold m ∧ (Finset.filter Minimax.Design.Threshold (Finset.range m)).card = b
+Minimax.Design.nested_unique {S : ℕ → Finset ℕ} (hm : Monotone S) (h : ∀ (n : ℕ), Minimax.Design.Covers n ↑(S n))
+  (hc : ∀ (n : ℕ), (S n).card = Minimax.Design.cost n) : S = Minimax.Design.design
+Minimax.Triangular.minimax {D : Minimax.Dictionary} {c : ℕ → ℕ → ℝ} {a : ℕ → ℝ} {S : Set ℕ} {m : ℕ}
+  (hc : Minimax.Triangular D c a) {p : ℕ → ℕ → ℝ} {f : ℕ → ℝ} (hS : S.Finite) (h0 : 0 ∉ S)
+  (hm : IsLeast (Minimax.Missing S) m) (hp : AsymptoticMinimax.Scale Filter.atTop p (m - 1))
+  (hf : AsymptoticMinimax.Fits Filter.atTop p (m - 1) f c) :
+  IsLeast (Minimax.Triangular.feasible D S p f (m - 1)) (|a (m - 1)| * D.infoGap m / 2)
+Minimax.Triangular.budget_iff {D : Minimax.Dictionary} {c : ℕ → ℕ → ℝ} {a : ℕ → ℝ} {m : ℕ}
+  (hc : Minimax.Triangular D c a) {p : ℕ → ℕ → ℝ} {f : ℕ → ℝ} {b : ℕ} (hm : 0 < m) (hlt : b < Minimax.Design.cost m)
+  (hp : AsymptoticMinimax.Scale Filter.atTop p (m - 1)) (hf : AsymptoticMinimax.Fits Filter.atTop p (m - 1) f c)
+  {T : Finset ℕ} (h0 : 0 ∉ T) (ht : T.card ≤ b) (r : ℝ) :
+  r ∈ Minimax.Triangular.feasible D (↑T) p f (m - 1) ↔
+    Minimax.Design.Covers (m - 1) ↑T ∧ |a (m - 1)| * D.infoGap m / 2 ≤ r
+Minimax.Triangular.budget_minimax {D : Minimax.Dictionary} {c : ℕ → ℕ → ℝ} {a : ℕ → ℝ} {m : ℕ}
+  (hc : Minimax.Triangular D c a) {p : ℕ → ℕ → ℝ} {f : ℕ → ℝ} {b : ℕ} (hm : 0 < m)
+  (hle : Minimax.Design.cost (m - 1) ≤ b) (hlt : b < Minimax.Design.cost m)
+  (hp : AsymptoticMinimax.Scale Filter.atTop p (m - 1)) (hf : AsymptoticMinimax.Fits Filter.atTop p (m - 1) f c) :
+  IsLeast {r | ∃ S, 0 ∉ S ∧ S.card ≤ b ∧ r ∈ Minimax.Triangular.feasible D (↑S) p f (m - 1)}
+    (|a (m - 1)| * D.infoGap m / 2)
+Minimax.Hull.recover_weight_iff (S : Set ℕ) {g : ℕ} (hg : 0 < g) :
+  (∀ (x y : ℕ),
+      0 < x →
+        0 < y →
+          (∀ d ∈ S, Minimax.Arithmetic.w d x = Minimax.Arithmetic.w d y) →
+            Minimax.Arithmetic.w g x = Minimax.Arithmetic.w g y) ↔
+    ∀ r ∈ Minimax.Hull.marks g, Minimax.Hull.projection (Minimax.Hull.tests Minimax.Hull.marks S) r = r
+Minimax.Hull.single_row_minimax {m : ℕ} (S : Set ℕ) (hm : 0 < m) (r : ℝ) :
+  (∃ g, ∀ (x : ℕ), 0 < x → |Minimax.Arithmetic.w m x - g (Minimax.Hull.readings S x)| ≤ r) ↔
+    Minimax.Hull.rowRadius (Minimax.Hull.readings S) (Minimax.Arithmetic.w m) hm ⋯ ≤ r
+Minimax.Dictionary.linear_minimum (D : Minimax.Dictionary) {m : ℕ} {h : ℕ → ℝ} (hm : 0 < m) (S : Set ℕ)
+  (hh : D.Linear {d | d ∣ m} h) :
+  ∃ c,
+    (∃ f, D.Linear (S ∩ {d | d ∣ m}) f ∧ ∀ (n : ℕ), |h n - f n| ≤ c) ∧
+      ∀ (f : ℕ → ℝ), D.Linear S f → ∀ (B : ℝ), (∀ (n : ℕ), n ∣ m → |h n - f n| ≤ B) → c ≤ B
+Minimax.Dictionary.linear_sharp_iff (D : Minimax.Dictionary) {m : ℕ} {S : Set ℕ} (hm : 0 < m) (hS : m ∉ S) :
+  (∃ f, D.Linear S f ∧ ∀ (n : ℕ), |D.w m n - f n| ≤ D.radius m) ↔ ∀ (d : ℕ), d ∣ m → d.Coprime (m / d) → d ≠ m → d ∈ S
+Minimax.Dictionary.linear_strict (D : Minimax.Dictionary) {S : Set ℕ} {m : ℕ} (hm : 0 < m) (hS : m ∉ S)
+  (h : ¬∀ (d : ℕ), d ∣ m → d.Coprime (m / d) → d ≠ m → d ∈ S) :
+  ∃ c, D.radius m < c ∧ ∀ (f : ℕ → ℝ), D.Linear S f → ∀ (B : ℝ), (∀ (n : ℕ), n ∣ m → |D.w m n - f n| ≤ B) → c ≤ B
+Minimax.Dictionary.project_gcd (D : Minimax.Dictionary) {m r : ℕ} (hm : 0 < m) (hr : 0 < r) :
+  D.project m ∘ₗ D.project r = D.project (m.gcd r)
+Minimax.Dictionary.contractive_deletion_iff (D : Minimax.Dictionary) {S : Set ℕ} (h0 : 0 ∉ S) (h1 : 1 ∈ S) :
+  D.ContractiveDeletion S ↔ Minimax.Dictionary.DivisorClosed S
+Minimax.Dictionary.linear_transfer_iff (D : Minimax.Dictionary) {S : Set ℕ} {s m : ℕ} {a : ℝ} {p c : ℕ → ℕ → ℝ}
+  {f : ℕ → ℝ} (hp : AsymptoticMinimax.Scale Filter.atTop p s) (hf : AsymptoticMinimax.Fits Filter.atTop p s f c)
+  (hm : 0 < m) (h0 : 0 ∉ S) (hmiss : m ∉ S) (ha : a ≠ 0) (hlow : ∀ i < s, D.Linear S (c i))
+  (htop : D.Linear S fun n => c s n - a * D.w m n) :
+  IsLeast
+      {r |
+        ∃ u,
+          (AsymptoticMinimax.Uses Filter.atTop p s u fun x => D.Linear S) ∧
+            AsymptoticMinimax.AtMost Filter.atTop (p s) f u r}
+      (|a| * D.radius m) ↔
+    ∀ (d : ℕ), d ∣ m → d.Coprime (m / d) → d ≠ m → d ∈ S
+Minimax.A002956Result.scheduled (b : ℕ) :
+  ∃ m,
+    Minimax.Design.Threshold m ∧
+      (Minimax.Design.design (m - 1)).card = b ∧
+        0 < Minimax.A002956Result.sharp m ∧
+          IsLeast (Minimax.A002956Result.best (↑(Minimax.Design.design (m - 1))) (m - 1))
+              (Minimax.A002956Result.sharp m) ∧
+            IsLeast (Minimax.A002956Result.attainable b (m - 1)) (Minimax.A002956Result.sharp m)
+Minimax.A002956Result.relative_actual {s : ℕ} {u : ℕ → ℝ} {r : ℝ} :
+  AsymptoticMinimax.AtMost Filter.atTop (fun n => Minimax.A002956Result.scales s n * A002956.actual n) A002956.actual
+      (fun n => A002956.Leading.main n * u n) r ↔
+    AsymptoticMinimax.AtMost Filter.atTop (Minimax.A002956Result.scales s) A002956.Power.normalized u r
+Minimax.A002956Result.linear {s : ℕ} {S : Set ℕ} (h0 : 0 ∉ S) (hm : s + 1 ∉ S) (hl : ∀ (g : ℕ), 0 < g → g ≤ s → g ∈ S) :
+  IsLeast
+    {r |
+      ∃ u,
+        (AsymptoticMinimax.Uses Filter.atTop Minimax.A002956Result.scales s u fun x =>
+            Minimax.Arithmetic.dict.Linear S) ∧
+          AsymptoticMinimax.AtMost Filter.atTop (Minimax.A002956Result.scales s) A002956.Power.normalized u r}
+    (Minimax.A002956Result.diag s * (1 / ↑(s + 1).totient / 2 ^ (s + 1).primeFactors.card))
+Minimax.A002956Result.prefix_result {L m : ℕ} (hm : IsLeast {k | L < k ∧ IsPrimePow k} m) :
+  IsLeast (Minimax.A002956Result.best (Set.Icc 1 L) (m - 1)) (Minimax.A002956Result.sharp m)
+Minimax.A002956Result.six : IsLeast (Minimax.A002956Result.attainable 6 10) (Minimax.A002956Result.diag 10 / 20)
+Minimax.A002956Result.six_attained :
+  IsLeast (Minimax.A002956Result.best (↑{2, 3, 5, 7, 8, 27}) 10) (Minimax.A002956Result.diag 10 / 20)
+Minimax.A002956Result.sharp_closed {m : ℕ} (hm : 0 < m) :
+  Minimax.A002956Result.sharp m =
+    ↑m ^ (↑m / 2) * 24 ^ (-A002956.colorOrder m) * ↑(Nat.card { v // A002956.ZeroFree v }) *
+        (1 / ↑m.totient - if Nat.Prime m then 0 else 1 / ↑m) /
+      2
+Minimax.Sparse.accuracy_minmax {R : Minimax.Sparse.Levels} {ε : ℕ → ℕ → ℝ} (D : Minimax.Dictionary)
+  (hR : Minimax.Sparse.Valid R) (hε : ∀ (p e : ℕ), (p, e) ∈ R → 0 ≤ ε p e) :
+  Minimax.Sparse.Accurate D R ε ↑(Minimax.Sparse.queries (Minimax.Sparse.marks D R ε)) ∧
+    IsLeast {k | ∃ V, 0 ∉ V ∧ Minimax.Sparse.Accurate D R ε ↑V ∧ V.card = k}
+        (Finset.card (Minimax.Sparse.greedy (Minimax.Sparse.marks D R ε))) ∧
+      IsGreatest {k | ∃ P ⊆ Minimax.Sparse.marks D R ε, Minimax.Sparse.Packed P ∧ Finset.card P = k}
+        (Finset.card (Minimax.Sparse.greedy (Minimax.Sparse.marks D R ε)))
+Minimax.Sparse.budget_radius (D : Minimax.Dictionary) {R : Minimax.Sparse.Levels} (hR : Minimax.Sparse.Valid R)
+  (b : ℕ) :
+  IsLeast {r | 0 ≤ r ∧ ∃ V, 0 ∉ V ∧ V.card ≤ b ∧ Minimax.Sparse.Accurate D R (fun x x => r) ↑V}
+    (Minimax.Sparse.bottleneck D R b)
+Minimax.Sparse.queries_prefix {R : Minimax.Sparse.Levels} {N : ℕ}
+  (hr : ∀ (p e : ℕ), (p, e) ∈ R ↔ Nat.Prime p ∧ 0 < e ∧ p ^ e ≤ N) :
+  Minimax.Sparse.queries (Minimax.Sparse.levels R) = Minimax.Design.design N
+Minimax.Dictionary.fiber_image.{u_1} (D : Minimax.Dictionary) {m : ℕ} {T : Finset ℕ} {Y : Type u_1} {g : ℕ → Y}
+  (ht : 0 ∉ T) (hm : IsLeast (Minimax.Missing ↑T) m) (hc : T.card = Minimax.Design.cost (m - 1))
+  (hg : ∀ (i j : ℕ), D.profile m i = D.profile m j → g i = g j) (y : ℕ) :
+  g '' {x | D.observe (↑T) x = D.observe (↑T) y} = g '' {x | D.profile (m - 1) x = D.profile (m - 1) y}
+Minimax.SameInfo.attainable {D : Minimax.Dictionary} {c : ℕ → ℕ → ℝ} {m : ℕ} {T : Finset ℕ} {pwr : ℕ → ℕ → ℝ}
+  {f : ℕ → ℝ} {b : ℕ} (h : Minimax.SameInfo D c (m - 1)) (hm : 0 < m) (hl : Minimax.Design.cost (m - 1) ≤ b)
+  (hr : b < Minimax.Design.cost m) (hnext : FiberMinimax.Factors (D.profile m) (c (m - 1)))
+  (hp : AsymptoticMinimax.Scale Filter.atTop pwr (m - 1)) (hf : AsymptoticMinimax.Fits Filter.atTop pwr (m - 1) f c)
+  (h0 : 0 ∉ T) (ht : T.card ≤ b) (r : ℝ) :
+  r ∈ Minimax.Triangular.feasible D (↑T) pwr f (m - 1) ↔
+    Minimax.Design.Covers (m - 1) ↑T ∧
+      ∀ (x y : ℕ), D.profile (m - 1) x = D.profile (m - 1) y → |c (m - 1) x - c (m - 1) y| ≤ 2 * r
+Minimax.SameInfo.minimax {D : Minimax.Dictionary} {c : ℕ → ℕ → ℝ} {m : ℕ} {pwr : ℕ → ℕ → ℝ} {f : ℕ → ℝ} {b : ℕ}
+  (h : Minimax.SameInfo D c (m - 1)) (hm : 0 < m) (hl : Minimax.Design.cost (m - 1) ≤ b)
+  (hr : b < Minimax.Design.cost m) (hnext : FiberMinimax.Factors (D.profile m) (c (m - 1)))
+  (hp : AsymptoticMinimax.Scale Filter.atTop pwr (m - 1)) (hf : AsymptoticMinimax.Fits Filter.atTop pwr (m - 1) f c) :
+  IsLeast {r | ∃ S, 0 ∉ S ∧ S.card ≤ b ∧ r ∈ Minimax.Triangular.feasible D (↑S) pwr f (m - 1)}
+    (FiberMinimax.radius (D.profile (m - 1)) (c (m - 1)))
+Minimax.SameInfo.next_pos {D : Minimax.Dictionary} {c : ℕ → ℕ → ℝ} {m : ℕ} {T : Finset ℕ} (h : Minimax.SameInfo D c m)
+  (hprev : Minimax.SameInfo D c (m - 1)) (hT : IsLeast (Minimax.Missing ↑T) m) :
+  0 < FiberMinimax.radius (D.profile (m - 1)) (c (m - 1))
+Minimax.Triangular.sameInfo {D : Minimax.Dictionary} {c : ℕ → ℕ → ℝ} {a : ℕ → ℝ} (h : Minimax.Triangular D c a)
+  (N : ℕ) : Minimax.SameInfo D c N
+Minimax.Hull.compatible_iff.{u_1} {Y : Type u_1} (obs : ℕ → Y) :
+  Minimax.Hull.Compatible obs ↔ ∃ D, ∀ (x y : ℕ), 0 < x → 0 < y → (obs x = obs y ↔ Minimax.Hull.Same D x y)
+Minimax.Hull.Profile.minimax_all_iff {m : ℕ} {P : Finset ℕ} {f : ℕ → ℝ} {v : Finset ℕ → ℝ}
+  (h : Minimax.Hull.Profile m P f v) (hm : 0 < m) :
+  (∀ (obs : ℕ → Set ℕ),
+      Minimax.Hull.Compatible obs →
+        ∀ (r : ℝ), (∃ g, ∀ (x : ℕ), 0 < x → |f x - g (obs x)| ≤ r) ↔ Minimax.Hull.rowRadius obs f hm ⋯ ≤ r) ↔
+    Minimax.Hull.SubLoss P v
+Minimax.Hull.dictionary_minimax.{u_1} {Y : Type u_1} (obs : ℕ → Y) {m : ℕ} (D : Minimax.Dictionary) (hm : 0 < m)
+  (hc : Minimax.Hull.Compatible obs) (r : ℝ) :
+  (∃ g, ∀ (x : ℕ), 0 < x → |D.w m x - g (obs x)| ≤ r) ↔ Minimax.Hull.rowRadius obs (D.w m) hm ⋯ ≤ r
+Minimax.Dictionary.contractive_multiplier_iff (D : Minimax.Dictionary) {u : ℕ → ℝ} (hu : u 1 = 1) :
+  D.ContractiveMultiplier u ↔ Minimax.Dictionary.Mixture u
+Minimax.Dictionary.survival_unique {r : ℕ → ℝ} {m d : ℕ} {s : ℕ → ℝ} (hm : 0 < m)
+  (h : ∀ (d : ℕ), d ∣ m → Minimax.Dictionary.Survival m r d = Minimax.Dictionary.Survival m s d) (hd : d ∣ m) :
+  r d = s d
+Minimax.Dictionary.mixture_iff_lcmPSD {u : ℕ → ℝ} : Minimax.Dictionary.Mixture u ↔ Minimax.Dictionary.LcmPSD u
+Minimax.Dictionary.contractive_iff_lcmPSD {u : ℕ → ℝ} (D : Minimax.Dictionary) (h : u 1 = 1) :
+  D.ContractiveMultiplier u ↔ Minimax.Dictionary.LcmPSD u

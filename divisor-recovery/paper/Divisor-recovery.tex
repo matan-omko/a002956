@@ -1,0 +1,406 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=22mm,right=22mm,top=20mm,bottom=20mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,microtype,xcolor,hyperref}
+\definecolor{ink}{HTML}{134E50}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+pdfauthor={Matan Sokolovsky},pdftitle={Optimal recovery from divisor weights}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\obs}{W_S}
+\newcommand{\dual}{\mathcal L}
+\newcommand{\ph}{\varphi}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\Div}{\operatorname{Div}}
+\newcommand{\spanR}{\operatorname{span}_{\mathbb R}}
+\newcommand{\norm}[1]{\lVert #1\rVert_\infty}
+\newcommand{\ind}{\mathbf1}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\gap}{\Delta}
+\newcommand{\sgn}{\operatorname{sgn}}
+\setlength{\parindent}{1.3em}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\title{\vspace{-2.1em}Optimal recovery from divisor weights}
+\author{Matan Sokolovsky}
+\date{\small 8 December 2026}
+\newcommand{\qed}{\unskip\nobreak\hfill\penalty50\hskip1em\hbox{}\nobreak\hfill\(\square\)}
+\newcommand{\qedhere}{\qquad\square}
+\newenvironment{proof}[1][Proof]{\par\addvspace{6pt}\noindent\textit{#1.}\enspace\ignorespaces}{\qed\par\addvspace{6pt}}
+\clubpenalty=10000
+\widowpenalty=10000
+\begin{document}
+\maketitle
+\vspace{-1.4em}
+\begin{abstract}
+We study multiplicative families of divisor weights that distinguish
+three levels at each prime power. We determine the minimum number of
+readings needed to recover an initial segment. Every optimal design
+leaves exactly the same possible values of the first unaffordable
+weight, even after conditioning on all its readings. This gives sharp
+asymptotic errors for nonlinear coefficient systems. For linear recovery
+we characterize the contractive multipliers by positive semidefinite
+lcm kernels and the extremal supports by unitary divisors. We apply the
+results to minimal zero-sum multisets in cyclic groups.
+\end{abstract}
+
+\section{The information in a divisor weight}
+How many of the functions
+\[
+ w_d(n)=\begin{cases}\ph(n/d)/\ph(n)&d\mid n,\\0&d\nmid n\end{cases}
+\]
+must we read to recover $w_1,\ldots,w_{10}$? The six indices
+$2,3,5,7,8,27$ suffice. Indeed, $w_2$ detects both $2\mid n$ and
+$4\mid n$, while $w_8$ detects $8\mid n$ and $16\mid n$. Together
+they give $w_4$. Similarly $w_3,w_{27}$ give $w_9$, and coprime
+multiplication supplies $w_6,w_{10}$. Choosing $27$ over $9$ anticipates
+a later requirement.
+
+Throughout, $n,d$ are positive integers, $w_1=1$, and $w_{ab}=w_aw_b$
+for coprime $a,b$. For each $q=p^e$ with $p$ prime and $e\ge1$ assume
+\begin{equation}\label{row}
+ w_q(n)=
+ \begin{cases}0&v_p(n)<e,\\ A_q&v_p(n)=e,\\ B_q&v_p(n)>e,\end{cases}
+ \qquad 0<B_q<A_q .
+\end{equation}
+Write $A_d=w_d(d)$. The Euler weights above have $A_d=1/\ph(d)$,
+$B_q=1/q$. Put $X_N=(w_1,\ldots,w_N)$, with $X_0$ empty.
+A design $S$ chooses $|S|$ exact readings $W_S=(w_d)_{d\in S}$ in
+advance, with no restriction on index size. Recovery means constancy
+on each fiber of $W_S$.
+
+\begin{theorem}[Design and conditional range]\label{design}
+The minimum cost for $X_N$ and the unique nested family attaining it are
+\begin{equation}\label{cost}
+ C(N)=\sum_{p\le N}\left(1+\left\lfloor\tfrac12\log_p N\right\rfloor\right),
+ \qquad S_N=\{p\le N\}\cup\{p^{2k+1}:k\ge1,\ p^{2k}\le N\},
+\end{equation}
+where $p$ runs over primes. If $C(m)>C(m-1)$ and $S$ is \emph{any}
+minimum design for $X_{m-1}$, then for every input $y$,
+\begin{equation}\label{range}
+ \{X_m(z):W_S(z)=W_S(y)\}
+ =\{X_m(x):X_{m-1}(x)=X_{m-1}(y)\}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+A reading at exponent $e$ reveals the tests at $e,e+1$, where test
+$j$ asks whether $p^j\mid n$. Only the readings at $j-1,j$ on that
+chain can settle test $j$ (omit exponent zero). If neither is read,
+$p^{j-1}$ and $p^j$ are indistinguishable, since every mixed row vanishes
+on both. Thus a row is recoverable precisely when both tests are covered.
+
+Each $p\le N$ is forced. Each $p^{2k}\le N$, $k\ge1$, requires a
+representative of $\{p^{2k},p^{2k+1}\}$ to cover test $2k+1$.
+These disjoint requirements prove the bound. Taking the odd exponent
+in each pair covers all tests. At cutoff $p^{2k+1}$, no minimum
+design can include $p^{2k+2}$, so $p^{2k+1}$ itself is forced. Nesting
+forces this choice from the moment the pair enters.
+
+At a cost increase we have $m=p^e$ with $e=1$ or $e$ even. Every minimum
+design for $X_{m-1}$ consists only of prime powers, and all its
+$p$-powers are below $m$. Given $x$ on the right of \eqref{range},
+replace the $p$-part of $y$ by that of $x$. The resulting $z$ agrees
+with $y$ on $S$ and with $x$ on all prime powers through $m$.
+This proves the nontrivial inclusion. The reverse follows by recovery.
+\end{proof}
+
+\section{Two minimax consequences}
+For a bounded real target the best uniform error from fixed readings is half
+the supremum of the within-fiber oscillations, attained by midranges
+\cite{KK}. Identity \eqref{range} is a form of variation conditional
+independence \cite{CD}. It makes the full conditional range independent
+of the choice among optimal designs.
+
+\paragraph{Sparse targets.}
+Request any finite set of prime-power rows with respective tolerances
+$r_q\ge0$. For $q=p^e$ mark test $e$ if $A_q>2r_q$, and test $e+1$
+if $A_q-B_q>2r_q$. The adjacent witnesses in Theorem~\ref{design}
+force each mark. Conversely, if $A_q\le 2r_q$ the entire range
+fits, and once test $e$ is known only the second jump can remain.
+These conditions suffice by the midrange rule. Thus one must hit the intervals $[\max(1,j-1),j]$ for marked $j$
+on each chain. The minimum number of readings is the largest number of marks with
+no two consecutive on one chain. Indeed, choose the first marked
+exponent, remove it and its successor, and repeat. This gives both
+a cover and a matching lower bound, the path case of Gallai's
+interval theorem \cite{Gallai}.
+
+Equivalently let $J_v$ be the largest requested jump at a test $v$.
+Under budget $b$ the best simultaneous uniform error is
+\begin{equation}\label{pack}
+ \frac12\max_{\substack{|P|=b+1\\P\ \mathrm{separated}}}
+              \min_{v\in P} J_v ,
+\end{equation}
+with empty maximum zero. Here separated means that no two tests are consecutive on a common prime chain. A common tolerance fails exactly when $b+1$
+separated tests have jumps strictly larger than twice that tolerance.
+
+\paragraph{Asymptotic expansions.}
+Let $m$ be member $b+1$ in the increasing list of primes and positive
+even powers of primes, so $C(m-1)=b<C(m)$. Put $s=m-1$ and suppose
+\begin{equation}\label{series}
+ F=\sum_{i=0}^{s}c_i t_i+o(t_s),\qquad t_j/t_i\longrightarrow0
+ \quad(i<j),
+\end{equation}
+with eventually nonzero scales. Suppose $(c_0,\ldots,c_{s-1})$ and
+$X_s$ determine each other, and $c_s$ is any function of $X_m$.
+Competitors $U$ have expansions of the same form with coefficients
+depending only on $W_S$. The prescribed scales are used to evaluate
+the expansion and are unavailable to its coefficient functions.
+
+\begin{theorem}[Intrinsic error]\label{intrinsic}
+A design of cost at most $b$ admits finite scaled error exactly when
+it recovers $X_s$. For every such design the attained minimum is
+\begin{equation}\label{error}
+ \min_U\limsup_{n\to\infty}\left|\frac{F(n)-U(n)}{t_s(n)}\right|
+ =\frac12\max_{X_s(x)=X_s(y)}|c_s(x)-c_s(y)|.
+\end{equation}
+\end{theorem}
+\begin{proof}
+All coefficients are periodic by \eqref{row}. If the first mismatch
+is at $i<s$, choose a progression of a common period on which it is
+nonzero. There $(F-U)/t_i$ has a nonzero limit, so division by $t_s$
+gives unbounded error. Once lower terms match, the limsup is the
+uniform error at $s$. Apply \eqref{range} and take midranges.
+\end{proof}
+
+In particular, if $c_i=H_i(X_i)+a_iw_{i+1}$ with $a_i\ne0$, successive
+substitution gives the required equality of information. In this case
+even for an arbitrary fixed finite $S$, let $m=p^e$ be the first
+prime power missing at least one test. All earlier rows are known.
+For $e=1$ the pair $1,p$ realizes the full range. For $e>1$ the
+preceding row settles $p^e\mid n$, leaving the pair $m,mp$.
+Thus at degree $s=m-1$ the sharp error is
+\begin{equation}\label{gap}
+ \tfrac12|a_s|\bigl(A_m-\ind_{e>1}B_m\bigr).
+\end{equation}
+
+The constant also has a two-point certificate. Subtract the exact lower
+terms from $F$ and divide by $t_s$, obtaining $z=c_s+o(1)$.
+If $u,v$ are the indicated witnesses and $P$ is a common period of
+$W_S,c_s$, then $\tfrac12|z(u+kP)-z(v+kP)|$ tends to \eqref{gap}.
+
+\newpage
+\section{When one fiber suffices}
+For a composite target the preceding prime-chain argument need not
+apply. We give an exact criterion for the largest ambiguity to occur
+on the fiber of the peak.
+
+Call readings $O$ \emph{gcd-compatible} if $O(x)=O(y)$ implies
+$O(\gcd(x,z))=O(\gcd(y,z))$ for every $z$. Equivalently their fibers
+are those of some collection of divisibility tests. Indeed, the least
+integer $d$ on a fiber divides all its elements, by taking gcd with $d$.
+The test $d\mid x$ is constant on every fiber by the same argument.
+The least representatives therefore supply a separating family of tests.
+The converse is immediate.
+
+Fix $m\ge1$ and a finite set $P$ of primes. Let $f$ vanish off multiples
+of $m$ and set
+\[
+ f(ma)=v(\{p\in P:p\mid a\}),\qquad
+ L(I)=v(\varnothing)-v(I),
+\]
+where $v$ is nonnegative and decreasing under inclusion.
+\begin{theorem}[Peak criterion]\label{peak}
+The loss $L$ is subadditive under union if and only if
+\begin{equation}\label{peakformula}
+ \min_g\norm{f-g\circ O}=
+ \frac12\max_{\substack{z\mid m\prod_{p\in P}p\\O(z)=O(m)}}(f(m)-f(z))
+\end{equation}
+holds for every gcd-compatible $O$.
+\end{theorem}
+\begin{proof}
+Assume subadditivity. Consider $O(x)=O(y)$ with $f(x)>f(y)$.
+Then $m\mid x$. If $m\nmid y$, take $z=\gcd(m,y)$ to realize the
+full range. Otherwise write $x=ma,y=mb$ with active prime sets $I,J$.
+Put $z=m\prod_{p\in J\setminus I}p$. Since $\gcd(x,z)=m$ and
+$\gcd(y,z)=z$, we have $O(m)=O(z)$. Moreover
+\[
+ f(x)-f(y)=L(J)-L(I)\le L(J\setminus I)=f(m)-f(z).
+\]
+Taking midranges proves \eqref{peakformula}. Conversely, for $B\subseteq P$
+observe divisibility by $m$ and by $mp$ for $p\in P\setminus B$.
+The peak fiber has loss at most $L(B)$, while inputs with active sets
+$I$ and $I\cup B$ agree. Hence $L(I\cup B)-L(I)\le L(B)$.
+\end{proof}
+
+Every row $w_m$ satisfies the criterion with $P$ the primes dividing
+$m$ and $v(I)=A_m\prod_{p\in I}(B_{p^e}/A_{p^e})$, where $p^e\parallel m$.
+Subadditivity follows from $1-uv\le(1-u)+(1-v)$ on $[0,1]$.
+
+Arbitrary collections of Euler readings are gcd-compatible.
+A nonzero reading at $d$ detects $d\mid n$ and gives
+$\ph(d)w_d(n)=\prod_{p\mid d,\,dp\mid n}(1-1/p)$.
+This determines the prime set by the largest-prime argument
+\cite{Tao}. Thus the tests are exactly those indexed by the union
+$T$ of the sets $\{d\}\cup\{dp:p\mid d\}$. Two inputs agree precisely
+when $\pi(x)=\lcm\{t\in T:t\mid x\}$ agrees, with empty lcm one.
+A test $g\mid n$ is recoverable iff $\pi(g)=g$, as witnessed otherwise
+by $g,\pi(g)$. In particular $w_d$ is recoverable iff $d$ and every
+$dp$ with prime $p\mid d$ are fixed points of $\pi$.
+
+\section{Linear recovery}
+Write $D_m=\{d:d\mid m\}$ and $V_S=\spanR\{w_d:d\in S\}$, using
+finite sums even for infinite $S$. All norms are uniform. The divisor
+rows restrict to a basis on $D_m$ by triangularity. We first describe
+the interpolation operator $P_m$ taking data on $D_m$ to $V_{D_m}$.
+
+\paragraph{One averaging identity.}
+On the $p$-chain write $\delta_j$ for evaluation at level $j$. Put
+\begin{equation}\label{mean}
+ \mu_0=\delta_0,\qquad
+ \mu_j=\tau_j\delta_j+(1-\tau_j)\mu_{j-1},
+ \qquad\tau_j=B_{p^j}/A_{p^j}.
+\end{equation}
+On rows through level $j$, $\mu_j$ reproduces evaluation at every
+higher level. On the newest row it gives $\tau_j A_{p^j}=B_{p^j}$,
+and the two summands already agree on the earlier rows.
+Each $\mu_j$ charges every level from $0$ to $j$.
+
+Identify $D_m$ with the product of its valuation intervals $[0,e]$.
+At $n$, use $\delta_{v_p(n)}$ for $v_p(n)\le e$ and $\mu_e$ otherwise.
+Their product reproduces every divisor row and hence evaluates $P_m$.
+Thus $P_m$ is positive and contractive. It fixes $w_d$ for $d\mid m$
+and kills all other rows. In particular $P_jP_m=P_{\gcd(j,m)}$,
+as is seen on the divisor basis for $\lcm(j,m)$.
+
+\newpage
+\begin{theorem}[Multiplier criterion]\label{mult}
+For a real sequence $u$ with $u_1=1$, the following are equivalent.
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item The linear map $T_u w_d=u_d w_d$ is a contraction.
+\item For each $M$, on $V_{D_M}$ the map is a unique convex
+combination of $P_j$, $j\mid M$.
+\item The kernel $(u_{\lcm(a,b)})_{a,b\ge1}$ is positive semidefinite
+on every finite set.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+On $D_M$ solve $u_d=\sum_{d\mid j\mid M}r_j$ by descending substitution.
+Thus $T_u=\sum_{j\mid M}r_jP_j$ on this space and $\sum r_j=1$.
+With $Z_{dj}=\ind_{d\mid j}$ the kernel on $D_M$ is
+$Z\operatorname{diag}(r)Z^\top$. Since $Z$ is invertible and every
+finite set lies in such a box, (2) and (3) are equivalent, the finite
+semilattice criterion of \cite{KHIM}. Clearly (2) implies (1).
+
+A contraction fixing constants is positive, by applying it to $C-f$
+for $0\le f\le C$. To isolate $r_d$, let $h$ be the indicator of $d$
+on $D_M$ and evaluate $T_uP_Mh$ at $n=d\rad(M)$, where $\rad(M)=\prod_{p\mid M}p$. If $d\nmid j$,
+$P_jh=0$. If $d\mid j$ and $d<j$, take a prime $p\mid j/d$ and
+$q=p^{v_p(d)+1}$. Then $q\mid j$ and $w_q(n)=A_q$. On $D_j$ we have
+$0\le h\le1-w_q/A_q$, so positivity gives $P_jh(n)=0$.
+Only $P_dh(n)=w_d(n)/A_d>0$ survives. Hence $r_d\ge0$.
+\end{proof}
+
+The criterion is independent of every peak and tail in \eqref{row}.
+For $u=\ind_S$, $1\in S$, any index $j$ of positive mass must realize
+all the zero-one tests simultaneously. Thus $S\cap D_M=D_j$ in
+every box. Equivalently $S$ is closed under divisors and coprime
+products, since these generate finite lcms. For finite $S$ this says
+exactly that $S$ consists of all divisors of a single integer.
+
+\begin{theorem}[Sharp linear error]\label{lin}
+If $m\notin S$, then
+\[
+ \min_{v\in V_S}\norm{w_m-v}\ \ge\ 2^{-\omega(m)}A_m.
+\]
+Equality holds precisely when $S$ contains every proper unitary divisor
+of $m$, that is, every $d\mid m$ with $d<m$ and $\gcd(d,m/d)=1$.
+\end{theorem}
+\begin{proof}
+For any $h\in V_{D_m}$, applying $P_m$ to a competitor restricts
+its support to $S\cap D_m$ without increasing the error. Since the
+norm on $V_{D_m}$ is attained on $D_m$, this gives the finite reduction
+\[
+ \min_{v\in V_S}\norm{h-v}=
+ \min_{v\in V_{S\cap D_m}}\max_{d\mid m}|h(d)-v(d)|.
+\]
+The right-hand minimum exists by finite dimensionality.
+
+With $\omega(m)$ the number of distinct prime factors, consider
+\[
+ \dual_m=\bigotimes_{p^e\parallel m}\frac{\delta_e-\mu_{e-1}}2,
+ \qquad r_m=\prod_{p^e\parallel m}(w_{p^e}-A_{p^e}/2).
+\]
+By \eqref{mean}, $\dual_m$ has total variation one, annihilates
+every row except $w_m$, and takes value $2^{-\omega(m)}A_m$ there.
+This proves the bound. The centered product $r_m$ attains it and
+expands into $w_m$ and exactly the proper unitary rows, with nonzero
+coefficients. This is the usual product construction on a cube
+\cite{Xu}. Necessity follows because $\dual_m$ has nonzero mass at
+every divisor. Equality forces the residual there to have the sign
+of this mass and constant absolute value, hence to equal $r_m$.
+Uniqueness of the divisor basis coefficients finishes the proof.
+For $m=1$ the empty tensor means evaluation at $1$.
+\end{proof}
+
+\newpage
+\section{Minimal zero-sum multisets}
+Let $a(n)$ count nonempty multisets in $\mathbb Z/n\mathbb Z$ with
+sum zero and no proper nonempty zero-sum submultiset (OEIS A002956).
+The only counting input is the fixed-order expansion of \cite{count}.
+With $x=n^{-1/4}$ and the Euler weights,
+\begin{align*}
+ M(n)&=\frac{\ph(n)}{4\sqrt3\,n}\exp(\pi\sqrt{2n/3}),&
+ \frac{a(n)}{M(n)}&=\sum_{i=0}^s c_i(n)x^i+O_s(x^{s+1}),\\
+ c_i(n)&=\sum_{g-1+2j=i}b_{g,j}w_g(n),&
+ b_{g,0}&=g^{g/2}24^{-(g-1)/4}N_g>0,
+\end{align*}
+where $N_g$ counts zero-sum-free multisets modulo $g$, including the
+empty one. Thus $c_0=1$ and each new weight has positive coefficient.
+No other nonvanishing assumption enters.
+
+Let $m$ be the $(b+1)$st prime or positive even power of a prime in
+increasing order. Since $a/M\to1$, Theorem~\ref{intrinsic} and
+\eqref{gap} give, for the competitors of \eqref{series} through $s=m-1$,
+\begin{equation}\label{application}
+ \min_{|S|\le b,\,U}\limsup_{n\to\infty}
+ n^{(m-1)/4}\frac{|a(n)-M(n)U(n)|}{a(n)}
+ =\frac{b_{m,0}}2
+ \left(\frac1{\ph(m)}-\frac{\ind_{m\ \mathrm{composite}}}{m}\right).
+\end{equation}
+The list begins $2,3,4,5,7,9,11$. At budget six the opening design
+recovers $c_0,\ldots,c_9$. In $c_{10}$ replace $w_{11}$ by $1/20$,
+the midpoint of its range. This attains relative order $n^{-5/2}$
+with sharp constant $b_{11,0}/20$.
+
+For $S=\{1,\ldots,L\}$ use the first prime power $m>L$ in the same
+formula. With linear coefficients in $V_S$ use instead $m=L+1$.
+Only $b_{m,0}w_m$ at degree $m-1$ lies outside the available span,
+so Theorem~\ref{lin} gives the constant $b_{m,0}/(2^{\omega(m)}\ph(m))$.
+For $L=9$ these orders are respectively $n^{-5/2}$ and $n^{-9/4}$.
+The six-query design retains the former exponent. These formulas
+recover both consecutive cases of an earlier draft of
+\cite{count}. The budget concerns exact arithmetic information in
+the coefficients. It gives no finite-input error or runtime bound.
+
+\paragraph{Verification.}
+The accompanying Lean~4 sources prove the general results independently
+of the counting argument. They derive \eqref{application} from the
+formalized count, including the closed form of $b_{g,0}$ and optimality
+of the six specified readings. AI assistance
+was used for research, exposition, formalization and literature searches.
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{1pt}
+\bibitem{CD} P. Constantinou and A. P. Dawid,
+\emph{Extended conditional independence and applications in causal inference},
+\href{https://arxiv.org/abs/1512.00245}{arXiv:1512.00245}, Def.~2.5.
+\bibitem{KHIM} V. Kaarnioja, P. Haukkanen, P. Ilmonen and M. Mattila,
+\emph{Positive definite functions on semilattices},
+\href{https://arxiv.org/abs/1804.03047}{arXiv:1804.03047}, Thm.~2.5.
+\bibitem{KK} D. Krieg and P. Kritzer,
+\emph{Homogeneous algorithms and solvable problems on cones},
+\href{https://arxiv.org/abs/2311.15767}{arXiv:2311.15767}, eq.~(6).
+\bibitem{count} M. Sokolovsky,
+\emph{Counting minimal zero-sum multisets in cyclic groups},
+\href{https://matan-omko.github.io/a002956/}{A002956 project} (2026).
+\bibitem{Gallai} F. E. Su and S. Zerbib, \emph{Piercing numbers in approval voting},
+\href{https://arxiv.org/abs/1710.09493}{arXiv:1710.09493}, Thm.~18.
+\bibitem{Tao} T. Tao, \emph{Monotone nondecreasing sequences of the Euler totient function},
+\href{https://doi.org/10.1007/s44007-024-00115-z}{La Matematica} (2024), Remark~2.3.
+\bibitem{Xu} Y. Xu, \emph{Best approximation of monomials in several variables},
+\href{https://pages.uoregon.edu/yuan/paper/FAAT04.pdf}{author's manuscript}, p.~2.
+\end{thebibliography}
+\end{document}
