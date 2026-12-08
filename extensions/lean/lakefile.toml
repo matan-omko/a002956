@@ -1,0 +1,15 @@
+name = "SharpTruncation"
+version = "0.1.0"
+defaultTargets = ["SharpTruncation"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.19.0"
+
+[[lean_lib]]
+name = "A002956"
+
+[[lean_lib]]
+name = "SharpTruncation"
+roots = ["AdaptiveNorm", "Aggregate", "Anchor", "Application", "ArcEstimate", "ArcRecurrence", "ArithmeticFamilies", "ArithmeticInfo", "ArithmeticResult", "ArithmeticWeight", "Assemble", "AsymptoticMinimax", "Balanced", "BalancedRate", "Band", "Benefit", "BesselGamma", "BesselIntegral", "BesselLower", "BesselMoments", "BesselReplacement", "BesselWatson", "BlendError", "Budget", "CapEndpoint", "CapLarge", "CapOne", "CapPairs", "CapRoom", "CapRow", "CharacterAverage", "Closed", "ConcreteRows", "CorrectedExpansion", "CorrectionDefs", "CostGap", "CostRemainder", "CostToType", "CostUniform", "CountingLaw", "DescentBound", "Dictionary", "DiskDiff", "DivisorAbsorb", "DivisorCost", "DivisorEstimate", "DivisorGap", "EffectiveDivisor", "EvenAll", "EvenCancel", "EvenCanonical", "EvenLeading", "EvenParity", "EvenProfile", "EvenRates", "EvenRounded", "EvenRows", "EvenStep", "EvenTransfer", "FactorShape", "FiberMinimax", "FiberTransfer", "FiniteLaw", "FromFine", "FullExponential", "FullNormalize", "FullTail", "GammaCoeffs", "GammaExpansion", "GammaTaylor", "GammaTransfer", "GeometricSieve", "GeometricWindow", "GevreyLower", "HalfArc", "HalfArcBounds", "IntegerArc", "KernelGrowth", "LinearClass", "LinearDual", "LinearMinimax", "LinearTransfer", "LinearUnitary", "LocalizationRate", "LowFrame", "Matched", "MeshAggregate", "MeshFit", "MeshGerm", "MeshLift", "MeshTail", "PoissonWindow", "PolarArc", "PolarBessel", "PolarCut", "PolarDeform", "PolarEnvelope", "PolarExpansion", "PolarLogs", "PolarLower", "PopularPairs", "PositiveBessel", "PositiveBound", "PositiveCaps", "PositiveCorrection", "PositiveStencil", "Prefactors", "PrincipalDefs", "PrincipalDepth", "PrincipalExponential", "PrincipalNormalization", "PrincipalRow", "ProfileEstimate", "ProfileExponential", "RawContributions", "Reduction", "Retained", "RetainedLimit", "RetainedTransfer", "RowAssembly", "RowBounds", "RowPoint", "SaddleCoordinates", "SaddleFrame", "SaddleRatio", "Sample", "ScaledHeight", "ScaledWatson", "Schedule", "Series", "SharpApplication", "SharpBlend", "SharpBound", "SharpDisk", "SharpElementary", "SharpLaw", "SharpNorm", "SharpRow", "SharpSup", "SharpTail", "SharpType", "ShiftedBessel", "SieveAggregate", "SieveBound", "SieveFrame", "SieveGeometric", "SievePhase", "SievePool", "SignedGerm", "SignedMatch", "SignedPrincipal", "SignedReplace", "SignedTaylor", "SignedWatson", "SmallMesh", "StencilBound", "StencilLimit", "StripLift", "SumIrregular", "TotientDictionary", "Triangular", "Unconditional", "UniformPolar", "WatsonGamma", "WeightedRows", "WideAggregate", "WidePeriod", "WideRate", "WideRegular", "WideSieve", "WideTail", "WideUnique", "WideWeights", "WindowBound", "WindowDefs", "WindowEval", "WindowExtension", "WindowHorner", "WindowPolar", "WindowProfile", "WindowStability", "WrappedBand", "WrappedGeometry", "WrappedSums"]

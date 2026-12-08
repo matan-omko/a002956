@@ -8,3 +8,5 @@ dist/
 __pycache__/
 *.pyc
 lean/.lake/
+extensions/lean/.lake/
+divisor-recovery/lean/.lake/

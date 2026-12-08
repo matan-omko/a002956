@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the five static pages, plots and local paper with Python 3.8+.
+"""Build the five static pages, plots and both papers with Python 3.8+.
 
 Use python3 docs/build.py [--values PATH] [--out DIR] [--audit].
 The paper supplies the labelled displays and the coefficient table.
@@ -201,7 +201,7 @@ PRE = PREPRINT.read_text(encoding="utf-8")
 AUDIT = {}
 PAPER_TITLE = "Counting minimal zero-sum multisets in cyclic groups"
 PAPER_PDF = PREPRINT.with_suffix(".pdf")
-PAPER2_PDF = HERE.parent / "divisor-recovery" / "paper" / "Divisor-recovery.pdf"
+RECOVERY_PDF = ROOT / "divisor-recovery" / "paper" / "Divisor-recovery.pdf"
 
 
 def checked(pattern, description):
@@ -229,6 +229,11 @@ def display(name):
             formula = match.group(1) or match.group(2)
             formula = re.sub(r"\\label\{[^}]*\}", "", formula).strip()
             formula = formula.replace(r"\mbox{\normalfont ", r"\text{")
+            if name in ("type", "cost", "split"):
+                formula = re.sub(r"\\la\b", lambda _: r"\lambda_0", formula)
+            if name == "mastereq":
+                formula = (r"\begin{gathered}" + formula.replace(r"\qquad", r"\\") +
+                           r"\end{gathered}")
             if name == "eq:bessel":
                 # Stack the three definitions so the display fits a phone.
                 formula = re.sub(r",&\s*(?=\\beta_)", lambda _: ",\\\\\n", formula).replace("&&", "")
@@ -242,7 +247,8 @@ PAPER_DATE = checked(r"\\date\{([^\\}]*)", "date").group(1).strip()
 checked(r"\\title\{[^%]*?Counting\s+minimal\s+zero-sum\s+multisets(?:\s|\\\\)+in\s+cyclic\s+groups",
         "paper title")
 checked(r"\\author\{[^}]*Matan\s+Sokolovsky", "author")
-for key in ("thm:main", "thm:first", "coro:eight"):
+for key in ("master", "thm:main", "thm:first", "coro:eight", "main", "eq:strongloc",
+            "even", "change", "grow", "transition", "arith", "gap"):
     label(key)
 
 
@@ -269,8 +275,8 @@ def check_table1():
 
 
 # The overview expands M and writes the three cases as a weight w_2.
-# Check this restatement against the first theorem, ignoring TeX whitespace.
-first = PRE[PRE.index(r"\label{thm:first}"):].split(r"\end{theorem}", 1)[0]
+# Check this restatement against the first corollary, ignoring TeX whitespace.
+first = PRE[PRE.index(r"\label{thm:first}"):].split(r"\end{corollary}", 1)[0]
 for expression in (r"a(n)\sim\ph(n)p(n)\sim M(n)",
                    r"\frac{a(n)}{H(n)}=1+\kappa x",
                    r"0 & n\text{ odd},\\1 & n\equiv2\pmod4,\\1/2 & 4\mid n",
@@ -350,8 +356,7 @@ def page(fname, title, body, h1=True):
 {head1}{body}
 </main>
 <footer>
-<p>Matan Sokolovsky &middot; {E_(PAPER_DATE)} &middot; <a href="A002956-preprint.pdf">Paper (PDF)</a>
-&middot; <a href="Divisor-recovery.pdf">Paper II (PDF)</a>
+<p>Matan Sokolovsky &middot; {E_(PAPER_DATE)} &middot; <a href="A002956-preprint.pdf">Paper I</a> &middot; <a href="Divisor-recovery.pdf">Paper II</a>
 &middot; <a href="{E_(REPO_ROOT_URL)}">GitHub</a></p>
 </footer>
 </body>
@@ -549,10 +554,9 @@ def index_html(values):
         first_terms.append(str(values[n]["a"]))
     body = fill(r"""
 <p class="author">Matan Sokolovsky</p>
-<p class="links"><a href="A002956-preprint.pdf">Read the paper (PDF)</a> &middot;
+<p class="links"><a href="A002956-preprint.pdf">Paper I (PDF)</a> &middot; <a href="Divisor-recovery.pdf">Paper II (PDF)</a> &middot;
 <a href="details.html">The derivation</a> &middot; <a href="reproduce.html">Lean proofs</a>
 &middot; <a href="@@REPO@@">GitHub</a></p>
-<p class="links">Companion paper: <a href="Divisor-recovery.pdf">Optimal recovery from divisor weights (PDF)</a></p>
 <section id="problem">
 <p class="lede">How many nonempty multisets of residues modulo \(n\) sum to zero
 but contain no proper nonempty submultiset that sums to zero?</p>
@@ -562,14 +566,23 @@ The count \(a(n)\) is <a href="https://oeis.org/A002956">A002956</a>.
 Beginning at \(n=1\), the first counts are @@TERMS@@, &hellip;</p>
 </section>
 <section id="leading">
-<div class="thm"><p><strong>The leading term.</strong> As \(n\) runs through all positive integers,</p>
-<div class="eq">\[a(n)\sim\varphi(n)p(n)\sim
-\frac{\varphi(n)}{4\sqrt{3}\,n}\exp\!\left(\pi\sqrt{2n/3}\right).\]</div>
-</div>
-<p>Here \(p(n)\) counts ordinary partitions and \(\varphi(n)\) counts units modulo \(n\).
-A partition of \(n\) gives an atom because each proper nonempty selection sums to an integer
-strictly between \(0\) and \(n\). Multiplication by a unit preserves this property. Together the
-two choices explain the leading term.</p>
+<h2>One expansion for every order</h2>
+<p>A partition of \(n\) gives an atom. Multiplying its parts by a unit gives
+another description. How accurately do the \(\varphi(n)p(n)\) choices count all atoms?</p>
+<div class="eq">\[x=n^{-1/4},\qquad
+ M(n)=\frac{\varphi(n)}{4\sqrt3\,n}e^{\pi\sqrt{2n/3}}.\]</div>
+<div class="thm"><p><strong>Paper I, Theorem 1.1.</strong>
+For every \(m\ge1\) and all sufficiently large \(n\),</p>
+@@MASTER@@
+<p>The coefficients are periodic. The same correction works at every order,
+with fixed \(B,\beta&gt;0\).</p></div>
+<p>For fixed \(m\) the correction is smaller than every power of \(x\).
+Taking \(m=1\) and using \(C_0=1\) gives the answer.</p>
+<div class="eq">\[a(n)\sim M(n)\sim\varphi(n)p(n).\]</div>
+<p>Here \(p(n)\) counts partitions and \(\varphi(n)\) counts units.
+The last equivalence is the Hardy–Ramanujan formula.</p>
+<p>Eight terms give relative error \(O(n^{-2})\).
+Nine improve this to \(O(n^{-9/4})\).</p>
 <p id="pommerening">This settles <a href="https://arxiv.org/abs/1703.03708">Pommerening’s four growth questions</a>
 in §7. Excluding the singleton zero gives \(a(n)-1=O(n p(n))=O(e^{\pi\sqrt{2n/3}})\),
 answering Questions 2–4. The proposed lower bound \(n p(n)\) in Question 1 fails for all
@@ -582,7 +595,8 @@ to \(6\). The only other unit sends it to \(\{2,2,3,5\}\), again of sum \(12\).
 Neither multiset is a partition of \(6\).</p>
 <p>Reduce the original multiset modulo \(3\). The three ones now form a partition of \(3\).
 Each one can lift to either \(1\) or \(4\), and the remaining entry \(3\) lies in the kernel.
-These two possible lifts explain the first correction.</p>
+These two possible lifts explain the first correction.
+Take \(m=2\) in the theorem and use \(\varphi(n)p(n)/M(n)=1+O(x^2)\).</p>
 <div class="eq">\[
  \frac{a(n)}{\varphi(n)p(n)} =
  1+\left(\frac{32}{3}\right)^{1/4}\!w_2(n)n^{-1/4}
@@ -601,15 +615,40 @@ another factor of \(n^{-1/2}\).</p>
 <p id="proof">Consequently, to retain powers through \(n^{-K/4}\), use precisely the
 pairs \((g,j)\) with \(g\mid n\) and \(g-1+2j\le K\). The proof bounds both the number of missed atoms and the number of repeated descriptions.
 One array of rational coefficients works for every fixed \(K\).</p>
-<p id="periodic">The expansion has three forms. The partition sum \(E_K\)
-and its elementary version \(F_K\) give relative error \(O_K(n^{-(K+1)/4})\).
-For each of these formulas, the bound is sharp along an arithmetic progression.
-Collecting powers gives the unique periodic coefficient expansion \(T_K\).
-Its error has exactly this order, gaining one further factor of \(n^{-1/4}\)
-when \(K\) is even and \(n\) is odd.</p>
+<p id="periodic">The partition sum \(E_K\), its elementary version \(F_K\)
+and the unique periodic polynomial \(T_K\) all have relative error
+\(O_K(n^{-(K+1)/4})\). For \(T_K\) the error gains one further factor
+\(n^{-1/4}\) precisely when \(K\) is even and \(n\) is odd.
+Use <a href="details.html#even">even spacings</a> in the two sums and
+the same sharp law holds for all three at every fixed order.</p>
 <p><a href="details.html#local">Follow the derivation</a> &middot;
 <a href="details.html#nine">Explore the nine rows at \(K=8\)</a></p>
 </section>
+<section id="growing">
+<h2>How far can the expansion go?</h2>
+<p>Take \(m=\lfloor\varepsilon\sqrt n\rfloor\) with a small fixed
+\(\varepsilon&gt;0\). Then \(B\sqrt m\,x\le B\sqrt\varepsilon&lt;1\).
+The last term in Theorem 1.1 decays exponentially in \(\sqrt n\).
+The error of the polynomial is now governed by \(\mathcal S(n)\).
+The suitably spaced partition sum includes these secondary terms and
+achieves exponential accuracy on every input.
+<a href="details.html#growth">See the sharp uniform bound.</a></p>
+<p>Which group orders still give the polynomial exponential accuracy?
+For a sufficiently small fixed ratio of retained powers to \(\sqrt n\),
+the <a href="details.html#arithmetic">factorization criterion</a> picks out
+bounded multiples of primes and of products of two comparable primes.
+A prime square qualifies. A growing sequence of prime cubes does not.</p>
+</section>
+<section id="recovery">
+<h2>Which arithmetic data suffice?</h2>
+<p><a href="Divisor-recovery.pdf">Paper II, <em>Optimal recovery from divisor weights</em></a>,
+asks how many exact weight readings determine the coefficients.
+The six at \(2,3,5,7,8,27\) recover degrees zero through nine.
+The next degree gives a sharp relative error constant of \(b_{11,0}/20\)
+on the \(n^{-5/2}\) scale. These readings determine coefficients, while
+counting the multisets exactly is a separate problem.</p>
+</section>
+
 <section id="exact">
 <h2>Proof and computation</h2>
 <p id="lean">The <a href="reproduce.html#map">Lean statement map</a> links the
@@ -617,20 +656,24 @@ claims to the formal proofs. The <a href="table.html">exact counts</a> come
 from separate programs. The <a href="plot.html">numerical comparison</a> shows
 why the first nine rows can still give large errors at small group orders.</p>
 </section>
-""", REPO=E_(REPO_ROOT_URL), TERMS=", ".join(first_terms))
+""", REPO=E_(REPO_ROOT_URL), TERMS=", ".join(first_terms), MASTER=display("mastereq"))
     return page("index.html", PAPER_TITLE, body)
 
 
 def details_html():
     body = fill(r"""
-<p>The proof starts with a counting problem in a quotient and ends with a
-polynomial in \(x=n^{-1/4}\). The same cutoff works at each step.</p>
+<p>Quotient partitions give an expansion in \(x=n^{-1/4}\).
+The size of the error depends on how the rows are evaluated and how
+many powers we keep.</p>
 <nav class="toc" aria-label="Steps of the proof"><ol>
 <li><a href="#local">Locate the quotient</a></li>
 <li><a href="#approx">Take differences</a></li>
 <li><a href="#elementary">Evaluate each row</a></li>
 <li><a href="#periodic">Read off the error</a></li>
+<li><a href="#even">Change the spacing</a></li>
 <li><a href="#nine">Use the nine rows</a></li>
+<li><a href="#growth">Let the order grow</a></li>
+<li><a href="#arithmetic">Read the error from the divisors</a></li>
 </ol></nav>
 
 <section id="local">
@@ -651,6 +694,11 @@ would complete a proper zero sum. Once the interval is wide enough,
 the remaining steps cannot jump over it. This bounds the positive and
 negative masses separately. A second estimate controls how often the
 same atom can be described in different ways.</p>
+<p>Section 3 of Paper I obtains this interval from sums with many
+disjoint pair representations. Retain the descriptions with
+\(g(1+b)\le\delta\sqrt n\) for a sufficiently small fixed \(\delta&gt;0\).
+The resulting counting error is exponentially small in \(\sqrt n\)
+relative to the leading term.</p>
 </section>
 
 <section id="approx">
@@ -714,8 +762,22 @@ degree needs an even divisor. On odd inputs the next degree brings back
 the row \(g=1\).</p>
 </section>
 
+<section id="even">
+<h2>5. Change the spacing</h2>
+<p>Choose a positive even integer \(h\) separately in each row and
+use \(\Delta_h f(q)=(f(q+h)-f(q))/h\). The coefficients must change
+with the step. If \(f_g(Y)=\sum_i c_{g,i}(Y-1)^i\), the new coefficient is</p>
+<div class="eq">\[d^{(h)}_{g,j}=[z^j]f_g((1+hz)^{1/h}).\]</div>
+<p>For every \(j\ge1\), \(j!d^{(h)}_{g,j}\) is an odd integer.
+This prevents a row from disappearing. With the steps held fixed, the
+polynomial’s sharp parity law above now holds for both sums at every
+fixed cutoff. All three degree-\((K+1)\) error profiles have the same
+level sets. Thus any readings that determine one determine the others,
+as used in <a href="Divisor-recovery.pdf">Paper II, §5</a>.</p>
+</section>
+
 <section id="nine">
-<h2>5. Use the nine rows</h2>
+<h2>6. Use the nine rows at unit spacing</h2>
 <p>At \(K=8\), \(E_8\) and \(F_8\) have relative error of order
 \(n^{-9/4}\) on even inputs and \(n^{-5/2}\) on odd inputs. In particular,
 both errors are \(o(n^{-2})\). Use only rows for which \(g\mid n\).</p>
@@ -731,11 +793,76 @@ both errors are \(o(n^{-2})\). Use only rows for which \(g\mid n\).</p>
 <p>For \(n=11\), the first row alone supplies \(E_8\).
 It uses five ordinary partition numbers, from \(p(n)\) through \(p(n+4)\).
 At a multiple of \(2520\), all nine rows occur.</p>
-<p><a href="plot.html">Compare these formulas with the computed counts</a>
-or return to the <a href="A002956-preprint.pdf">full proof</a>.</p>
+<p>The <a href="plot.html">numerical comparison</a> uses these original
+unit steps and coefficients.</p>
+</section>
+
+<section id="growth">
+<h2>7. Let the order grow</h2>
+<p>Write \(m=K+1\) and \(R=\sqrt n\). Round \(m/g\) up to an even integer.</p>
+@@MESH@@
+<p>At \(m=9\) this gives
+\(10,6,4,4,2,2,2,2,2\). The first row now takes five values from
+\(p(n)\) to \(p(n+40)\) in steps of ten, with the transformed coefficients.</p>
+<p>The partition sum with these steps satisfies</p>
+@@EXACTE@@
+<p>A small enough fixed ratio \(m/R\) makes this exponentially small.
+The estimate alone gives no guarantee of exact rounding.</p>
+<p>The periodic polynomial omits secondary terms from the partition
+series. Smaller than every fixed inverse power, these terms matter when
+the order grows, particularly for divisors of size comparable to
+\(n^{1/4}/\sqrt{\log n}\). Define</p>
+<div class="eq">\[ H_m=\sup_{n\ge1} x^{-m}
+  \frac{|a(n)-T_{m-1}(n)|}{M(n)},\qquad x=n^{-1/4}.\]</div>
+<p>The coefficient norms \(\|C_k\|_\infty\) grow like
+\(\sqrt{k!}\) up to exponential factors. The sharp uniform remainder
+has a different scale. With \(\lambda_0=\pi/\sqrt6\),</p>
+@@TYPE@@
+<p>The supremum ranges over all positive integer inputs. For the transition
+and the inputs approaching this bound, see <a href="A002956-preprint.pdf">Paper I,
+§§5–6</a>. The <a href="reproduce.html#extensions">verification guide</a>
+identifies which steps have a complete Lean proof.</p>
+</section>
+
+<section id="arithmetic">
+<h2>8. Read the error from the divisors</h2>
+<p>For each divisor \(g\), the formula for colored partitions has a principal term
+and, starting at \(g=25\), secondary terms. The principal term gives the powers
+of \(x\). The secondary terms contribute a nonnegative correction
+\(\mathcal S(n)\). Write \(r_m(n)=(a(n)-T_{m-1}(n))/M(n)\).
+For every \(m\ge1\) and large \(n\) the corrected expansion is</p>
+@@SPLIT@@
+<p>To find the scale of the correction, put \(A^2=24\lambda_0\) and
+compare the costs of the divisors up to the square root.</p>
+@@COST@@
+<p>Now fix a sufficiently small \(\varepsilon&gt;0\) and take
+\(m=\lfloor\varepsilon R\rfloor\). When \(D(n)=o(R)\), the
+polynomial eventually underestimates the count and
+\(\log r_m(n)\sim-D(n)\). This is a statement along sequences of inputs.</p>
+<p class="thm"><strong>Exponential accuracy.</strong>
+Along a sequence tending to infinity, the error is \(O(e^{-cR})\)
+for some \(c&gt;0\) exactly when some fixed integer \(B\ge1\)
+excludes every divisor from \((B,R/B)\) for all sufficiently large inputs.</p>
+<p>For \(n&gt;B^6\) the condition has an exact prime factorization test.
+One must have \(n=bp\) or \(n=bpq\), where \(1\le b\le B\),
+\(p\) is prime, and in the second case \(q\) is prime,
+\(p\le q\) and \(bq\le B^2p\). Thus the ratio of the two primes
+stays bounded. For example, the square of a prime has a divisor at
+the upper endpoint when \(B=1\), which is permitted.
+For \(n=p^3\) the divisor \(p\) eventually lies strictly inside the
+excluded interval for every fixed \(B\).</p>
+<p>The same conclusions hold for the elementary sum with any positive
+integer steps satisfying \(gh_g\le B_1 m\) in each retained row.
+The steps can depend on the input. Choose \(\varepsilon\) sufficiently
+small in terms of the fixed bound \(B_1\). Both unit and rounded steps
+qualify. The partition sum with <em>rounded</em> steps retains the
+correction and gives exponential accuracy on every input sequence. See <a href="A002956-preprint.pdf">Paper I, §6</a>
+for the proof and the quantitative logarithmic estimate.</p>
 </section>
 """, SUM=display("eq:sum"), BESSEL=display("eq:bessel"),
-        EXPANSION=display("eq:expansion"), PARITY=display("eq:parity"), COEF=coef_table())
+        EXPANSION=display("eq:expansion"), PARITY=display("eq:parity"), COEF=coef_table(),
+        MESH=display("mesh"), EXACTE=display("exactE"), TYPE=display("type"),
+        SPLIT=display("split"), COST=display("cost"))
     return page("details.html", "From quotient partitions to the error term", body)
 
 
@@ -861,6 +988,42 @@ def reproduce_html():
     rows = "".join(
         f'<tr><td>{name}</td><td>{link("lean/A002956/" + source + ".lean", "<code>" + decl + "</code>")}</td></tr>'
         for name, source, decl in statements)
+    extensions = [
+        ("Popular pairs and the strip", "WrappedBand", "PopularPairs.positive_band"),
+        ("Quotient geometry", "WrappedGeometry", "PopularPairs.wrapped_geometry"),
+        ("Factorial-scaled oddness", "EvenRows", "EvenStep.actual_odd"),
+        ("Fixed-order parity and level sets", "EvenAll", "EvenStep.all_three"),
+        ("Rounded evaluation nodes", "EvenRounded", "EvenStep.node_mass"),
+        ("Linear lower bound in Paper II", "GevreyLower", "GevreyLower.linear_witness"),
+        ("Coefficient growth obstruction", "GevreyLower", "GevreyLower.coefficient_obstruction"),
+        ("Exact coefficient order", "Assemble", "Power.Gevrey.exact_order"),
+        ("Stability of rounded sums", "AdaptiveNorm", "EvenStep.rounded_savings"),
+        ("All positive spacings with bounded row increments", "WideAggregate", "Power.Gevrey.bounded_elementary"),
+        ("Elementary sum against the polynomial", "MeshAggregate", "Power.Gevrey.adaptive_elementary"),
+        ("Unit-step elementary sum", "Aggregate", "Power.Gevrey.elementary_aggregate"),
+        ("Finite expansion over all positive saddles", "PolarExpansion", "Circle.all_polar_arcs"),
+        ("Lower bound for the normalized arc", "PolarLower", "CircleArc.normalized_lower"),
+        ("Uniform partition integral estimate", "UniformPolar", "Circle.uniform_polar"),
+        ("Divisor criterion for the cost", "CostGap", "ArithmeticLaw.gap_cost_iff"),
+        ("Exact prime factorization test", "FactorShape", "ArithmeticLaw.gap_iff_factor"),
+        ("Full model at proportional depth", "FullExponential", "Correction.full_exponential"),
+        ("Principal expansion at proportional depth", "PrincipalExponential", "Correction.principal_exponential"),
+        ("Secondary row bounds", "ConcreteRows", "Correction.secondary_estimates"),
+        ("Common reference depth", "Unconditional", "ArithmeticLaw.analytic_inputs_uniform"),
+        ("One correction for all orders", "ArithmeticResult", "ArithmeticLaw.fixed_correction"),
+        ("Signed arithmetic error law", "ArithmeticResult", "ArithmeticLaw.signed_error"),
+        ("Exponential accuracy along a sequence", "ArithmeticResult", "ArithmeticLaw.exponential_criterion"),
+        ("Elementary sums with bounded spacings", "Unconditional", "ArithmeticLaw.elementary_error_law"),
+        ("Sharp uniform limit for the actual count", "Unconditional", "ArithmeticLaw.sharp_uniform_type"),
+    ]
+    linked = []
+    for name, source, decl in extensions:
+        path = "extensions/lean/" + source + ".lean"
+        text = (ROOT / path).read_text(encoding="utf-8")
+        if not re.search(r"^theorem\s+(?:[\w.]+\.)?"
+                         + re.escape(decl.split(".")[-1]) + r"\b", text, re.M):
+            sys.exit(f"build.py: missing {decl} in {path}")
+        linked.append(f'<tr><td>{name}</td><td>{link(path, "<code>" + decl + "</code>")}</td></tr>')
     body = f"""
 <p>Start with the <a href="A002956-preprint.pdf">paper</a>, the
 {link("README.md", "project overview")} or the
@@ -874,6 +1037,20 @@ The local coefficients used in the sharp polynomial estimate exist by
 <div class="scroll"><table class="lean">
 <thead><tr><th>Result</th><th>Lean declaration</th></tr></thead>
 <tbody>{rows}</tbody></table></div>
+<h2 id="extensions">Even spacings, growing orders and arithmetic accuracy</h2>
+<div class="scroll"><table class="lean">
+<thead><tr><th>Result</th><th>Lean declaration</th></tr></thead>
+<tbody>{"".join(linked)}</tbody></table></div>
+<p>Lean proves the parity law and level-set equivalence for each fixed
+cutoff, and the matching upper and lower bounds of Gevrey order one half
+for the periodic coefficients. The fixed-order constants may depend on
+the cutoff. Lean also proves the prime factorization test for a divisor gap.
+Lean proves that the correction is positive exactly when a retained
+divisor is at least 25, assuming \\(2m_0^2\\le n\\).
+Lean proves both exponential comparisons at a common reference depth
+and bounds each secondary row. Together these estimates give the
+arithmetic error law and sharp uniform limit for the actual count. See the
+{link("FORMALIZATION.md", "formalization guide")} for scope and dependencies.</p>
 <h2>Check the proofs</h2>
 <p>With elan installed, run these commands from the repository root.
 The project pins Lean and Mathlib to version 4.19.0.</p>
@@ -887,6 +1064,16 @@ lake env lean -j1 -DElab.async=false AuditCore.lean</code></pre>
 {link("lean/AuditCore.lean", "AuditCore.lean")} checks theorem dependencies
 against the permitted axioms of propositional extensionality, classical choice
 and quotient soundness.</p>
+<p>Run the extension independently from the repository root with Python
+3.10 or later. It has a separate copy of the required Lean sources.</p>
+<pre><code>cd extensions/lean
+lake exe cache get
+lake env python3 verify.py -j 3</code></pre>
+<p><a href="Divisor-recovery.pdf">Paper II</a> applies the fixed-order results.
+Its {link("divisor-recovery/paper/Divisor-recovery.tex", "source")} gives the full recovery
+argument. Its {link("divisor-recovery/README.md", "theorem map")} and
+{link("divisor-recovery/verification/BUILD.md", "build guide")} describe the
+separate recovery project, which imports the core counting modules. The extension links above cover the shared coefficient claims.</p>
 <h2>Check the data and figures</h2>
 <p>The <a href="table.html">exact counts</a> come from separate
 {link("enumeration/README.md", "enumeration programs")}.
@@ -1080,9 +1267,9 @@ def main():
     for name, text in files.items():
         (out / name).write_text(text, encoding="utf-8")
     shutil.copytree(HERE / "katex", out / "katex", dirs_exist_ok=True)
-    shutil.copy2(PAPER_PDF, out / PAPER_PDF.name)
-    shutil.copy2(PAPER2_PDF, out / PAPER2_PDF.name)
-    print(f"wrote {len(files)} files, the PDF and katex/ to {out} ({len(values)} values, max n = {max(values) if values else '-'})")
+    for pdf in (PAPER_PDF, RECOVERY_PDF):
+        shutil.copy2(pdf, out / pdf.name)
+    print(f"wrote {len(files)} files, both PDFs and katex/ to {out} ({len(values)} values, max n = {max(values) if values else '-'})")
     if args.audit:
         for key, line in AUDIT.items():
             print(f"audit: {key:24s} preprint line {line:5d}")

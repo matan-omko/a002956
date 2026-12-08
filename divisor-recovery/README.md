@@ -2,7 +2,7 @@
 
 Matan Sokolovsky · Paper II · 8 December 2026
 
-Read **paper/Divisor-recovery.pdf** for the five-page argument. **HANDOFF.md** describes how to replace the previous Paper II materials and keep the original counting paper separate. **Novelty-review.md** explains the literature, competing derivations, and uncertainty about priority.
+Read **paper/Divisor-recovery.pdf** for the five-page argument. The [counting paper](../paper/A002956-preprint.pdf) supplies the asymptotic expansion used in §5. **Novelty-review.md** explains the literature, competing derivations, and uncertainty about priority.
 
 ## What the paper proves
 
@@ -16,12 +16,15 @@ We have a family of real weights \(w_d(n)\), multiplicative in the index across 
 
 All observation sets here are fixed before seeing the input. Each exact weight costs one query, regardless of the index size. The asymptotic model allows the prescribed scale functions outside the coefficient decoders. It gives no runtime guarantee, finite-input estimate or result about adaptive sampling. The sparse-target theorem concerns prime-power targets. The single-row theorem also handles composite indices under the stated observation hypothesis.
 
+The two fixed even-step formulas have first omitted profiles with the same level sets as the corresponding periodic coefficient. Exact recovery transfers to both profiles, while numerical minimax errors depend on the values being recovered. Section 5 also tests every linear design omitting the newest index on the divisors of that index, even when larger indices are observed.
+
 ## Verification
 
-In this repository **lean/A002956** is a link to the counting proofs in [../lean/A002956](../../lean/A002956), so there is one copy of the Paper I sources. They are the same 219 files the audit below was run on, byte for byte.
+This project uses the link `lean/A002956` to [the core counting proofs](../lean/A002956). Keep that link when checking out or unpacking the repository. The [joint verification guide](../FORMALIZATION.md) covers the shared deductions in §5 under a separate build at `../extensions/lean/`.
 
+Install elan, Git and Python 3.9 or newer. Initial fetching of Lean 4.19.0 and the mathlib v4.19.0 cache requires network access.
 
-The archive contains the Lean sources, the required 219 original counting modules, a pinned Lake manifest and the axiom report. Install elan, Git and Python 3.9 or newer. Initial fetching of Lean 4.19.0 and the mathlib v4.19.0 cache requires network access.
+From `divisor-recovery/` run
 
 ~~~sh
 cd lean
@@ -56,9 +59,11 @@ Names below omit the enclosing namespace where it is clear from the file. The au
 | Theorem 5 | LinearMinimax.lean · linear_sharp_iff. LinearBest.lean · linear_minimum, linear_strict. LinearTransfer.lean · linear_transfer_iff |
 | §5, including both consecutive cases | Application.lean · relative_actual, scheduled, linear, prefix_result, classification. Closed.lean · sharp_closed. Six.lean · six, six_attained |
 
+For the revised §5 application, [EvenAll.lean](../extensions/lean/EvenAll.lean) gives `EvenStep.all_three`, and [GevreyLower.lean](../extensions/lean/GevreyLower.lean) gives `GevreyLower.linear_witness`. These two entries are audited in the joint project.
+
 The Lean rows use a periodic continuation to input zero. The analytic limit is over positive integers tending to infinity. The Lean formulation of a limsup bound uses eventual bounds for every strictly larger constant, so a competitor with unbounded scaled errors is handled explicitly.
 
-To rebuild the PDF run Tectonic on **paper/Divisor-recovery.tex**. To check the archive's integrity run the following from the extracted package root.
+To rebuild the PDF run Tectonic on **paper/Divisor-recovery.tex**. To check the archive's integrity run the following from `divisor-recovery/`.
 
 ~~~sh
 sha256sum -c verification/SHA256SUMS
