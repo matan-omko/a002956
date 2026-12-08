@@ -6,7 +6,7 @@ open Filter Asymptotics Finset Elementary Descent LiftedParts
 noncomputable section
 
 def marking (A n g b : ℕ) :=
-  if g+b ≤ A then Nat.sqrt (n/g) else Sparse.cutoff (1/800000) n
+  if g+b ≤ A then Nat.sqrt (n/g) else Sparse.cutoff (1/840) n
 
 def retainedBound (g b n : ℕ) : ℝ :=
   if g ∣ n then ((n/g).totient:ℝ)*Majorant.partBound g (n/g) b (Nat.sqrt (n/g)) else 0

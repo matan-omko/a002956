@@ -20,10 +20,10 @@ structure StageBounds (s h L d D B J M : ℕ) : Prop where
 structure Numerics (n t : ℕ) : Prop where
   big : 10000≤t
   logle : rounds n≤t
-  narrow_le : t^49996≤narrow n
-  cutoff_le : t^49997≤SieveRates.cutoff n
-  scrap_le : t^49999≤SieveRates.scrap n
-  upper : n ≤ t^100001
-  lower : t^100000 ≤ n
+  narrow_le : t^60≤narrow n
+  cutoff_le : t^61≤SieveRates.cutoff n
+  scrap_le : t^63≤SieveRates.scrap n
+  upper : n ≤ 2*t^128
+  lower : t^128 ≤ n
 
 end A002956.Shape

@@ -1,7 +1,5 @@
-import A002956.PowerSharp
+import A002956.Minimax
 import A002956.DeepTheorem
-import A002956.LeadingResult
-import A002956.PowerMain
 
 namespace A002956.Power
 open Filter Topology Asymptotics
@@ -59,14 +57,7 @@ noncomputable section
 /-- At every cutoff both divisor formulas have the optimal relative exponent. -/
 theorem optimal (K : ℕ) (P : ℕ → ℕ → ℝ) (hp : P=partitionPart ∨ P=Deep.elementary (K+1)) :
     ¬ relError (Deep.series (K+1) P) =o[atTop] (fun n : ℕ => 1/(n:ℝ)^(((K:ℝ)+1)/4)) := by
-  intro he
-  obtain ⟨a,ha⟩ := exists_local
-  obtain ⟨b,hb,ht⟩ := probe K P hp
-  have hh := relative_little (L:=K+1) (f:=Deep.series (K+1) P) (by push_cast; exact he)
-  have hs := (hh.add (ht.trans_isLittleO (next_power_small (K+1)))).congr
-    (fun n => sub_add_sub_cancel _ _ _) (fun _ => rfl)
-  exact ha.top_exclusion (K+1) b hb
-    (ha.good.unique_through (K+1) hs (periodic_family a) (periodic_family b))
+  simpa only [x_pow,Nat.cast_add,Nat.cast_one] using (series_usesRows K P hp).not_little
 
 theorem optimal_faster (K : ℕ) (P : ℕ → ℕ → ℝ) (hp : P=partitionPart ∨ P=Deep.elementary (K+1))
     {α : ℝ} (ha : ((K:ℝ)+1)/4 < α) :

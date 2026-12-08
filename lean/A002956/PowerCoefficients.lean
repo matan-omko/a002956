@@ -3,7 +3,7 @@ import A002956.PowerLocal
 import A002956.PowerPeriod
 import A002956.PowerArithmetic
 import A002956.DeepFirst
-import A002956.DeepRecovery
+import A002956.FirstOrder
 import A002956.BandsArithmetic
 
 namespace A002956.Power
@@ -97,9 +97,7 @@ theorem Local.nonconstant (ha : Local a) {k : ℕ} (hk : 0<k) (r : ℝ) :
   exact (ha.diagonal_pos k).ne' he
 
 theorem Local.C_zero (ha : Local a) (n : ℕ) : C a 0 n = 1 := by
-  have he : Deep.coeff 1 0 = 1 := by
-    rw [Deep.coeff_nine (by decide) (by decide)]
-    norm_num [moments]
+  have he := Deep.initial_coeff (g:=1) (by decide) (by decide)
   have hp : 0<Leading.K := by unfold Leading.K; positivity
   rw [C,show Icc 1 (0+1) = ({1} : Finset ℕ) by decide,sum_singleton,w_one,mul_one,
     ha.diagonal 0]
@@ -108,8 +106,8 @@ theorem Local.C_zero (ha : Local a) (n : ℕ) : C a 0 n = 1 := by
 theorem Local.C_one (ha : Local a) {n : ℕ} (hn : 0<n) :
     C a 1 n = SecondOrder.oscillation n := by
   have he : (Deep.coeff 2 0:ℝ) = Leading.coeff 2 0 := by
-    rw [Deep.coeff_nine (by decide) (by decide)]
-    rfl
+    rw [Deep.initial_coeff (by decide) (by decide)]
+    norm_num [Leading.coeff,moments]
   have hc : weight a 1 2 = (32/3:ℝ)^(1/4:ℝ) := by
     rw [ha.diagonal 1,←Leading.second_constant]
     change factor 2 * ((Deep.coeff 2 0:ℝ)*Leading.amplitude 2) = _

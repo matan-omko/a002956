@@ -2,6 +2,12 @@ import A002956.DeepExpansion
 import A002956.DeepFirst
 import A002956.KernelCount
 
+/-- For g = 1, 2 the zero-sum-free multisets are the empty multiset
+and the nonzero singletons. The kernel recurrence reduces by definition. -/
+theorem A002956.Deep.initial_coeff {g : ℕ} (hg : 0 < g) (hu : g ≤ 2) : coeff g 0 = 1 := by
+  have h : KernelCount.compute g = some g := by interval_cases g <;> rfl
+  rw [constant_coeff hg, KernelCount.certificate h, div_self (by positivity)]
+
 namespace A002956.FirstOrder
 open Filter Asymptotics Topology Descent LiftedParts Finset Elementary
 noncomputable section
@@ -11,10 +17,7 @@ def quarterScale (n : ℕ) := scale n * (1/(n:ℝ)^(1/4:ℝ))
 /-- The leading estimate is the first truncation of the general expansion. -/
 theorem first_error (_tr : Truncation) :
     (fun n => actual n - scale n) =O[atTop] quarterScale := by
-  have h : Deep.coeff 1 0 = 1 := by
-    rw [Deep.constant_coeff (by decide),show Nat.card {v : Counts 1 // ZeroFree v} = 1
-      from KernelCount.certificate (by decide +kernel)]
-    norm_num
+  have h := Deep.initial_coeff (g:=1) one_pos (by decide)
   have he : Deep.err 1 = quarterScale := by funext n; norm_num [Deep.err,quarterScale]
   simpa [Deep.series,Deep.row,Deep.weight,he,h,delta,partitionPart,scale]
     using (Deep.expansion 1 (by decide)).1

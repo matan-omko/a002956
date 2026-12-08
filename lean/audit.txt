@@ -1,4 +1,4 @@
-Audited 8637 theorem declarations in 387 modules rooted at A002956.
+Audited 7294 theorem declarations in 331 modules rooted at A002956.Core.
 Union of all dependencies on axioms: [propext, Classical.choice, Quot.sound]
 def A002956.IsAtom : {n : ℕ} → A002956.Counts n → Prop :=
 fun {n} v => v ≠ 0 ∧ n ∣ A002956.weight v ∧ ∀ w ≤ v, w ≠ 0 → n ∣ A002956.weight w → w = v
@@ -6,73 +6,71 @@ def A002956.a : ℕ → ℕ :=
 fun n => Nat.card { v // A002956.IsAtom v }
 def A002956.actual : ℕ → ℝ :=
 fun n => ↑(A002956.a n)
-def A002956.partitionPart : ℕ → ℕ → ℝ :=
-fun g m => ↑(A002956.partitions g m)
-def A002956.elementaryPart : ℕ → ℕ → ℝ :=
-fun g m =>
-  let t := 24 * ↑m - ↑g;
-  let x := Real.pi * √(↑g * t) / 6;
-  let series :=
-    ∑ h ∈ Finset.range (A002956.degree g + 1),
-      (-1) ^ h / (↑h.factorial * (8 * x) ^ h) * ∏ i ∈ Finset.range h, ((↑g + 2) ^ 2 - (2 * (↑i + 1) - 1) ^ 2);
-  2 * Real.pi * (↑g / t) ^ ((↑g + 2) / 4) * Real.exp x / √(2 * Real.pi * x) * series
-def A002956.formulaRow : (ℕ → ℕ → ℝ) → ℕ → ℕ → ℝ :=
-fun P g n =>
-  if g ∣ n then
-    ↑(n / g).totient *
-      ∑ j ∈ Finset.range (A002956.degree g + 1), ↑((A002956.moments g)[j]?.getD 0) * A002956.delta (P g) j (n / g)
-  else 0
-def A002956.degree : ℕ → ℕ :=
-fun g => (9 - g) / 2
-def A002956.rows : Finset ℕ :=
-Finset.Icc 1 9
-def A002956.E : ℕ → ℝ :=
-A002956.total (A002956.formulaRow A002956.partitionPart)
-def A002956.F : ℕ → ℝ :=
-A002956.total (A002956.formulaRow A002956.elementaryPart)
-def A002956.rate : ℕ → ℝ :=
-fun n => 1 / ↑n ^ (9 / 4)
 def A002956.relError : (ℕ → ℝ) → ℕ → ℝ :=
 fun f n => |A002956.actual n - f n| / A002956.actual n
-def A002956.Target : (ℕ → ℝ) → Prop :=
-fun f => ∃ N, ∀ n ≥ N, A002956.relError f n < 1 / ↑n ^ 2
 def A002956.Leading.main : ℕ → ℝ :=
 fun n => ↑n.totient * Real.exp (Real.pi * √(2 * ↑n / 3)) / (4 * √3 * ↑n)
-def A002956.SecondOrder.deviation : ℕ → ℝ :=
-fun n => ↑n ^ (1 / 4) * (A002956.actual n / A002956.Leading.main n - 1)
-def A002956.SecondOrder.earlier : ℕ → ℕ → ℝ :=
-fun g n => ∑ h ∈ {x ∈ A002956.rows | x < g}, A002956.formulaRow A002956.elementaryPart h n
-def A002956.gapConstant : ℝ :=
-(32 / 3) ^ (1 / 4) * (3 / (2 * Real.pi ^ 2)) ^ 2 * (10395 / 32768)
-A002956.Shape.classification :
-  ∀ᶠ (n : ℕ) in Filter.atTop,
-    ∀ [inst : NeZero n],
-      A002956.Descent.StructureAt n (A002956.SieveRates.scrap n) (A002956.SieveRates.cutoff n)
-        (A002956.Descent.rounds n)
-A002956.verified_rows (g : ℕ) (hg : g ∈ A002956.rows) : A002956.ProfileRow.Identity g
-A002956.Circle.pentagonal {q : ℂ} (hq : ‖q‖ < 1) :
-  ∏' (n : ℕ), (1 - q ^ (n + 1)) = ∑' (k : ℤ), (-1) ^ k * q ^ (k * (3 * k - 1) / 2).toNat
-A002956.Circle.eta_inversion {z : ℂ} (hz : 0 < z.re) :
-  A002956.Circle.P z =
-    (z / (2 * ↑Real.pi)) ^ (1 / 2) * Complex.exp (↑Real.pi ^ 2 / (6 * z) - z / 24) *
-      A002956.Circle.P (4 * ↑Real.pi ^ 2 / z)
-A002956.Circle.coefficient_half (g m : ℕ) {t : ℝ} (ht : 0 < t) :
-  ∫ (θ : ℝ) in 0 ..Real.pi, (Complex.exp (↑m * (↑t + ↑θ * Complex.I)) * A002956.Circle.P (↑t + ↑θ * Complex.I) ^ g).re =
-    Real.pi * A002956.partitionPart g m
-A002956.Circle.contour_estimate {g : ℕ} {x : ℝ} (hx : 0 ≤ x) :
-  |(∫ (y : ℝ) in 0 ..1, (A002956.Circle.model g x (1 + ↑y * Complex.I)).re) - A002956.Circle.arc g x| ≤
-    2 ^ g * Real.exp (3 * x / 4)
-A002956.Circle.saddle_estimate (g : ℕ) (hg : 0 < g) :
-  ∃ C δ,
-    0 ≤ C ∧
-      0 < δ ∧
-        ∀ {m : ℕ} {t x : ℝ},
-          A002956.Circle.Saddle g m t x →
-            |Real.pi * A002956.partitionPart g m - A002956.Circle.amp g t * t * A002956.Circle.arc g x| ≤
-              C * A002956.Circle.amp g t * Real.exp x * Real.exp (-(δ * x))
-A002956.Watson.remainder (g d : ℕ) :
-  ∃ C, 0 ≤ C ∧ ∀ (x : ℝ), 0 < x → |A002956.CircleArc.normalized g x - A002956.Watson.series g d x| ≤ C / x ^ (d + 1)
-A002956.Watson.coefficient_formula (g h : ℕ) : A002956.Watson.coefficient g h = A002956.Elementary.term g h 1
+def A002956.partitionPart : ℕ → ℕ → ℝ :=
+fun g m => ↑(A002956.partitions g m)
+def A002956.Deep.coeff : ℕ → ℕ → ℚ :=
+fun g j => (∑ b ∈ A002956.Deep.kept (g + 2 * j) g, A002956.DeepNewton.coeff (A002956.DeepProfile.stencil g b) j) / ↑g
+def A002956.Deep.row : ℕ → (ℕ → ℕ → ℝ) → ℕ → ℕ → ℝ :=
+fun L P g n =>
+  A002956.Deep.weight g
+    (fun q => ∑ j ∈ Finset.range ((L - g) / 2 + 1), ↑(A002956.Deep.coeff g j) * A002956.delta (P g) j q) n
+def A002956.Deep.series : ℕ → (ℕ → ℕ → ℝ) → ℕ → ℝ :=
+fun L P n => ∑ g ∈ Finset.Icc 1 L, A002956.Deep.row L P g n
+def A002956.Deep.elementary : ℕ → ℕ → ℕ → ℝ :=
+fun L g => A002956.Deep.basis g ((L - g) / 2)
+def A002956.Power.Local : (ℕ → ℕ → ℝ) → Prop :=
+fun a => ∀ (g : ℕ), 0 < g → ∀ (d : ℕ), A002956.Power.Fit (A002956.Power.localValue g d) (a g) d
+def A002956.Power.C : (ℕ → ℕ → ℝ) → ℕ → ℕ → ℝ :=
+fun a k n => ∑ g ∈ Finset.Icc 1 (k + 1), A002956.Power.weight a k g * A002956.Power.w g n
+def A002956.Power.normalized : ℕ → ℝ :=
+fun n => A002956.actual n / A002956.Leading.main n
+def A002956.Power.Good : (ℕ → ℝ) → (ℕ → ℕ → ℝ) → Prop :=
+fun f c => ∀ (K : ℕ), (fun n => f n - A002956.Power.trunc c K n) =O[Filter.atTop] fun n => A002956.Power.x n ^ (K + 1)
+def A002956.Power.signedApprox : Bool → ℕ → ℕ → ℝ :=
+fun b K => if b = true then A002956.Diagonal.elementary K else A002956.Diagonal.partition K
+def A002956.Power.signedProfile : Bool → ℕ → ℕ → ℝ :=
+fun b K n => ∑ g ∈ Finset.Icc 1 (K + 2), A002956.Power.signedCoeff b K g * A002956.Power.w g n
+def A002956.Power.trunc : (ℕ → ℕ → ℝ) → ℕ → ℕ → ℝ :=
+fun c K n => ∑ k ∈ Finset.range (K + 1), c k n * A002956.Power.x n ^ k
+def A002956.Power.parityOrder : ℕ → ℕ → ℕ :=
+fun K n => if Even K ∧ Odd n then K + 2 else K + 1
+def A002956.Power.ExactParity : ℕ → Prop :=
+fun K =>
+  ∀ (b : Bool),
+    A002956.relError (A002956.Power.signedApprox b K) =Θ[Filter.atTop] fun n =>
+      A002956.Power.x n ^ A002956.Power.parityOrder K n
+A002956.leading_equivalents :
+  (fun n => A002956.actual n - A002956.scale n) =O[Filter.atTop] A002956.FirstOrder.quarterScale ∧
+    Filter.Tendsto (fun n => A002956.actual n / A002956.scale n) Filter.atTop (nhds 1) ∧
+      Filter.Tendsto (fun n => ↑(A002956.a n) / (↑n.totient * Real.exp (Real.pi * √(2 * ↑n / 3)) / (4 * √3 * ↑n)))
+        Filter.atTop (nhds 1)
+A002956.Pommerening.ell_isBigO :
+  (fun n => ↑(A002956.Pommerening.ell n)) =O[Filter.atTop] fun n => ↑n * ↑(A002956.partitions 1 n)
+A002956.Pommerening.ell_isBigO_exp :
+  (fun n => ↑(A002956.Pommerening.ell n)) =O[Filter.atTop] fun n => Real.exp (Real.pi * √(2 * ↑n / 3))
+A002956.Pommerening.ell_two_pow_ratio :
+  Filter.Tendsto (fun r => ↑(A002956.Pommerening.ell (2 ^ r)) / (2 ^ r * ↑(A002956.partitions 1 (2 ^ r)))) Filter.atTop
+    (nhds (1 / 2))
+A002956.SecondOrder.first_estimate (H : ℕ → ℝ) (hH : H = A002956.scale ∨ H = A002956.Leading.main) :
+  (fun n => A002956.actual n / H n - 1 - A002956.SecondOrder.oscillation n * A002956.Power.x n) =O[Filter.atTop]
+    fun n => A002956.Power.x n ^ 2
+A002956.SecondOrder.first_sharp (H : ℕ → ℝ) (hH : H = A002956.scale ∨ H = A002956.Leading.main) (r : ℝ) :
+  ¬(fun n =>
+        A002956.actual n / H n - 1 - A002956.SecondOrder.oscillation n * A002956.Power.x n -
+          r * A002956.Power.x n ^ 2) =o[Filter.atTop]
+      fun n => A002956.Power.x n ^ 2
+A002956.Deep.localization (L : ℕ) (hL : 0 < L) :
+  (fun n => A002956.actual n - A002956.Deep.localSum L n) =O[Filter.atTop] A002956.Deep.err L
+A002956.DeepBalance.local_estimate {g : ℕ} (hg : 0 < g) (b k : ℕ) :
+  (fun q => A002956.Balance.error g b q) =O[Filter.atTop] fun q => A002956.Descent.Z (g * q) / ↑q ^ k
+A002956.DeepProfile.exact_stencil {g b q : ℕ} (hg : 0 < g) (room : 2 * b < q)
+  (hp : (A002956.Transfer.rowPoly g b).length ≤ q + b) :
+  ↑(A002956.ProfileRow.count g b q) =
+    A002956.DeepNewton.apply (A002956.DeepProfile.stencil g b) (A002956.partitionPart g) q
 A002956.AllColors.explicit_estimate {g : ℕ} (hg : 0 < g) (d : ℕ) :
   ∃ C,
     0 < C ∧
@@ -80,37 +78,66 @@ A002956.AllColors.explicit_estimate {g : ℕ} (hg : 0 < g) (d : ℕ) :
         |A002956.partitionPart g m -
               A002956.Polar.scale g m * A002956.AllColors.expansion g d (A002956.Elementary.X g m)| ≤
           C * A002956.partitionPart g m / ↑m ^ ((↑d + 1) / 2)
-A002956.AllColors.explicit_next {g : ℕ} (hg : 0 < g) (d : ℕ) :
-  Filter.Tendsto
-    (fun m =>
-      A002956.Elementary.X g m ^ (d + 1) *
-        (A002956.partitionPart g m / A002956.Polar.scale g m -
-          A002956.AllColors.expansion g d (A002956.Elementary.X g m)))
-    Filter.atTop (nhds (A002956.Elementary.term g (d + 1) 1))
-A002956.AllColors.coefficient_zero_iff (g h : ℕ) : A002956.Watson.coefficient g h = 0 ↔ Odd g ∧ (g + 1) / 2 < h
-A002956.AllColors.odd_normalized_decay {g : ℕ} (hg : Odd g) (k : ℕ) :
-  Filter.Tendsto
-    (fun m =>
-      ↑m ^ k *
-        (A002956.partitionPart g m / A002956.Polar.scale g m -
-          A002956.AllColors.expansion g ((g + 1) / 2) (A002956.Elementary.X g m)))
-    Filter.atTop (nhds 0)
-A002956.Circle.truncation : A002956.Elementary.Truncation
-A002956.estimates : A002956.Estimates
-A002956.absolute_bounds :
-  (fun n => A002956.actual n - A002956.E n) =O[Filter.atTop] A002956.remainderScale ∧
-    (fun n => A002956.actual n - A002956.F n) =O[Filter.atTop] A002956.remainderScale
-A002956.asymptotic :
-  A002956.relError A002956.E =O[Filter.atTop] A002956.rate ∧
-    A002956.relError A002956.F =O[Filter.atTop] A002956.rate ∧
-      A002956.Target A002956.E ∧
-        A002956.Target A002956.F ∧
-          Filter.Tendsto (fun n => A002956.actual n / A002956.Leading.main n) Filter.atTop (nhds 1)
-A002956.leading_equivalents :
-  (fun n => A002956.actual n - A002956.scale n) =O[Filter.atTop] A002956.FirstOrder.quarterScale ∧
-    Filter.Tendsto (fun n => A002956.actual n / A002956.scale n) Filter.atTop (nhds 1) ∧
-      Filter.Tendsto (fun n => ↑(A002956.a n) / (↑n.totient * Real.exp (Real.pi * √(2 * ↑n / 3)) / (4 * √3 * ↑n)))
-        Filter.atTop (nhds 1)
+A002956.Deep.local_diff {g : ℕ} (hg : 0 < g) (k : ℕ) (s : ℤ) :
+  (fun q => A002956.delta (A002956.partitionPart g) k (↑q + s).toNat) =O[Filter.atTop] A002956.Deep.unitRate g k
+A002956.Deep.profile {g L d : ℕ} (hg : 0 < g) (hd : L ≤ g - 1 + 2 * (d + 1)) (b : ℕ) :
+  (A002956.Deep.weight g fun q =>
+      ↑(A002956.localCount g b q) -
+        (∑ i ∈ Finset.range (d + 1),
+            ↑(A002956.DeepNewton.coeff (A002956.DeepProfile.stencil g b) i) *
+              A002956.delta (A002956.partitionPart g) i q) /
+          ↑g) =O[Filter.atTop]
+    A002956.Deep.err L
+A002956.Deep.colour_vanish {g b j : ℕ} (hg : 0 < g) (hb : 0 < b) (hj : j < A002956.LiftedParts.colourDepth g b) :
+  A002956.DeepNewton.coeff (A002956.DeepProfile.stencil g b) j = 0
+A002956.Deep.constant_coeff {g : ℕ} (hg : 0 < g) : A002956.Deep.coeff g 0 = ↑(Nat.card { v // A002956.ZeroFree v }) / ↑g
+A002956.Deep.linear_coeff {g : ℕ} (hg : 0 < g) : A002956.Deep.coeff g 1 = 1
+A002956.Deep.denominator (g j : ℕ) : ∃ z, A002956.Deep.coeff g j = ↑z / ↑g
+A002956.Deep.coeff_short {g j : ℕ} (hg : 0 < g) (hj : 0 < j) :
+  A002956.Deep.coeff g j =
+    (∑ b ∈ Finset.range (2 * (j - 1) / g + 2), A002956.DeepNewton.coeff (A002956.DeepProfile.stencil g b) j) / ↑g
+A002956.Deep.defect_coeff {g : ℕ} (hg : 0 < g) (j : ℕ) :
+  ↑((PowerSeries.coeff ℤ j) (A002956.Deep.defectSeries g)) = ↑g * A002956.Deep.coeff g j
+A002956.Deep.expansion (L : ℕ) (hL : 0 < L) :
+  (fun n => A002956.actual n - A002956.Deep.series L A002956.partitionPart n) =O[Filter.atTop] A002956.Deep.err L ∧
+    (fun n => A002956.actual n - A002956.Deep.series L (A002956.Deep.elementary L) n) =O[Filter.atTop]
+      A002956.Deep.err L
+A002956.Deep.all_orders (K : ℕ) :
+  (A002956.relError (A002956.Deep.series (K + 1) A002956.partitionPart) =O[Filter.atTop] fun n =>
+      1 / ↑n ^ ((↑K + 1) / 4)) ∧
+    A002956.relError (A002956.Deep.series (K + 1) (A002956.Deep.elementary (K + 1))) =O[Filter.atTop] fun n =>
+      1 / ↑n ^ ((↑K + 1) / 4)
+A002956.Power.optimal (K : ℕ) (P : ℕ → ℕ → ℝ) (hp : P = A002956.partitionPart ∨ P = A002956.Deep.elementary (K + 1)) :
+  ¬A002956.relError (A002956.Deep.series (K + 1) P) =o[Filter.atTop] fun n => 1 / ↑n ^ ((↑K + 1) / 4)
+A002956.Power.signed_relative (b : Bool) (K : ℕ) :
+  (fun n =>
+      A002956.Power.signedRelative b K n -
+        A002956.Power.signedProfile b K n * A002956.Power.x n ^ (K + 1)) =O[Filter.atTop]
+    fun n => A002956.Power.x n ^ (K + 2)
+A002956.Power.exists_local : ∃ a, A002956.Power.Local a
+A002956.Power.canonical :
+  ∃! c, A002956.Power.Good A002956.Power.normalized c ∧ ∀ (k : ℕ), ∃ p, 0 < p ∧ Function.Periodic (c k) p
+A002956.Power.Local.individual_independent {a : ℕ → ℕ → ℝ} (ha : A002956.Power.Local a) (k : ℕ) (v : ℕ → ℝ)
+  (hv : ∀ (g : ℕ), IsAlgebraic ℚ (v g)) :
+  ∑ g ∈ Finset.Icc 1 (k + 1), A002956.Power.weight a k g * v g = 0 ↔
+    ∀ g ∈ Finset.Icc 1 (k + 1), (k + 1 - g) % 2 = 0 → v g = 0
+A002956.Power.Local.omitted_C_zero_iff {a : ℕ → ℕ → ℝ} (ha : A002956.Power.Local a) (K n : ℕ) :
+  A002956.Power.C a (K + 1) n = 0 ↔ Even K ∧ Odd n
+A002956.Power.Local.canonical_signed {a : ℕ → ℕ → ℝ} (ha : A002956.Power.Local a) (K : ℕ) :
+  (fun n =>
+      (A002956.actual n - A002956.Leading.main n * A002956.Power.trunc (A002956.Power.C a) K n) / A002956.actual n -
+        A002956.Power.C a (A002956.Power.parityOrder K n) n *
+          A002956.Power.x n ^ A002956.Power.parityOrder K n) =O[Filter.atTop]
+    fun n => A002956.Power.x n ^ (A002956.Power.parityOrder K n + 1)
+A002956.Power.Local.canonical_parity {a : ℕ → ℕ → ℝ} (ha : A002956.Power.Local a) (K : ℕ) :
+  (A002956.relError fun n => A002956.Leading.main n * A002956.Power.trunc (A002956.Power.C a) K n) =Θ[Filter.atTop]
+    fun n => A002956.Power.x n ^ A002956.Power.parityOrder K n
+A002956.Deep.coeff_nine {g j : ℕ} (hg : g ∈ A002956.rows) (hj : j ≤ A002956.degree g) :
+  A002956.Deep.coeff g j = (A002956.moments g)[j]?.getD 0
+A002956.Deep.sharp_coeff_2 : A002956.Deep.coeff 2 4 = 55
+A002956.Deep.parity_coeff_1_5 : A002956.Deep.coeff 1 5 = 5892
+A002956.Deep.recover_E : A002956.Deep.series 9 A002956.partitionPart = A002956.E
+A002956.Deep.recover_F : A002956.Deep.series 9 (A002956.Deep.elementary 9) = A002956.F
 A002956.relative_errors :
   ((fun n => |↑(A002956.a n) - A002956.E n| / ↑(A002956.a n)) =O[Filter.atTop] fun n => 1 / ↑n ^ (9 / 4)) ∧
     (fun n => |↑(A002956.a n) - A002956.F n| / ↑(A002956.a n)) =O[Filter.atTop] fun n => 1 / ↑n ^ (9 / 4)
@@ -121,963 +148,4 @@ A002956.strict_bounds_unconditional :
         0 < A002956.a n ∧
           |↑(A002956.a n) - A002956.E n| / ↑(A002956.a n) < 1 / ↑n ^ 2 ∧
             |↑(A002956.a n) - A002956.F n| / ↑(A002956.a n) < 1 / ↑n ^ 2
-A002956.SecondOrder.correction :
-  Filter.Tendsto
-    (fun n =>
-      ↑n ^ (1 / 4) * (A002956.actual n / A002956.Leading.main n - 1) -
-        if 2 ∣ n then (32 / 3) ^ (1 / 4) * ↑(n / 2).totient / ↑n.totient else 0)
-    Filter.atTop (nhds 0)
-A002956.SecondOrder.partition_correction :
-  Filter.Tendsto (fun n => ↑n ^ (1 / 4) * (A002956.actual n / A002956.scale n - 1) - A002956.SecondOrder.oscillation n)
-    Filter.atTop (nhds 0)
-A002956.SecondOrder.subsequential_limits (x : ℝ) :
-  (∃ u, StrictMono u ∧ Filter.Tendsto (fun k => A002956.SecondOrder.deviation (u k)) Filter.atTop (nhds x)) ↔
-    x ∈ {0, (32 / 3) ^ (1 / 4), (32 / 3) ^ (1 / 4) / 2}
-A002956.SecondOrder.empirical_distribution (f : ℝ → ℝ) (hf : Continuous f) :
-  Filter.Tendsto (fun N => (↑N)⁻¹ * ∑ i ∈ Finset.range N, f (A002956.SecondOrder.deviation (i + 1))) Filter.atTop
-    (nhds (f 0 / 2 + f ((32 / 3) ^ (1 / 4)) / 4 + f ((32 / 3) ^ (1 / 4) / 2) / 4))
-A002956.SecondOrder.signed_extrema (f : ℕ → ℝ) (hf : f = A002956.scale ∨ f = A002956.Leading.main) :
-  Filter.liminf (fun n => ↑n ^ (1 / 4) * (A002956.actual n / f n - 1)) Filter.atTop = 0 ∧
-    Filter.limsup (fun n => ↑n ^ (1 / 4) * (A002956.actual n / f n - 1)) Filter.atTop = (32 / 3) ^ (1 / 4)
-A002956.SecondOrder.relative_extrema (f : ℕ → ℝ) (hf : f = A002956.scale ∨ f = A002956.Leading.main) :
-  Filter.liminf (fun n => ↑n ^ (1 / 4) * A002956.relError f n) Filter.atTop = 0 ∧
-    Filter.limsup (fun n => ↑n ^ (1 / 4) * A002956.relError f n) Filter.atTop = (32 / 3) ^ (1 / 4)
-A002956.SecondOrder.quarter_sharp (f : ℕ → ℝ) (hf : f = A002956.scale ∨ f = A002956.Leading.main) {α : ℝ}
-  (hα : 1 / 4 < α) : ¬A002956.relError f =O[Filter.atTop] fun n => 1 / ↑n ^ α
-A002956.SecondOrder.residual {g : ℕ} (hg : g ∈ A002956.rows) :
-  Filter.Tendsto
-    (fun n =>
-      ↑n ^ A002956.colorOrder g * ((A002956.actual n - A002956.SecondOrder.earlier g n) / A002956.Leading.main n) -
-        if g ∣ n then A002956.SecondOrder.prefactor g * ↑(n / g).totient / ↑n.totient else 0)
-    Filter.atTop (nhds 0)
-A002956.SecondOrder.row_constant {g : ℕ} (hg : 0 < g) :
-  ↑g ^ (A002956.colorOrder g + 1) * (A002956.Leading.coeff g 0 * A002956.Leading.amplitude g) / A002956.Leading.K =
-    A002956.Leading.coeff g 0 * ↑g ^ ((↑g + 2) / 2) / 24 ^ A002956.colorOrder g
-A002956.SecondOrder.relative_residual {g : ℕ} (hg : g ∈ A002956.rows) :
-  Filter.Tendsto
-    (fun n =>
-      ↑n ^ A002956.colorOrder g * ((A002956.actual n - A002956.SecondOrder.earlier g n) / A002956.actual n) -
-        if g ∣ n then
-          A002956.Leading.coeff g 0 * ↑g ^ ((↑g + 2) / 2) / 24 ^ A002956.colorOrder g * ↑(n / g).totient / ↑n.totient
-        else 0)
-    Filter.atTop (nhds 0)
-A002956.SecondOrder.ninth_profile :
-  Filter.Tendsto
-    (fun n =>
-      ↑n ^ 2 * ((A002956.actual n - A002956.SecondOrder.earlier 9 n) / A002956.actual n) -
-        if 9 ∣ n then if 27 ∣ n then 69255 / 64 else 207765 / 128 else 0)
-    Filter.atTop (nhds 0)
-A002956.SecondOrder.ninth_progression (r : ℕ) (hr : r < 3) :
-  Filter.Tendsto
-    (fun k =>
-      let n := 27 * k + 9 * r;
-      ↑n ^ 2 * ((A002956.actual n - A002956.SecondOrder.earlier 9 n) / A002956.actual n))
-    Filter.atTop (nhds (if r = 0 then 69255 / 64 else 207765 / 128))
-A002956.SecondOrder.ninth_lower :
-  ∀ᶠ (n : ℕ) in Filter.atTop,
-    9 ∣ n → 1082 / ↑n ^ 2 < (A002956.actual n - A002956.SecondOrder.earlier 9 n) / A002956.actual n
-A002956.SecondOrder.eight_target_iff :
-  ∀ᶠ (n : ℕ) in Filter.atTop, A002956.relError (A002956.SecondOrder.earlier 9) n < 1 / ↑n ^ 2 ↔ ¬9 ∣ n
-A002956.SecondOrder.not_target_eight : ¬A002956.Target (A002956.SecondOrder.earlier 9)
-A002956.gap_pos : 0 < A002956.gapConstant
-A002956.prime_separation :
-  Filter.Tendsto
-    (fun p => ↑(2 * p) ^ (9 / 4) * ((A002956.E (2 * p) - A002956.F (2 * p)) / A002956.Leading.main (2 * p)))
-    (Filter.atTop ⊓ Filter.principal {p | Nat.Prime p}) (nhds A002956.gapConstant)
-A002956.prime_separation_relative :
-  Filter.Tendsto (fun p => ↑(2 * p) ^ (9 / 4) * ((A002956.E (2 * p) - A002956.F (2 * p)) / A002956.actual (2 * p)))
-    (Filter.atTop ⊓ Filter.principal {p | Nat.Prime p}) (nhds A002956.gapConstant)
-A002956.joint_sharpness :
-  ¬(A002956.relError A002956.E =o[Filter.atTop] A002956.rate ∧
-        A002956.relError A002956.F =o[Filter.atTop] A002956.rate) ∧
-    ∀ (α : ℝ),
-      9 / 4 < α →
-        ¬((A002956.relError A002956.E =O[Filter.atTop] fun n => 1 / ↑n ^ α) ∧
-            A002956.relError A002956.F =O[Filter.atTop] fun n => 1 / ↑n ^ α)
-def A002956.Deep.series : ℕ → (ℕ → ℕ → ℝ) → ℕ → ℝ :=
-fun L P n => ∑ g ∈ Finset.Icc 1 L, A002956.Deep.row L P g n
-def A002956.Deep.row : ℕ → (ℕ → ℕ → ℝ) → ℕ → ℕ → ℝ :=
-fun L P g n =>
-  A002956.Deep.weight g
-    (fun q => ∑ j ∈ Finset.range ((L - g) / 2 + 1), ↑(A002956.Deep.coeff g j) * A002956.delta (P g) j q) n
-def A002956.Deep.coeff : ℕ → ℕ → ℚ :=
-fun g j => (∑ b ∈ A002956.Deep.kept (g + 2 * j) g, A002956.DeepNewton.coeff (A002956.DeepProfile.stencil g b) j) / ↑g
-def A002956.Deep.elementary : ℕ → ℕ → ℕ → ℝ :=
-fun L g => A002956.Deep.basis g ((L - g) / 2)
-def A002956.Deep.err : ℕ → ℕ → ℝ :=
-fun L n => A002956.scale n * (1 / ↑n ^ (↑L / 4))
-def A002956.DeepExact.walk : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ :=
-fun n x x_1 x_2 x_3 x_4 =>
-  Nat.brecOn (motive := fun x => ℕ → ℕ → ℕ → ℕ → ℕ) x
-    (fun x f x_5 x_6 x_7 x_8 =>
-      (match (motive := (x : ℕ) → ℕ → ℕ → ℕ → ℕ → Nat.below (motive := fun x => ℕ → ℕ → ℕ → ℕ → ℕ) x → ℕ) x, x_5, x_6,
-          x_7, x_8 with
-        | 0, x, x_9, x_10, x_11 => fun x => 0
-        | n_1.succ, 0, m, w, x => fun x => if m ≤ (n - w) % n then 1 else 0
-        | k.succ, r.succ, m, w, B => fun x =>
-          x.1 r m w B +
-            if B.testBit r = true then 0 else x.1 (r + 1) (max m r) ((w + r) % n) (A002956.DeepExact.step n r B))
-        f)
-    x_1 x_2 x_3 x_4
-def A002956.DeepExact.compute : ℕ → ℕ :=
-fun n => A002956.DeepExact.walk n (2 * n) n 0 0 1
-A002956.Deep.localization (L : ℕ) (hL : 0 < L) :
-  (fun n => A002956.actual n - A002956.Deep.localSum L n) =O[Filter.atTop] A002956.Deep.err L
-A002956.Deep.vanish {g b j : ℕ} (hg : 0 < g) (hj : j < A002956.LiftedParts.depth b) :
-  A002956.DeepNewton.coeff (A002956.DeepProfile.stencil g b) j = 0
-A002956.Deep.stable {g L j : ℕ} (hg : 0 < g) (hj : g + 2 * j ≤ L) :
-  A002956.Deep.coeff g j =
-    (∑ b ∈ A002956.Deep.kept L g, A002956.DeepNewton.coeff (A002956.DeepProfile.stencil g b) j) / ↑g
-A002956.Deep.unique {g d : ℕ} (hg : 0 < g) (c : ℕ → ℚ)
-  (h :
-    (fun q => ∑ i ∈ Finset.range (d + 1), ↑(c i) * A002956.delta (A002956.partitionPart g) i q) =O[Filter.atTop]
-      A002956.Deep.unitRate g (d + 1))
-  {j : ℕ} (hj : j ≤ d) : c j = 0
-A002956.Deep.expansion (L : ℕ) (hL : 0 < L) :
-  (fun n => A002956.actual n - A002956.Deep.series L A002956.partitionPart n) =O[Filter.atTop] A002956.Deep.err L ∧
-    (fun n => A002956.actual n - A002956.Deep.series L (A002956.Deep.elementary L) n) =O[Filter.atTop]
-      A002956.Deep.err L
-A002956.Deep.all_orders (K : ℕ) :
-  (A002956.relError (A002956.Deep.series (K + 1) A002956.partitionPart) =O[Filter.atTop] fun n =>
-      1 / ↑n ^ ((↑K + 1) / 4)) ∧
-    A002956.relError (A002956.Deep.series (K + 1) (A002956.Deep.elementary (K + 1))) =O[Filter.atTop] fun n =>
-      1 / ↑n ^ ((↑K + 1) / 4)
-A002956.Deep.recover_E : A002956.Deep.series 9 A002956.partitionPart = A002956.E
-A002956.Deep.recover_F : A002956.Deep.series 9 (A002956.Deep.elementary 9) = A002956.F
-A002956.Deep.coeff_nine {g j : ℕ} (hg : g ∈ A002956.rows) (hj : j ≤ A002956.degree g) :
-  A002956.Deep.coeff g j = (A002956.moments g)[j]?.getD 0
-A002956.Deep.pointed_coeff {g : ℕ} (hg : 0 < g) : A002956.Deep.coeff g 0 = ↑(∑ A, (A002956.Sparse.support ↑A).card) / ↑g
-A002956.Deep.den_dvd (g j : ℕ) : (A002956.Deep.coeff g j).den ∣ g
-A002956.Deep.linear_coeff {g : ℕ} (hg : 0 < g) : A002956.Deep.coeff g 1 = 1
-A002956.Deep.tenth_coeff : A002956.Deep.coeff 10 0 = 217 / 5
-A002956.Deep.progression_jump (f : ℕ → ℝ) (hf : f = A002956.E ∨ f = A002956.F) :
-  Filter.Tendsto
-    (fun t => A002956.Deep.signedError f (2 * (1050 * t + 5)) - A002956.Deep.signedError f (2 * (1050 * t + 11)))
-    Filter.atTop (nhds A002956.Deep.jumpConstant)
-A002956.Deep.individual_sharpness :
-  ¬A002956.relError A002956.E =o[Filter.atTop] A002956.rate ∧ ¬A002956.relError A002956.F =o[Filter.atTop] A002956.rate
-A002956.Deep.individual_faster (α : ℝ) :
-  9 / 4 < α →
-    (¬A002956.relError A002956.E =O[Filter.atTop] fun n => 1 / ↑n ^ α) ∧
-      ¬A002956.relError A002956.F =O[Filter.atTop] fun n => 1 / ↑n ^ α
-A002956.DeepPointed.largest_count {g : ℕ} (hg : 0 < g) :
-  A002956.a g = Nat.card { v // A002956.ZeroFree v ∧ A002956.DeepPointed.Largest v }
-A002956.DeepExact.correct {n : ℕ} (hn : 0 < n) : A002956.DeepExact.compute n = A002956.a n
-def A002956.Power.normalized : ℕ → ℝ :=
-fun n => A002956.actual n / A002956.Leading.main n
-def A002956.Power.x : ℕ → ℝ :=
-fun n => 1 / ↑n ^ (1 / 4)
-def A002956.Power.trunc : (ℕ → ℕ → ℝ) → ℕ → ℕ → ℝ :=
-fun c K n => ∑ k ∈ Finset.range (K + 1), c k n * A002956.Power.x n ^ k
-def A002956.Power.Good : (ℕ → ℝ) → (ℕ → ℕ → ℝ) → Prop :=
-fun f c => ∀ (K : ℕ), (fun n => f n - A002956.Power.trunc c K n) =O[Filter.atTop] fun n => A002956.Power.x n ^ (K + 1)
-def A002956.Power.w : ℕ → ℕ → ℝ :=
-fun g n => if n = 0 then 1 / ↑g else if g ∣ n then ↑(n / g).totient / ↑n.totient else 0
-def A002956.Power.C : (ℕ → ℕ → ℝ) → ℕ → ℕ → ℝ :=
-fun a k n => ∑ g ∈ Finset.Icc 1 (k + 1), A002956.Power.weight a k g * A002956.Power.w g n
-def A002956.Power.weight : (ℕ → ℕ → ℝ) → ℕ → ℕ → ℝ :=
-fun a k g => if (k + 1 - g) % 2 = 0 then A002956.Power.amplitude a g ((k + 1 - g) / 2) else 0
-def A002956.Power.amplitude : (ℕ → ℕ → ℝ) → ℕ → ℕ → ℝ :=
-fun a g j => A002956.Power.factor g * a g j * √↑g ^ j
-def A002956.Power.factor : ℕ → ℝ :=
-fun g => ↑g ^ (A002956.colorOrder g + 1) / A002956.Leading.K
-def A002956.Power.Local : (ℕ → ℕ → ℝ) → Prop :=
-fun a => ∀ (g : ℕ), 0 < g → ∀ (d : ℕ), A002956.Power.Fit (A002956.Power.localValue g d) (a g) d
-def A002956.Power.localValue : ℕ → ℕ → ℕ → ℝ :=
-fun g d q =>
-  ↑q ^ (A002956.colorOrder g + 1) / A002956.Descent.Z (g * q) *
-    ∑ j ∈ Finset.range (d + 1), ↑(A002956.Deep.coeff g j) * A002956.delta (A002956.partitionPart g) j q
-def A002956.Power.exactPeriod : (ℕ → ℕ → ℝ) → ℕ → ℕ :=
-fun a k => {g ∈ Finset.Icc 1 (k + 1) | A002956.Power.weight a k g ≠ 0}.lcm fun g => g * A002956.Power.rad g
-A002956.Power.exists_local : ∃ a, A002956.Power.Local a
-A002956.Power.local_expansion {g : ℕ} (hg : 0 < g) :
-  ∃ a, ∀ (d : ℕ), A002956.Power.Fit (A002956.Power.localValue g d) a d
-A002956.Power.Fit.extract {f a : ℕ → ℝ} {d : ℕ} (h : A002956.Power.Fit f a d) :
-  Filter.Tendsto (fun q => (f q - ∑ i ∈ Finset.range d, a i * (1 / √↑q) ^ i) / (1 / √↑q) ^ d) Filter.atTop (nhds (a d))
-A002956.Power.Local.good {a : ℕ → ℕ → ℝ} (ha : A002956.Power.Local a) :
-  A002956.Power.Good A002956.Power.normalized (A002956.Power.C a)
-A002956.Power.Local.C_zero {a : ℕ → ℕ → ℝ} (ha : A002956.Power.Local a) (n : ℕ) : A002956.Power.C a 0 n = 1
-A002956.Power.Local.C_one {a : ℕ → ℕ → ℝ} (ha : A002956.Power.Local a) {n : ℕ} (hn : 0 < n) :
-  A002956.Power.C a 1 n = A002956.SecondOrder.oscillation n
-A002956.Power.Local.diagonal {a : ℕ → ℕ → ℝ} (ha : A002956.Power.Local a) (k : ℕ) :
-  A002956.Power.weight a k (k + 1) =
-    A002956.Power.factor (k + 1) * (↑(A002956.Deep.coeff (k + 1) 0) * A002956.Leading.amplitude (k + 1))
-A002956.Power.Local.diagonal_pos {a : ℕ → ℕ → ℝ} (ha : A002956.Power.Local a) (k : ℕ) :
-  0 < A002956.Power.weight a k (k + 1)
-A002956.Power.Local.nonconstant {a : ℕ → ℕ → ℝ} (ha : A002956.Power.Local a) {k : ℕ} (hk : 0 < k) (r : ℝ) :
-  ¬∀ (n : ℕ), 0 < n → A002956.Power.C a k n = r
-A002956.Power.Local.sharp {a : ℕ → ℕ → ℝ} (ha : A002956.Power.Local a) (K : ℕ) (r : ℝ) :
-  ¬(fun n =>
-        A002956.Power.normalized n - A002956.Power.trunc (A002956.Power.C a) K n -
-          r * A002956.Power.x n ^ (K + 1)) =o[Filter.atTop]
-      fun n => A002956.Power.x n ^ (K + 1)
-A002956.Power.canonical :
-  ∃! c, A002956.Power.Good A002956.Power.normalized c ∧ ∀ (k : ℕ), ∃ p, 0 < p ∧ Function.Periodic (c k) p
-A002956.Power.Good.unique_le {f : ℕ → ℝ} {c b : ℕ → ℕ → ℝ} (h : A002956.Power.Good f c) (K : ℕ)
-  (he : (fun n => f n - A002956.Power.trunc b K n) =o[Filter.atTop] fun n => A002956.Power.x n ^ K)
-  (hc : ∀ (k : ℕ), ∃ p, 0 < p ∧ Function.Periodic (c k) p) (hb : ∀ (k : ℕ), ∃ p, 0 < p ∧ Function.Periodic (b k) p)
-  {k : ℕ} (hk : k ≤ K) : c k = b k
-A002956.Power.independent_on {k : ℕ} (u : ℕ → ℝ)
-  (h : ∀ n ∈ Finset.Icc 1 k, ∑ g ∈ Finset.Icc 1 k, u g * A002956.Power.w g n = 0) {g : ℕ} (hg : g ∈ Finset.Icc 1 k) :
-  u g = 0
-A002956.Power.mark_periodic_sum_iff (s : Finset ℕ) (u : ℕ → ℝ) (hs : ∀ g ∈ s, 0 < g) {p : ℕ} :
-  Function.Periodic (fun n => ∑ g ∈ s, u g * A002956.Power.mark g n) p ↔ ∀ g ∈ s, u g ≠ 0 → g ∣ p
-A002956.Power.periodic_sum_iff (s : Finset ℕ) (u : ℕ → ℝ) (hs : ∀ g ∈ s, 0 < g) {p : ℕ} :
-  Function.Periodic (fun n => ∑ g ∈ s, u g * A002956.Power.w g n) p ↔ ∀ g ∈ s, u g ≠ 0 → g * A002956.Power.rad g ∣ p
-A002956.Power.C_periodic_iff (a : ℕ → ℕ → ℝ) (k p : ℕ) :
-  Function.Periodic (A002956.Power.C a k) p ↔ A002956.Power.exactPeriod a k ∣ p
-A002956.Power.Local.dvd_period {a : ℕ → ℕ → ℝ} (ha : A002956.Power.Local a) {k p : ℕ}
-  (hp : Function.Periodic (A002956.Power.C a k) p) : (k + 1) * A002956.Power.rad (k + 1) ∣ p
-A002956.Power.Local.common_period_iff {a : ℕ → ℕ → ℝ} (ha : A002956.Power.Local a) (K p : ℕ) :
-  (∀ k ≤ K, Function.Periodic (A002956.Power.C a k) p) ↔
-    ((Finset.Icc 1 (K + 1)).lcm fun g => g * A002956.Power.rad g) ∣ p
-A002956.Power.Local.residual_period {a : ℕ → ℕ → ℝ} (ha : A002956.Power.Local a) (K : ℕ) (P : ℕ → ℕ → ℝ)
-  (hp : P = A002956.partitionPart ∨ P = A002956.Deep.elementary (K + 1)) :
-  ∃ R,
-    Function.Periodic R (A002956.Power.period (K + 1)) ∧
-      (∀ (p : ℕ), Function.Periodic R p → (K + 2) * A002956.Power.rad (K + 2) ∣ p) ∧
-        Filter.Tendsto
-          (fun n =>
-            (A002956.Power.normalized n - A002956.Deep.series (K + 1) P n / A002956.Leading.main n) /
-                A002956.Power.x n ^ (K + 1) -
-              R n)
-          Filter.atTop (nhds 0)
-A002956.Power.optimal (K : ℕ) (P : ℕ → ℕ → ℝ) (hp : P = A002956.partitionPart ∨ P = A002956.Deep.elementary (K + 1)) :
-  ¬A002956.relError (A002956.Deep.series (K + 1) P) =o[Filter.atTop] fun n => 1 / ↑n ^ ((↑K + 1) / 4)
-A002956.Power.optimal_faster (K : ℕ) (P : ℕ → ℕ → ℝ)
-  (hp : P = A002956.partitionPart ∨ P = A002956.Deep.elementary (K + 1)) {α : ℝ} (ha : (↑K + 1) / 4 < α) :
-  ¬A002956.relError (A002956.Deep.series (K + 1) P) =O[Filter.atTop] fun n => 1 / ↑n ^ α
-def A002956.FastExact.walk : (ℕ → ℕ → ℕ) → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ :=
-fun leaf fee n x x_1 x_2 x_3 x_4 =>
-  Nat.brecOn (motive := fun x => ℕ → ℕ → ℕ → ℕ → ℕ) x
-    (fun x f x_5 x_6 x_7 x_8 =>
-      (match (motive := (x : ℕ) → ℕ → ℕ → ℕ → ℕ → Nat.below (motive := fun x => ℕ → ℕ → ℕ → ℕ → ℕ) x → ℕ) x, x_5, x_6,
-          x_7, x_8 with
-        | 0, x, x_9, x_10, x_11 => fun x => 0
-        | k.succ, m, c, H, D => fun x =>
-          if D = 0 then leaf m c
-          else
-            let j := D.log2;
-            let R := A002956.FastExact.rotate n j H;
-            x.1 m c H (D ^^^ 1 <<< j) + x.1 (max m j) (A002956.FastExact.lower n c j) (H &&& R) (D &&& R) + fee)
-        f)
-    x_1 x_2 x_3 x_4
-def A002956.FastExact.compute : ℕ → ℕ :=
-fun n => A002956.FastExact.run (fun m c => if m ≤ c then 1 else 0) 0 n
-A002956.FastExact.correct {n : ℕ} (hn : 0 < n) : A002956.FastExact.compute n = A002956.a n
-A002956.FastExact.invocations_eq {n : ℕ} (hn : 0 < n) :
-  A002956.FastExact.invocations n + 1 = 2 * Nat.card { v // A002956.ZeroFree v }
-A002956.FastExact.fewer_calls {n : ℕ} (hn : 0 < n) :
-  3 * A002956.FastExact.invocations n < 2 * A002956.FastExact.scanInvocations n
-A002956.Power.Local.nine_period {a : ℕ → ℕ → ℝ} (ha : A002956.Power.Local a) {K : ℕ} (hk : K = 8 ∨ K = 9) (p : ℕ) :
-  (∀ k ≤ K, Function.Periodic (A002956.Power.C a k) p) ↔ 529200 ∣ p
-def A002956.Power.modulus : ℕ → ℕ :=
-fun K => (Finset.Icc 1 (K + 1)).lcm fun g => g * A002956.Power.rad g
-def A002956.Power.vector : (ℕ → ℕ → ℝ) → (K : ℕ) → ℕ → Fin (K + 1) → ℝ :=
-fun a K n k => A002956.Power.C a (↑k) n
-def A002956.Power.observed : (ℕ → ℕ → ℝ) → (K : ℕ) → ℕ → Fin (K + 1) → ℝ :=
-fun a K n k =>
-  (A002956.Power.normalized n - ∑ i ∈ Finset.range ↑k, A002956.Power.C a i n * A002956.Power.x n ^ i) /
-    A002956.Power.x n ^ ↑k
-def A002956.Diagonal.Simultaneous : (ℕ → ℕ → ℝ) → (ℕ → ℕ) → Prop :=
-fun c J =>
-  (A002956.Diagonal.Superalgebraic fun n => A002956.Diagonal.partition (J n) n) ∧
-    (A002956.Diagonal.Superalgebraic fun n => A002956.Diagonal.elementary (J n) n) ∧
-      A002956.Diagonal.Superalgebraic fun n => A002956.Diagonal.periodic c (J n) n
-def A002956.Memo.Atom.{u_1} : {G : Type u_1} → [inst : AddCommGroup G] → Multiset G → Prop :=
-fun {G} [AddCommGroup G] S => A002956.Memo.Closes (fun x => x = 0) 0 S
-def A002956.Memo.Closes.{u_1} : {G : Type u_1} → [inst : AddCommGroup G] → (G → Prop) → G → Multiset G → Prop :=
-fun {G} [AddCommGroup G] V c E => E ≠ 0 ∧ E.sum = c ∧ ∀ T < E, T ≠ 0 → ¬V T.sum
-def A002956.Memo.extend.{u_1} : {G : Type u_1} → [inst : AddCommGroup G] → (G → Prop) → Multiset G → G → Prop :=
-fun {G} [AddCommGroup G] V S x => ∃ T ≤ S, V (T.sum + x)
-def A002956.Reflect.pack : ℕ → ℕ → ℕ → ℕ :=
-fun M h c => 2 ^ 50 * c + A002956.Reflect.payload M h c
-def A002956.Reflect.get : ℕ → ℕ → ℕ → Bool :=
-fun key h x =>
-  let c := key / 2 ^ 50;
-  if x = 0 ∨ x = c then true else key.testBit (A002956.Reflect.index c (min x (A002956.Reflect.mirror h c x)))
-def A002956.Prefix.Complete : Multiset ℕ → Prop :=
-fun P => ∀ u ≤ P.sum, ∃ A ≤ P, A.sum = u
-def A002956.Prefix.Split : Multiset ℕ → Multiset ℕ → Prop :=
-fun S P => A002956.Prefix.Complete P ∧ ∃ T, S = P + T ∧ ∀ x ∈ T, P.sum + 1 < x
-def A002956.Memo.NoWrap : {m : ℕ} → (ZMod m → Prop) → (ZMod m → Prop) → ZMod m → Prop :=
-fun {m} V D c => ∀ (x b : ZMod m), ¬V x → D b → ¬V b → ¬V (x + b) ∨ x + b = c → x.val + b.val < m
-def A002956.Memo.Coin : {m : ℕ} → (ZMod m → Prop) → ZMod m → ZMod m → Prop :=
-fun {m} V c b => b = c ∨ ¬V b ∧ ¬V (c - b)
-A002956.Power.modulus_eq (K : ℕ) :
-  A002956.Power.modulus K = (Finset.Icc 1 (K + 1)).lcm id * A002956.Power.rad ((Finset.Icc 1 (K + 1)).lcm id)
-A002956.Power.Local.prefix_gcd_iff {a : ℕ → ℕ → ℝ} (ha : A002956.Power.Local a) (K n m : ℕ) :
-  (∀ k ≤ K, A002956.Power.C a k n = A002956.Power.C a k m) ↔
-    n.gcd (A002956.Power.modulus K) = m.gcd (A002956.Power.modulus K)
-A002956.Power.Local.prefix_count {a : ℕ → ℕ → ℝ} (ha : A002956.Power.Local a) (K : ℕ) :
-  (Set.range (A002956.Power.vector a K)).ncard = (A002956.Power.modulus K).divisors.card
-A002956.Power.Local.nine_count {a : ℕ → ℕ → ℝ} {K : ℕ} (ha : A002956.Power.Local a) (hk : K = 8 ∨ K = 9) :
-  (Set.range (A002956.Power.vector a K)).ncard = 180
-A002956.Power.Local.nine_lookup {a : ℕ → ℕ → ℝ} {K : ℕ} (ha : A002956.Power.Local a) (hk : K = 8 ∨ K = 9) (n : ℕ) :
-  A002956.Power.vector a K n = A002956.Power.vector a K (n.gcd 529200)
-A002956.Power.Local.affine_common_period_iff {a : ℕ → ℕ → ℝ} (ha : A002956.Power.Local a) (K d r p : ℕ) :
-  (∀ k ≤ K, Function.Periodic (fun n => A002956.Power.C a k (d * n + r)) p) ↔ A002956.Power.affinePeriod K d r ∣ p
-A002956.Power.Local.vector_frequency {a : ℕ → ℕ → ℝ} (ha : A002956.Power.Local a) (K n : ℕ) :
-  Filter.Tendsto
-    (fun N => ↑{i ∈ Finset.range N | A002956.Power.vector a K (i + 1) = A002956.Power.vector a K n}.card / ↑N)
-    Filter.atTop
-    (nhds (↑(A002956.Power.modulus K / n.gcd (A002956.Power.modulus K)).totient / ↑(A002956.Power.modulus K)))
-A002956.Power.Local.vector_mean {a : ℕ → ℕ → ℝ} (ha : A002956.Power.Local a) (K : ℕ) (F : (Fin (K + 1) → ℝ) → ℝ) :
-  Filter.Tendsto (fun N => (↑N)⁻¹ * ∑ i ∈ Finset.range N, F (A002956.Power.vector a K (i + 1))) Filter.atTop
-    (nhds
-      ((↑(A002956.Power.modulus K))⁻¹ *
-        ∑ d ∈ (A002956.Power.modulus K).divisors,
-          ↑(A002956.Power.modulus K / d).totient * F (A002956.Power.vector a K d)))
-A002956.Power.Local.observed_mean {a : ℕ → ℕ → ℝ} (ha : A002956.Power.Local a) (K : ℕ) (F : (Fin (K + 1) → ℝ) → ℝ)
-  (hF : Continuous F) :
-  Filter.Tendsto (fun N => (↑N)⁻¹ * ∑ i ∈ Finset.range N, F (A002956.Power.observed a K (i + 1))) Filter.atTop
-    (nhds
-      ((↑(A002956.Power.modulus K))⁻¹ *
-        ∑ d ∈ (A002956.Power.modulus K).divisors,
-          ↑(A002956.Power.modulus K / d).totient * F (A002956.Power.vector a K d)))
-A002956.Power.Local.observed_cluster {a : ℕ → ℕ → ℝ} (ha : A002956.Power.Local a) (K : ℕ) (y : Fin (K + 1) → ℝ) :
-  MapClusterPt y Filter.atTop (A002956.Power.observed a K) ↔
-    ∃ d ∈ (A002956.Power.modulus K).divisors, A002956.Power.vector a K d = y
-A002956.Power.Local.residual_distribution {a : ℕ → ℕ → ℝ} (ha : A002956.Power.Local a) (K : ℕ) (P : ℕ → ℕ → ℝ)
-  (hp : P = A002956.partitionPart ∨ P = A002956.Deep.elementary (K + 1)) :
-  ∃ R,
-    Function.Periodic R (A002956.Power.period (K + 1)) ∧
-      (∀ (p : ℕ), Function.Periodic R p → (K + 2) * A002956.Power.rad (K + 2) ∣ p) ∧
-        A002956.DistributionAll.Law
-          (fun n =>
-            (A002956.Power.normalized n - A002956.Deep.series (K + 1) P n / A002956.Leading.main n) /
-              A002956.Power.x n ^ (K + 1))
-          R (A002956.Power.period (K + 1))
-A002956.Diagonal.simultaneous {c : ℕ → ℕ → ℝ} (hc : A002956.Power.Good A002956.Power.normalized c) {cap : ℕ → ℕ}
-  (hcap : Filter.Tendsto cap Filter.atTop Filter.atTop) :
-  ∃ K,
-    Monotone K ∧
-      Filter.Tendsto K Filter.atTop Filter.atTop ∧
-        (∀ (n : ℕ), K n ≤ cap n) ∧
-          (∀ᶠ (n : ℕ) in Filter.atTop, ∀ j ≤ K n, A002956.Diagonal.Accurate c j n) ∧
-            ∀ (J : ℕ → ℕ),
-              Filter.Tendsto J Filter.atTop Filter.atTop → J ≤ᶠ[Filter.atTop] K → A002956.Diagonal.Simultaneous c J
-A002956.Diagonal.exists_diagonal {cap : ℕ → ℕ} (hcap : Filter.Tendsto cap Filter.atTop Filter.atTop) :
-  ∃ a K,
-    A002956.Power.Local a ∧
-      Monotone K ∧
-        Filter.Tendsto K Filter.atTop Filter.atTop ∧
-          (∀ (n : ℕ), K n ≤ cap n) ∧ A002956.Diagonal.Simultaneous (A002956.Power.C a) K
-A002956.Memo.card_atoms (n : ℕ) (hn : 0 < n) : Nat.card { S // A002956.Memo.Atom S } = A002956.a n
-A002956.Memo.count_nonzero (n : ℕ) (hn : 0 < n) :
-  (A002956.Memo.count (fun x => x = 0) 0 fun S => 0 ∉ S) + 1 = A002956.a n
-A002956.Memo.completion_iff.{u_1} {G : Type u_1} [AddCommGroup G] {S E : Multiset G} (hs : A002956.Memo.Free S)
-  (he : E ≠ 0) : A002956.Memo.Atom (S + E) ↔ A002956.Memo.Closes (A002956.Reflect.forbidden S) (-S.sum) E
-A002956.Memo.split_map.{u_1, u_2} {G : Type u_1} {H : Type u_2} [AddCommGroup G] [AddCommGroup H] {V : G → Prop} {c : G}
-  {d : H} {S : Multiset G} {E : Multiset H} (hv : A002956.Reflect.Symm V c) (f : H →+ G) (hf : Function.Injective ⇑f)
-  (hd : f d = c - S.sum) (he : E ≠ 0) :
-  A002956.Memo.Closes V c (S + Multiset.map (⇑f) E) ↔
-    A002956.Memo.Avoid V S ∧ A002956.Memo.Closes (fun x => A002956.Memo.extend V S (f x)) d E
-A002956.Memo.count_equiv.{u_1, u_2} {G : Type u_1} {H : Type u_2} [AddCommGroup G] [AddCommGroup H] {V : G → Prop}
-  {c : G} {d : H} (u : H ≃+ G) (hd : u d = c) {U : H → Prop} (hm : ∀ (x : H), U x ↔ V (u x)) {P : Multiset H → Prop}
-  {Q : Multiset G → Prop} (hp : ∀ (E : Multiset H), P E ↔ Q (Multiset.map (⇑u) E)) :
-  A002956.Memo.count U d P = A002956.Memo.count V c Q
-A002956.Memo.count_congr.{u_1} {G : Type u_1} [AddCommGroup G] {V : G → Prop} {c : G} {U : G → Prop}
-  {P : Multiset G → Prop} (h : ∀ (E : Multiset G), P E → E.sum = c → ∀ T < E, T ≠ 0 → (U T.sum ↔ V T.sum)) :
-  A002956.Memo.count U c P = A002956.Memo.count V c P
-A002956.Reflect.pack_range {h c : ℕ} (M : ℕ) (hh : h ≤ 100) (hc : c < h) (h0 : 0 < c) :
-  0 < A002956.Reflect.pack M h c ∧ A002956.Reflect.pack M h c < 2 ^ 57
-A002956.Reflect.pack_eq_iff {h M N : ℕ} [NeZero h] {V W : ZMod h → Prop} {a b : ZMod h} (hh : h ≤ 100)
-  (hv : A002956.Reflect.Symm V a) (h0 : V 0) (hm : A002956.Reflect.Encodes M V) (hw : A002956.Reflect.Symm W b)
-  (h0' : W 0) (hn : A002956.Reflect.Encodes N W) :
-  A002956.Reflect.pack M h a.val = A002956.Reflect.pack N h b.val ↔ a = b ∧ V = W
-A002956.Reflect.emit_eq_pack.{u_1} {h M N : ℕ} [NeZero h] {G : Type u_1} [AddCommGroup G] {V : G → Prop} {c b : G}
-  {d : ZMod h} (hv : A002956.Reflect.Symm V c) (f : ZMod h →+ G) (hd : f d = c - b)
-  (hm : A002956.Reflect.Encodes M fun x => V (f x))
-  (hn : A002956.Reflect.Encodes N fun x => A002956.Reflect.update V b (f x)) :
-  A002956.Reflect.emit M h d.val = A002956.Reflect.pack N h d.val
-A002956.Reflect.packed_completions.{u_1} {h M : ℕ} [NeZero h] {d : ZMod h} {G : Type u_1} [AddCommGroup G]
-  {S : Multiset G} (hh : h ≤ 100) (hs : A002956.Memo.Free S) (f : ZMod h →+ G) (hf : Function.Injective ⇑f)
-  (hd : f d = -S.sum) (hm : A002956.Reflect.Encodes M fun x => A002956.Reflect.forbidden S (f x))
-  (P : Multiset (ZMod h) → Prop) :
-  Nat.card { E // P E ∧ E ≠ 0 ∧ A002956.Memo.Atom (S + Multiset.map (⇑f) E) } =
-    A002956.Reflect.value (A002956.Reflect.pack M h d.val) h P
-A002956.Reflect.packed_split.{u_1} {h M : ℕ} [NeZero h] {d : ZMod h} {G : Type u_1} [AddCommGroup G] {S : Multiset G}
-  {V : G → Prop} {c : G} (hh : h ≤ 100) (hv : A002956.Reflect.Symm V c) (h0 : V 0) (hs : A002956.Memo.Avoid V S)
-  (f : ZMod h →+ G) (hf : Function.Injective ⇑f) (hd : f d = c - S.sum)
-  (hm : A002956.Reflect.Encodes M fun x => A002956.Memo.extend V S (f x)) (P : Multiset (ZMod h) → Prop) :
-  Nat.card { E // P E ∧ E ≠ 0 ∧ A002956.Memo.Closes V c (S + Multiset.map (⇑f) E) } =
-    A002956.Reflect.value (A002956.Reflect.pack M h d.val) h P
-A002956.Prefix.unique_split (S : Multiset ℕ) : ∃! P, A002956.Prefix.Split S P
-A002956.Prefix.complete_cons_iff {P : Multiset ℕ} {x : ℕ} (hx : ∀ y ∈ P, y ≤ x) :
-  A002956.Prefix.Complete (x ::ₘ P) ↔ A002956.Prefix.Complete P ∧ x ≤ P.sum + 1
-A002956.Prefix.merge {P : Multiset ℕ} {m : ℕ} {Q : Multiset ℕ} (hc : A002956.Prefix.Complete P)
-  (hd : A002956.Prefix.Complete Q) (hp : ∀ x ∈ P, 0 < x) (hq : ∀ x ∈ Q, 0 < x) (hm : P.sum < m) (heq : P.sum = Q.sum)
-  {E : Multiset (ZMod m)} (he : E ≠ 0) :
-  A002956.Memo.Atom (A002956.Prefix.reduce m P + E) ↔ A002956.Memo.Atom (A002956.Prefix.reduce m Q + E)
-A002956.Prefix.atom_exact {P : Multiset ℕ} {m : ℕ} (hp : ∀ x ∈ P, 0 < x) (hm : 0 < m) (he : P.sum = m) :
-  A002956.Memo.Atom (A002956.Prefix.reduce m P)
-A002956.Prefix.Complete.bound {P : Multiset ℕ} {m : ℕ} (hc : A002956.Prefix.Complete P) (hm : 0 < m)
-  {E : Multiset (ZMod m)} (ha : A002956.Memo.Atom (A002956.Prefix.reduce m P + E)) : P.sum ≤ m ∧ (P.sum = m → E = 0)
-A002956.PrimeTies.amalgamate.{u_1} {G : Type u_1} [DecidableEq G] {P T : Multiset G} {i : G}
-  (h : Disjoint P.toFinset T.toFinset) (hi : i ∈ A002956.PrimeTies.top P) :
-  (i ∈ A002956.PrimeTies.top (P + T) ↔ A002956.PrimeTies.peak T ≤ A002956.PrimeTies.peak P) ∧
-    (A002956.PrimeTies.peak T ≤ A002956.PrimeTies.peak P →
-      A002956.PrimeTies.ties (P + T) =
-        A002956.PrimeTies.ties P +
-          if A002956.PrimeTies.peak P = A002956.PrimeTies.peak T then A002956.PrimeTies.ties T else 0)
-A002956.PrimePivot.prime_weighted_bag (p : ℕ) [Fact (Nat.Prime p)] :
-  ↑(A002956.a p - 1) =
-    ∑ v ∈ {v | 1 ∈ A002956.PrimeTies.top (A002956.PrimePivot.bag v)},
-      ↑(p - 1) / ↑(A002956.PrimeTies.ties (A002956.PrimePivot.bag v))
-A002956.PrimePivot.prime_bin (p : ℕ) [Fact (Nat.Prime p)] (m t : ℕ) (ht : 0 < t) :
-  t * {v | A002956.PrimePivot.peak v = m ∧ (A002956.PrimePivot.top v).card = t}.card =
-    (p - 1) *
-      {v | 1 ∈ A002956.PrimePivot.top v ∧ A002956.PrimePivot.count v 1 = m ∧ (A002956.PrimePivot.top v).card = t}.card
-A002956.Memo.noWrap_bounds {m : ℕ} [NeZero m] {V D : ZMod m → Prop} {c : ZMod m} {R L a : ℕ}
-  (hR : ∀ (x : ZMod m), ¬V x → x.val ≤ R) (hL : ∀ (b : ZMod m), D b → ¬V b → b.val ≤ L)
-  (ha : ∀ (y : ZMod m), ¬V y ∨ y = c → a ≤ y.val) (h : R + L < m + a) : A002956.Memo.NoWrap V D c
-A002956.Memo.count_interval {m : ℕ} [NeZero m] {V : ZMod m → Prop} {c : ZMod m} {l : ℕ} (hc : 0 < c.val) (hl : 0 < l)
-  (ha : ∀ (x : ZMod m), l ≤ x.val → x.val + l ≤ c.val → ¬V x) (hw : A002956.Memo.NoWrap V (fun b => l ≤ b.val) c) :
-  Nat.card { E // A002956.Memo.Closes V c E ∧ ∀ b ∈ E, l ≤ b.val } = Nat.card { T // T.sum = c.val ∧ ∀ b ∈ T, l ≤ b }
-A002956.Memo.count_coins {m : ℕ} [NeZero m] {V D : ZMod m → Prop} {c : ZMod m} {l : ℕ} (hc : 0 < c.val) (hl : 0 < l)
-  (ha : ∀ (x : ZMod m), 2 * l ≤ x.val → x.val + 2 * l ≤ c.val → ¬V x) (hw : A002956.Memo.NoWrap V D c) :
-  Nat.card { E // A002956.Memo.Closes V c E ∧ ∀ b ∈ E, l ≤ b.val ∧ D b } =
-    Nat.card { T // T.sum = c.val ∧ ∀ b ∈ T, l ≤ b ∧ D ↑b ∧ A002956.Memo.Coin V c ↑b }
-def A002956.Adaptive.Pass : (ℕ → ℕ → ℝ) → ℕ → ℕ → Prop :=
-fun F n k =>
-  ∀ r ∈ Finset.range (k / 4 + 1), |F k n - A002956.Diagonal.partition (4 * r) n| ≤ A002956.scale n * (1 / ↑n ^ r)
-def A002956.Adaptive.select : (test : ℕ → ℕ → Prop) → [inst : DecidableRel test] → (ℕ → ℕ) → ℕ → ℕ :=
-fun test [DecidableRel test] cap n => Nat.findGreatest (fun k => A002956.Adaptive.accepts test n k = true) (cap n)
-def A002956.Adaptive.ratTest : (ℕ → ℕ → ℚ) → (ℕ → ℚ) → ℕ → ℕ → Bool :=
-fun E S n k => (List.range (k / 4 + 1)).all fun r => decide (|E k n - E (4 * r) n| ≤ S n * (1 / ↑n ^ r))
-def A002956.Adaptive.cutoff : (ℕ → ℕ → ℚ) → (ℕ → ℚ) → (ℕ → ℕ) → ℕ → ℕ :=
-fun E S cap => A002956.Adaptive.select (fun n k => A002956.Adaptive.ratTest E S n k = true) cap
-def A002956.Adaptive.table : ℕ → ℕ → ℚ :=
-fun k n =>
-  ∑ g ∈ Finset.Icc 1 (k + 1),
-    if g ∣ n then
-      ↑(n / g).totient *
-        ∑ j ∈ Finset.range ((k + 1 - g) / 2 + 1),
-          A002956.Deep.coeff g j * A002956.Adaptive.diff (fun q => ↑(A002956.partitions g q)) j (n / g)
-    else 0
-def A002956.Effective.indexOne : (n : ℕ) → [inst : NeZero n] → ℕ :=
-fun n [NeZero n] => Nat.card ↑(Set.range A002956.Effective.render)
-def A002956.LiftedParts.colourDepth : ℕ → ℕ → ℕ :=
-fun g b => (g * (b - 1) + 1) / 2 + 1
-def A002956.Ratio.pick.{u_1} : {G : Type u_1} →
-  [inst : Group G] → [inst : DecidableEq G] → (G → ℕ) → Finset G → Finset G :=
-fun {G} [Group G] [DecidableEq G] r S => {x ∈ S | ∀ y ∈ S, A002956.Ratio.score r S x ≤ A002956.Ratio.score r S y}
-def A002956.Ratio.score.{u_1} : {G : Type u_1} →
-  [inst : Group G] → [inst : DecidableEq G] → (G → ℕ) → Finset G → G → WithTop ℕ :=
-fun {G} [Group G] [DecidableEq G] r S x => S.inf fun y => if x = y then ⊤ else ↑(r (x⁻¹ * y))
-A002956.Adaptive.fixed {F : ℕ → ℕ → ℝ} (hF : A002956.Adaptive.Expansion F) (k : ℕ) :
-  ∀ᶠ (n : ℕ) in Filter.atTop, A002956.Adaptive.Pass F n k
-A002956.Adaptive.selection {test : ℕ → ℕ → Prop} [DecidableRel test] {cap : ℕ → ℕ}
-  (hcap : Filter.Tendsto cap Filter.atTop Filter.atTop) (ht : ∀ (k : ℕ), ∀ᶠ (n : ℕ) in Filter.atTop, test n k) :
-  Filter.Tendsto (A002956.Adaptive.select test cap) Filter.atTop Filter.atTop ∧
-    (∀ (n : ℕ), A002956.Adaptive.select test cap n ≤ cap n) ∧
-      ∀ᶠ (n : ℕ) in Filter.atTop, ∀ i ≤ A002956.Adaptive.select test cap n, test n i
-A002956.Adaptive.sound {F : ℕ → ℕ → ℝ} {J : ℕ → ℕ} (hJ : Filter.Tendsto J Filter.atTop Filter.atTop)
-  (hp : ∀ᶠ (n : ℕ) in Filter.atTop, A002956.Adaptive.Pass F n (J n)) :
-  A002956.Diagonal.Superalgebraic fun n => F (J n) n
-A002956.Adaptive.finite_bound {F : ℕ → ℕ → ℝ} {k n r : ℕ} (hp : A002956.Adaptive.Pass F n k) (hr : 4 * r ≤ k) :
-  |A002956.actual n - F k n| ≤
-    |A002956.actual n - A002956.Diagonal.partition (4 * r) n| + A002956.scale n * (1 / ↑n ^ r)
-A002956.Adaptive.table_cast (k n : ℕ) : ↑(A002956.Adaptive.table k n) = A002956.Diagonal.partition k n
-A002956.Adaptive.ratTest_iff (n k : ℕ) :
-  A002956.Adaptive.ratTest A002956.Adaptive.table A002956.Adaptive.base n k = true ↔
-    A002956.Adaptive.Pass A002956.Diagonal.partition n k
-A002956.Adaptive.rational {cap : ℕ → ℕ} (hcap : Filter.Tendsto cap Filter.atTop Filter.atTop) :
-  Filter.Tendsto (A002956.Adaptive.cutoff A002956.Adaptive.table A002956.Adaptive.base cap) Filter.atTop Filter.atTop ∧
-    (∀ (n : ℕ), A002956.Adaptive.cutoff A002956.Adaptive.table A002956.Adaptive.base cap n ≤ cap n) ∧
-      ∀ (J : ℕ → ℕ),
-        Filter.Tendsto J Filter.atTop Filter.atTop →
-          J ≤ᶠ[Filter.atTop] A002956.Adaptive.cutoff A002956.Adaptive.table A002956.Adaptive.base cap →
-            A002956.Diagonal.Superalgebraic fun n => A002956.Diagonal.partition (J n) n
-A002956.Adaptive.joint {c : ℕ → ℕ → ℝ} (hc : A002956.Power.Good A002956.Power.normalized c) {cap : ℕ → ℕ}
-  (hcap : Filter.Tendsto cap Filter.atTop Filter.atTop) :
-  Filter.Tendsto (A002956.Adaptive.select (A002956.Adaptive.jointTest c) cap) Filter.atTop Filter.atTop ∧
-    (∀ (n : ℕ), A002956.Adaptive.select (A002956.Adaptive.jointTest c) cap n ≤ cap n) ∧
-      ∀ (J : ℕ → ℕ),
-        Filter.Tendsto J Filter.atTop Filter.atTop →
-          J ≤ᶠ[Filter.atTop] A002956.Adaptive.select (A002956.Adaptive.jointTest c) cap →
-            A002956.Diagonal.Simultaneous c J
-A002956.Effective.indexOne_bounds (n : ℕ) [NeZero n] :
-  A002956.Effective.indexOne n ≤ A002956.a n ∧ A002956.Effective.indexOne n ≤ n.totient * A002956.partitions 1 n
-A002956.Effective.screened {n J H C r : ℕ} [NeZero n] (hw : A002956.LiftedParts.Window n 0 J H C r) {x : ℝ} (hx : 0 < x)
-  (hx' : x < 1) :
-  ↑n.totient * (↑(A002956.partitions 1 n) - A002956.LiftedParts.sieveBound n n 0 J C r x) ≤
-    ↑(A002956.Effective.indexOne n)
-A002956.Effective.two_tails {n H C r : ℕ} [NeZero n] (hw : A002956.LiftedParts.Window n 0 (3 * r) H C r)
-  (hsmall : 2 ^ 3 * (A002956.Euler.t n 1 * ↑(3 * r)) ≤ Real.exp (-1)) :
-  ↑n.totient *
-      (↑(A002956.partitions 1 n) -
-        (Real.exp (-↑r) + ↑n * Real.exp (-(A002956.Euler.t n 1 * ↑C))) * A002956.Descent.Z n) ≤
-    ↑(A002956.Effective.indexOne n)
-A002956.Effective.lower_index {n : ℕ} [NeZero n] {k : ℕ} (hk : 1 ≤ k) (hn : (16 * k) ^ 4 ≤ n) :
-  ↑n.totient * (↑(A002956.partitions 1 n) - (↑n + 1) * Real.exp (A002956.Elementary.c * √↑n - ↑k)) ≤
-    ↑(A002956.Effective.indexOne n)
-A002956.Effective.lower {n k : ℕ} (hk : 1 ≤ k) (hn : (16 * k) ^ 4 ≤ n) :
-  ↑n.totient * (↑(A002956.partitions 1 n) - (↑n + 1) * Real.exp (A002956.Elementary.c * √↑n - ↑k)) ≤ ↑(A002956.a n)
-A002956.Effective.index_power_of_log {n d : ℕ} [NeZero n] (hn : 16 ≤ n) (h : 16 * ((↑d + 3) * Real.log ↑n + 1) ≤ √√↑n) :
-  ↑n.totient * ↑(A002956.partitions 1 n) - A002956.Leading.main n / ↑n ^ d ≤ ↑(A002956.Effective.indexOne n)
-A002956.Effective.index_power {n : ℕ} [NeZero n] (d : ℕ) (h : (128 * (↑d + 3) * Real.log (128 * (↑d + 3))) ^ 4 ≤ ↑n) :
-  ↑n.totient * ↑(A002956.partitions 1 n) - A002956.Leading.main n / ↑n ^ d ≤ ↑(A002956.Effective.indexOne n)
-A002956.Effective.excess_power {n : ℕ} [NeZero n] (d : ℕ) (h : (128 * (↑d + 3) * Real.log (128 * (↑d + 3))) ^ 4 ≤ ↑n) :
-  ↑n.totient * ↑(A002956.partitions 1 n) - ↑(A002956.Effective.indexOne n) ∈ Set.Icc 0 (A002956.Leading.main n / ↑n ^ d)
-A002956.Effective.lower_power_of_log {n d : ℕ} (hn : 16 ≤ n) (h : 16 * ((↑d + 3) * Real.log ↑n + 1) ≤ √√↑n) :
-  ↑n.totient * ↑(A002956.partitions 1 n) - A002956.Leading.main n / ↑n ^ d ≤ ↑(A002956.a n)
-A002956.Effective.lower_power {n : ℕ} (d : ℕ) (h : (128 * (↑d + 3) * Real.log (128 * (↑d + 3))) ^ 4 ≤ ↑n) :
-  ↑n.totient * ↑(A002956.partitions 1 n) - A002956.Leading.main n / ↑n ^ d ≤ ↑(A002956.a n)
-A002956.Deep.Saving.failed_explicit {n : ℕ} (hn : 16000000 ≤ Real.log ↑n) :
-  ↑(A002956.Near.failCount n (A002956.SieveRates.scrap n) (A002956.SieveRates.heights n)) ≤
-    4 * Real.exp (A002956.Elementary.c * √↑n - ↑n ^ (1 / 2 - 1 / 200000) / 32)
-A002956.LiftedParts.colour_bound {g q b : ℕ} (hg : 0 < g) (hb : 0 < b) (room : 2 * b < q) (spare : b + 2 < q) (M : ℕ) :
-  A002956.localCount g b q * (M + 1) ^ A002956.LiftedParts.colourDepth g b ≤
-    Nat.card (A002956.LiftedParts.KernelCode g) * A002956.partitions g b *
-      A002956.partitions g (A002956.LiftedParts.colourArg g b q M)
-A002956.LiftedParts.colour_rate {g b : ℕ} (hg : 0 < g) (hb : 0 < b) :
-  (fun q => ↑(A002956.localCount g b q)) =O[Filter.atTop] A002956.Deep.unitRate g (A002956.LiftedParts.colourDepth g b)
-A002956.Deep.colour_vanish {g b j : ℕ} (hg : 0 < g) (hb : 0 < b) (hj : j < A002956.LiftedParts.colourDepth g b) :
-  A002956.DeepNewton.coeff (A002956.DeepProfile.stencil g b) j = 0
-A002956.Deep.coeff_short {g j : ℕ} (hg : 0 < g) (hj : 0 < j) :
-  A002956.Deep.coeff g j =
-    (∑ b ∈ Finset.range (2 * (j - 1) / g + 2), A002956.DeepNewton.coeff (A002956.DeepProfile.stencil g b) j) / ↑g
-A002956.Deep.zero_defect_high {g : ℕ} (hg : 0 < g) {j : ℕ} (hj : 0 < j) :
-  A002956.DeepNewton.coeff (A002956.DeepProfile.stencil g 0) j = 0
-A002956.Deep.one_defect_hist {g : ℕ} (hg : 0 < g) (j : ℕ) :
-  A002956.DeepNewton.coeff (A002956.DeepProfile.stencil g 1) j =
-    ↑g * ∑ r ∈ Finset.range (j + 1), ↑(A002956.KernelCount.hist g r) * A002956.newtonCoeff (1 - ↑r) (j - r)
-A002956.Deep.coeff_hist {g j : ℕ} (hj : 0 < j) (h : 2 * (j - 1) < g) :
-  A002956.Deep.coeff g j =
-    ∑ r ∈ Finset.range (j + 1), ↑(A002956.KernelCount.hist g r) * A002956.newtonCoeff (1 - ↑r) (j - r)
-A002956.KernelCount.hist_two {g : ℕ} (hg : 0 < g) : A002956.KernelCount.hist g 2 = g - 1
-A002956.KernelCount.hist_three {g : ℕ} (hg : 0 < g) : A002956.KernelCount.hist g 3 = g - 1 - if 2 ∣ g then 1 else 0
-A002956.Deep.quadratic_coeff {g : ℕ} (hg : 3 ≤ g) : A002956.Deep.coeff g 2 = ↑g - 1
-A002956.Deep.cubic_coeff {g : ℕ} (hg : 5 ≤ g) : A002956.Deep.coeff g 3 = if 2 ∣ g then -1 else 0
-A002956.SecondOrder.first_estimate (H : ℕ → ℝ) (hH : H = A002956.scale ∨ H = A002956.Leading.main) :
-  (fun n => A002956.actual n / H n - 1 - A002956.SecondOrder.oscillation n * A002956.Power.x n) =O[Filter.atTop]
-    fun n => A002956.Power.x n ^ 2
-A002956.SecondOrder.first_sharp (H : ℕ → ℝ) (hH : H = A002956.scale ∨ H = A002956.Leading.main) (r : ℝ) :
-  ¬(fun n =>
-        A002956.actual n / H n - 1 - A002956.SecondOrder.oscillation n * A002956.Power.x n -
-          r * A002956.Power.x n ^ 2) =o[Filter.atTop]
-      fun n => A002956.Power.x n ^ 2
-A002956.SecondOrder.scale_second :
-  ∃ r,
-    (fun n => A002956.scale n / A002956.Leading.main n - 1 - r * A002956.Power.x n ^ 2) =O[Filter.atTop] fun n =>
-      A002956.Power.x n ^ 3
-A002956.Ratio.prime_weighted (p : ℕ) [Fact (Nat.Prime p)] (r : (ZMod p)ˣ → ℕ) :
-  ↑(A002956.a p - 1) =
-    ∑ v ∈ {v | 1 ∈ A002956.Ratio.pick r (A002956.PrimeTies.top (A002956.PrimePivot.bag v))},
-      ↑(p - 1) / ↑(A002956.Ratio.pick r (A002956.PrimeTies.top (A002956.PrimePivot.bag v))).card
-A002956.Ratio.merge.{u_1} {G : Type u_1} [Group G] [DecidableEq G] (r : G → ℕ) {P T : Multiset G}
-  (h : Disjoint P.toFinset T.toFinset) (h1 : 1 ∈ A002956.PrimeTies.top P) :
-  (A002956.PrimeTies.peak P < A002956.PrimeTies.peak T → 1 ∉ A002956.Ratio.pick r (A002956.PrimeTies.top (P + T))) ∧
-    (A002956.PrimeTies.peak T ≤ A002956.PrimeTies.peak P →
-      A002956.Ratio.pick r (A002956.PrimeTies.top (P + T)) =
-        A002956.Ratio.pick r
-          (A002956.PrimeTies.top P ∪
-            if A002956.PrimeTies.peak P = A002956.PrimeTies.peak T then A002956.PrimeTies.top T else ∅))
-A002956.Ratio.eligible.{u_1} {G : Type u_1} [Group G] [DecidableEq G] (r : G → ℕ) {S : Finset G} {a : G} (h1 : 1 ∈ S)
-  (ha : a ∈ S) (hne : a ≠ 1) (hfirst : ∀ y ∈ S, y ≠ 1 → r a ≤ r y) :
-  1 ∈ A002956.Ratio.pick r S ↔ ∀ x ∈ S, ∀ y ∈ S, x ≠ y → r a ≤ r (x⁻¹ * y)
-A002956.Ratio.edge.{u_1} {G : Type u_1} [Group G] [DecidableEq G] (r : G → ℕ) {S : Finset G} {a z : G} (hz : z ∈ S)
-  (hza : z * a ∈ S) (ha : a ≠ 1) (hmin : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → r a ≤ r (x⁻¹ * y)) (hinj : Function.Injective r) :
-  A002956.Ratio.pick r S = {x ∈ S | x * a ∈ S}
-A002956.Ratio.prune.{u_1} {G : Type u_1} [Group G] [DecidableEq G] (r : G → ℕ) {S T : Finset G} {a : G} (h : S ⊆ T)
-  (h1 : 1 ∈ S) (ha : a ∈ S) (hne : a ≠ 1) (hfirst : ∀ y ∈ T, y ≠ 1 → r a ≤ r y) (hbad : 1 ∉ A002956.Ratio.pick r S) :
-  1 ∉ A002956.Ratio.pick r T
-A002956.Ratio.doubling {p : ℕ} [Fact (Nat.Prime p)] {S : Finset (ZMod p)ˣ} {b : (ZMod p)ˣ} (hb : (↑b).val = 2)
-  (h1 : 1 ∈ S) (h2 : b ∈ S) : A002956.Ratio.pick (fun u => (↑u).val) S = {x ∈ S | x * b ∈ S}
-A002956.Ratio.safe_union.{u_1} {G : Type u_1} [Group G] [DecidableEq G] (r : G → ℕ) {S T : Finset G} (h : Disjoint S T)
-  (a : G) :
-  A002956.Ratio.Safe r a (S ∪ T) ↔
-    A002956.Ratio.Safe r a S ∧ A002956.Ratio.Safe r a T ∧ ∀ y ∈ T, ¬A002956.Ratio.blocked r a S y
-A002956.Ratio.edges_union.{u_1} {G : Type u_1} [Group G] [DecidableEq G] {S T : Finset G} (h : Disjoint S T) (a : G) :
-  A002956.Ratio.edges a (S ∪ T) =
-    A002956.Ratio.edges a S + A002956.Ratio.edges a T + (T ∩ Finset.image (fun x => x * a) S).card +
-      (T ∩ Finset.image (fun x => x * a⁻¹) S).card
-A002956.Ratio.obstruction :
-  ∃ P Q T,
-    (∀ R ∈ {P, Q},
-        (A002956.Ratio.labels R).sum = 20 ∧
-          R.card = 6 ∧
-            A002956.PrimeTies.peak R = 2 ∧
-              A002956.PrimeTies.ties R = 3 ∧
-                A002956.Prefix.Split (A002956.Ratio.labels (R + T)) (A002956.Ratio.labels R) ∧
-                  A002956.Memo.Atom (A002956.Prefix.reduce 43 (A002956.Ratio.labels (R + T)))) ∧
-      1 ∈ A002956.Ratio.pick (fun u => (↑u).val) (A002956.PrimeTies.top (P + T)) ∧
-        1 ∉ A002956.Ratio.pick (fun u => (↑u).val) (A002956.PrimeTies.top (Q + T))
-def A002956.Certificate.Check : ℕ → ℕ → Prop :=
-fun C m =>
-  (m + 1) ^ m ≤ C ∨
-    A002956.Certificate.Ready 1 m ∧
-      2 * (A002956.Deep.localSum 1 m + A002956.Deep.remainder 1 m) < ↑C * A002956.Descent.Z m
-structure A002956.Certificate.Ready (L n : ℕ) : Prop
-number of parameters: 2
-fields:
-  A002956.Certificate.Ready.shape : A002956.Shape.Ready n
-  A002956.Certificate.Ready.numeric : ∃ t, A002956.Shape.Numerics n t
-  A002956.Certificate.Ready.positive : 0 < A002956.SieveRates.cutoff n
-  A002956.Certificate.Ready.large : 2 ≤ A002956.SieveRates.k n
-  A002956.Certificate.Ready.size : 100 * A002956.SieveRates.k n ^ 5 ≤ n
-  A002956.Certificate.Ready.depth : L ≤ A002956.SieveRates.k n
-  A002956.Certificate.Ready.fits : ∀ g ∈ n.divisors,
-      ∀ b ∈ A002956.Deep.dropped L (A002956.Near.K (A002956.SieveRates.heights n)) g, 2 * b < n / g
-  A002956.Certificate.Ready.shrink : ∀ j ≤ n / 2,
-      ↑n ^ A002956.Deep.exponent n * A002956.Descent.Z j < A002956.Descent.Z n / ↑n ^ 4
-constructor:
-  A002956.Certificate.Ready.mk {L n : ℕ} (shape : A002956.Shape.Ready n) (numeric : ∃ t, A002956.Shape.Numerics n t)
-    (positive : 0 < A002956.SieveRates.cutoff n) (large : 2 ≤ A002956.SieveRates.k n)
-    (size : 100 * A002956.SieveRates.k n ^ 5 ≤ n) (depth : L ≤ A002956.SieveRates.k n)
-    (fits :
-      ∀ g ∈ n.divisors, ∀ b ∈ A002956.Deep.dropped L (A002956.Near.K (A002956.SieveRates.heights n)) g, 2 * b < n / g)
-    (shrink : ∀ j ≤ n / 2, ↑n ^ A002956.Deep.exponent n * A002956.Descent.Z j < A002956.Descent.Z n / ↑n ^ 4) :
-    A002956.Certificate.Ready L n
-structure A002956.Certificate.Window (N n : ℕ) : Prop
-number of parameters: 2
-fields:
-  A002956.Certificate.Window.base : 10000 ≤ N
-  A002956.Certificate.Window.size : N ^ 4 ≤ n
-  A002956.Certificate.Window.earlier : ∀ (m : ℕ), N ≤ m → m ≤ n / 2 → A002956.Certificate.Coarse N m
-  A002956.Certificate.Window.here : A002956.Certificate.Ready 9 n
-  A002956.Certificate.Window.strong : A002956.Certificate.Strong n
-constructor:
-  A002956.Certificate.Window.mk {N n : ℕ} (base : 10000 ≤ N) (size : N ^ 4 ≤ n)
-    (earlier : ∀ (m : ℕ), N ≤ m → m ≤ n / 2 → A002956.Certificate.Coarse N m) (here : A002956.Certificate.Ready 9 n)
-    (strong : A002956.Certificate.Strong n) : A002956.Certificate.Window N n
-def A002956.Certificate.Margin : (ℕ → ℝ) → ℕ → Prop :=
-fun U n =>
-  ↑n ^ 2 * (A002956.Certificate.radiusAt 1 9 n + |A002956.Deep.localSum 9 n - U n|) <
-    A002956.Deep.localSum 9 n - A002956.Certificate.radiusAt 1 9 n
-def A002956.Certificate.Test : ℕ → ℕ → Prop :=
-fun N n =>
-  A002956.Certificate.Window N n ∧ A002956.Certificate.Margin A002956.E n ∧ A002956.Certificate.Margin A002956.F n
-def A002956.Certificate.Onset : ℕ → Prop :=
-fun N =>
-  10000 ≤ N ∧
-    ∀ m ≥ N,
-      A002956.Certificate.Coarse N m ∧
-        A002956.Certificate.Ready 9 m ∧
-          A002956.Certificate.Strong m ∧ A002956.Certificate.Margin A002956.E m ∧ A002956.Certificate.Margin A002956.F m
-def A002956.Certificate.start : ℕ → ℕ :=
-fun n => n.sqrt.sqrt
-A002956.Rounding.odd {p : ℕ} [Fact (Nat.Prime p)] (hp : 2 < p) (hm : p % 4 = 1) : A002956.a p % 2 = 1
-A002956.Rounding.unbounded (N : ℕ) : ∃ p > N, Nat.Prime p ∧ p % 4 = 1
-A002956.Rounding.lattice {p k : ℕ} (hp : Nat.Prime p) (hk : k + 1 < p) :
-  ∃ z, A002956.Diagonal.partition k p = ↑(p - 1) * ↑z
-A002956.Rounding.gap {p k : ℕ} (hp : Nat.Prime p) (hm : p % 4 = 1) (hk : k + 1 < p) :
-  1 ≤ |A002956.actual p - A002956.Diagonal.partition k p|
-A002956.Rounding.tolerance {p : ℕ} (hp : 256 ≤ p) : A002956.scale p * (1 / ↑p ^ ((p - 2) / 4)) < 1 / ↑p
-A002956.Rounding.obstruction {p k : ℕ} (hp : Nat.Prime p) (hm : p % 4 = 1) (hn : 256 ≤ p) {F : ℕ → ℕ → ℝ}
-  (ht : A002956.Adaptive.Pass F p k) (hk : p - 2 ≤ k) : 1 - 1 / ↑p < |A002956.actual p - F k p|
-A002956.Rounding.accepted {p k : ℕ} (hp : Nat.Prime p) (hm : p % 4 = 1) (hn : 256 ≤ p)
-  (ht : A002956.Adaptive.Pass A002956.Diagonal.partition p k) :
-  1 - 1 / ↑p < |A002956.actual p - A002956.Diagonal.partition k p|
-A002956.Rounding.fails (cap : ℕ → ℕ) {p : ℕ} (hp : Nat.Prime p) (hm : p % 4 = 1) (hn : 256 ≤ p) :
-  1 - 1 / ↑p <
-    |A002956.actual p -
-        A002956.Diagonal.partition (A002956.Adaptive.cutoff A002956.Adaptive.table A002956.Adaptive.base cap p) p|
-A002956.Rounding.infinitely_often (N : ℕ) :
-  ∃ p > N,
-    Nat.Prime p ∧
-      p % 4 = 1 ∧
-        ∀ (cap : ℕ → ℕ),
-          1 / 2 <
-            |A002956.actual p -
-                A002956.Diagonal.partition (A002956.Adaptive.cutoff A002956.Adaptive.table A002956.Adaptive.base cap p)
-                  p|
-A002956.Certificate.finite_step {L n : ℕ} (h : A002956.Certificate.Ready L n) :
-  |A002956.actual n - A002956.Deep.localSum L n| ≤
-    A002956.Deep.remainder L n + ↑n ^ A002956.Deep.exponent n * ↑(A002956.Descent.previous n)
-A002956.Certificate.uniform : ∃ C, ∀ (m : ℕ), A002956.Certificate.Check C m
-A002956.Certificate.enclosure {C L n : ℕ} (h : A002956.Certificate.Ready L n) (prior : A002956.Certificate.Prior C n) :
-  |A002956.actual n - A002956.Deep.localSum L n| ≤ A002956.Certificate.radiusAt C L n
-A002956.Certificate.absorption {N n : ℕ} (hb : 10000 ≤ N) (hn : N ^ 4 ≤ n) : ↑((N + 1) ^ N) ≤ Real.exp (√↑n / 50)
-A002956.Certificate.window_bound {N n : ℕ} (w : A002956.Certificate.Window N n) :
-  |A002956.actual n - A002956.Deep.localSum 9 n| ≤ A002956.Certificate.radiusAt 1 9 n
-A002956.Certificate.sound {N n : ℕ} {U : ℕ → ℝ} (w : A002956.Certificate.Window N n)
-  (h : A002956.Certificate.Margin U n) : A002956.relError U n < 1 / ↑n ^ 2
-A002956.Certificate.certified {N n : ℕ} (h : A002956.Certificate.Test N n) :
-  A002956.relError A002956.E n < 1 / ↑n ^ 2 ∧ A002956.relError A002956.F n < 1 / ↑n ^ 2
-A002956.Certificate.onset : ∀ᶠ (N : ℕ) in Filter.atTop, A002956.Certificate.Onset N
-A002956.Certificate.transfer {N : ℕ} (h : A002956.Certificate.Onset N) (n : ℕ) :
-  n ≥ N ^ 4 → A002956.relError A002956.E n < 1 / ↑n ^ 2 ∧ A002956.relError A002956.F n < 1 / ↑n ^ 2
-A002956.Certificate.complete : ∃ N, ∀ᶠ (n : ℕ) in Filter.atTop, A002956.Certificate.Test N n
-A002956.Certificate.automatic : ∀ᶠ (n : ℕ) in Filter.atTop, A002956.Certificate.Test (A002956.Certificate.start n) n
-def A002956.Explicit.Large : ℕ → Prop :=
-fun n => 1000000000000 ≤ Real.log ↑n
-def A002956.Explicit.Huge : ℕ → Prop :=
-fun n => 4000000000000 ≤ Real.log ↑n
-def A002956.Explicit.Range : ℕ → Prop :=
-fun n => 10 ^ 32 ≤ Real.log ↑n
-def A002956.Explicit.H : ℝ :=
-Real.exp (10 ^ 30)
-def A002956.Explicit.Lower : ℕ → Prop :=
-fun n => A002956.Descent.Z n ≤ 100 * ↑n * A002956.partitionPart 1 n
-def A002956.Explicit.Shift : ℕ → Prop :=
-fun n =>
-  ∀ (g b : ℕ),
-    0 < g →
-      g ≤ 41600000 →
-        b ≤ 41600000 →
-          g ∣ n →
-            9 ≤ A002956.quarterCost g b →
-              A002956.partitionPart g (A002956.LiftedParts.argument b (n / g)) * ↑(n / g) ^ A002956.colorOrder g ≤
-                A002956.Explicit.H * A002956.partitionPart 1 n
-def A002956.Explicit.Rows : (ℕ → ℝ) → ℕ → Prop :=
-fun U n => |A002956.Deep.localSum 9 n - U n| ≤ A002956.Explicit.H * A002956.remainderScale n
-A002956.Explicit.ready {n : ℕ} (h : A002956.Explicit.Large n) {L : ℕ} (hL : L ≤ 9) : A002956.Certificate.Ready L n
-A002956.Explicit.strong {n : ℕ} (h : A002956.Explicit.Large n) : A002956.Certificate.Strong n
-A002956.Explicit.rough {n : ℕ} (h : A002956.Explicit.Large n) :
-  ↑(A002956.Deep.omittedBound 0 n (A002956.Near.K (A002956.SieveRates.heights n)) fun x x =>
-        A002956.SieveRates.marksFor n) ≤
-    ↑n ^ 3 * A002956.Descent.Z n
-A002956.Explicit.failed {n : ℕ} (h : A002956.Explicit.Large n) :
-  ↑(A002956.Near.failCount n (A002956.SieveRates.scrap n) (A002956.SieveRates.heights n)) ≤
-    4 * (A002956.Descent.Z n / ↑n ^ 10)
-A002956.Explicit.subgroup {n : ℕ} (h : A002956.Explicit.Huge n) :
-  ↑n ^ A002956.Deep.exponent n * ↑(A002956.Descent.previous n) ≤ A002956.Descent.Z n / ↑n ^ 4
-A002956.Explicit.upper {n : ℕ} (h : A002956.Explicit.Huge n) : A002956.actual n ≤ (5 + ↑n ^ 3) * A002956.Descent.Z n
-A002956.Explicit.local_bound {n : ℕ} (h : A002956.Explicit.Huge n) :
-  |A002956.actual n - A002956.Deep.localSum 9 n| ≤ A002956.Certificate.radiusAt 1 9 n
-A002956.Explicit.duplicates {n : ℕ} (h : A002956.Explicit.Large n) :
-  A002956.Deep.duplicateBound 9 n (4 * A002956.SieveRates.k n ^ 2) (A002956.SieveRates.k n ^ 3)
-      (A002956.SieveRates.k n ^ 2) (A002956.Euler.radius n) ≤
-    A002956.Descent.Z n / ↑n ^ 4
-A002956.Explicit.localization {n : ℕ} (h : A002956.Explicit.Huge n) :
-  |A002956.actual n - A002956.Deep.localSum 9 n| ≤
-    A002956.DeepTail.finiteCost 9 41600000 n + 7 * (A002956.Descent.Z n / ↑n ^ 4)
-A002956.Explicit.finite_cost {n : ℕ} (h : A002956.Explicit.Large n) (u : A002956.Explicit.Shift n) :
-  A002956.DeepTail.finiteCost 9 41600000 n ≤ A002956.Explicit.H ^ 4 * A002956.remainderScale n
-A002956.Explicit.absolute {n : ℕ} (h : A002956.Explicit.Huge n) (lo : A002956.Explicit.Lower n)
-  (sh : A002956.Explicit.Shift n) {U : ℕ → ℝ} (hu : A002956.Explicit.Rows U n) :
-  |A002956.actual n - U n| ≤ (A002956.Explicit.H ^ 4 + A002956.Explicit.H + 700) * A002956.remainderScale n
-A002956.Explicit.both {n : ℕ} (h : A002956.Explicit.Range n) (lo : A002956.Explicit.Lower n)
-  (sh : A002956.Explicit.Shift n) (he : A002956.Explicit.Rows A002956.E n) (hf : A002956.Explicit.Rows A002956.F n) :
-  A002956.relError A002956.E n < 1 / ↑n ^ 2 ∧ A002956.relError A002956.F n < 1 / ↑n ^ 2
-def A002956.Explicit.threshold : ℕ :=
-⌈Real.exp (10 ^ 32)⌉₊
-def A002956.Explicit.Envelope : ℕ → ℕ → ℕ → Prop :=
-fun n g q =>
-  ∀ (m : ℕ),
-    q ≤ m →
-      ↑m ≤ ↑q + 10 ^ 17 * √↑q →
-        A002956.partitionPart g m ≤ Real.exp (10 ^ 25) * A002956.Descent.Z n / ↑q ^ ((↑g + 3) / 4)
-def A002956.delta : (ℕ → ℝ) → ℕ → ℕ → ℝ :=
-fun f x x_1 =>
-  Nat.brecOn (motive := fun x => ℕ → ℝ) x
-    (fun x f_1 x_2 =>
-      (match (motive := (x : ℕ) → ℕ → Nat.below (motive := fun x => ℕ → ℝ) x → ℝ) x, x_2 with
-        | 0, m => fun x => f m
-        | j.succ, m => fun x => x.1 (m + 1) - x.1 m)
-        f_1)
-    x_1
-def A002956.moments : ℕ → List ℚ :=
-fun x =>
-  match x with
-  | 1 => [1, 1, 9, 68, 500]
-  | 2 => [1, 1, 3, 15]
-  | 3 => [5 / 3, 1, 2, 12]
-  | 4 => [5 / 2, 1, 3]
-  | 5 => [5, 1, 4]
-  | 6 => [19 / 3, 1]
-  | 7 => [97 / 7, 1]
-  | 8 => [73 / 4]
-  | 9 => [95 / 3]
-  | x => []
-A002956.Circle.quant_estimate {g m : ℕ} (hg : 0 < g) (hG : g ≤ 41600000) (hx : 10 ^ 100 ≤ A002956.Elementary.X g m) :
-  |A002956.partitionPart g m / A002956.Polar.scale g m - A002956.CircleArc.normalized g (A002956.Elementary.X g m)| ≤
-    1 / A002956.Elementary.X g m ^ 10
-A002956.CircleArc.quant_upper (g : ℕ) {x : ℝ} (hx : 0 < x) : A002956.CircleArc.normalized g x ≤ 2
-A002956.CircleArc.quant_taylor {g k : ℕ} (hg : 1 ≤ g) (hG : g ≤ 9) (hk : k = (9 - g) / 2 + 1) (z : ℝ) (hz : 0 ≤ z) :
-  |A002956.CircleArc.cut g z - A002956.Watson.poly g k z| ≤ 10 ^ 6 * z ^ k
-A002956.CircleArc.quant_estimate {g d : ℕ} (hg : 1 ≤ g) (hG : g ≤ 9) (hd : d = (9 - g) / 2) {x : ℝ} (hx : 0 < x) :
-  |A002956.CircleArc.normalized g x - A002956.Watson.series g d x| ≤ 10 ^ 22 / x ^ (d + 1)
-A002956.Explicit.scale_upper {n g q m : ℕ} (h : A002956.Explicit.Range n) (eq : n = g * q) (hg : 0 < g)
-  (hi : g ≤ 41600000) (hm : q ≤ m) (hs : ↑m ≤ ↑q + 10 ^ 17 * √↑q) :
-  A002956.Polar.scale g m ≤ Real.exp (10 ^ 24) * A002956.Descent.Z n / ↑q ^ ((↑g + 3) / 4)
-A002956.Explicit.scale_lower {n : ℕ} (h : A002956.Explicit.Range n) :
-  A002956.Descent.Z n ≤ 50 * ↑n * A002956.Polar.scale 1 n
-A002956.Explicit.uniform {n : ℕ} (h : A002956.Explicit.Range n) (g q : ℕ) (eq : n = g * q) (hg : 0 < g)
-  (hi : g ≤ 41600000) : A002956.Explicit.Envelope n g q
-A002956.Explicit.short_error {n : ℕ} (ha : A002956.Explicit.ArcEstimate) (h : A002956.Explicit.Range n) (g q m : ℕ)
-  (eq : n = g * q) (hg : 0 < g) (hi : g ≤ 9) (hm : q ≤ m) (hm' : m ≤ q + 4) :
-  |A002956.partitionPart g m - A002956.elementaryPart g m| ≤ Real.exp (10 ^ 25) * A002956.Descent.Z n / ↑q ^ (13 / 4)
-A002956.Explicit.partition_lower {n : ℕ} (h : A002956.Explicit.Range n) : A002956.Explicit.Lower n
-A002956.Explicit.partition_shift {n : ℕ} (h : A002956.Explicit.Range n) : A002956.Explicit.Shift n
-A002956.Explicit.newton_bound {g b q d : ℕ} (hg : 0 < g) (hg9 : g ≤ 9) (hb : b ≤ 7) (hd : d ≤ 4) (hq : 2000 ≤ q) {U : ℝ}
-  (hU : 0 ≤ U) (hwin : ∀ (m : ℕ), q ≤ m → ↑m ≤ ↑q + 10 ^ 17 * √↑q → A002956.partitionPart g m ≤ U) :
-  |A002956.DeepNewton.apply (A002956.DeepProfile.stencil g b) (A002956.partitionPart g) q -
-        ∑ i ∈ Finset.range (d + 1),
-          ↑(A002956.DeepNewton.coeff (A002956.DeepProfile.stencil g b) i) *
-            A002956.delta (A002956.partitionPart g) i q| ≤
-    Real.exp 10000 * U / ↑q ^ ((↑d + 1) / 2)
-A002956.Explicit.profile_bound {n g q b : ℕ} (h : A002956.Explicit.Range n) (lo : A002956.Explicit.Lower n)
-  (eq : n = g * q) (hg : 0 < g) (hi : g ≤ 9) (hb : b ≤ 7) (env : A002956.Explicit.Envelope n g q) :
-  ↑q.totient *
-      |↑(A002956.localCount g b q) -
-          (∑ i ∈ Finset.range ((9 - g) / 2 + 1),
-              ↑(A002956.DeepNewton.coeff (A002956.DeepProfile.stencil g b) i) *
-                A002956.delta (A002956.partitionPart g) i q) /
-            ↑g| ≤
-    3 * (Real.exp (10 ^ 28) * A002956.remainderScale n / 1000)
-A002956.Explicit.quant_rows {n : ℕ} (h : A002956.Explicit.Range n) (lo : A002956.Explicit.Lower n)
-  (henv : ∀ (g q : ℕ), n = g * q → 0 < g → g ≤ 9 → A002956.Explicit.Envelope n g q) :
-  |A002956.Deep.localSum 9 n - A002956.E n| ≤ Real.exp (10 ^ 28) * A002956.remainderScale n
-A002956.Explicit.quant_compare {n : ℕ} (h : A002956.Explicit.Range n) (lo : A002956.Explicit.Lower n)
-  (he :
-    ∀ (g q m : ℕ),
-      n = g * q →
-        0 < g →
-          g ≤ 9 →
-            q ≤ m →
-              m ≤ q + 4 →
-                |A002956.partitionPart g m - A002956.elementaryPart g m| ≤
-                  Real.exp (10 ^ 25) * A002956.Descent.Z n / ↑q ^ (13 / 4)) :
-  |A002956.E n - A002956.F n| ≤ Real.exp (10 ^ 28) * A002956.remainderScale n
-A002956.Explicit.formula_gap {n : ℕ} (h : A002956.Explicit.Range n) :
-  |A002956.E n - A002956.F n| ≤ Real.exp (10 ^ 28) * A002956.remainderScale n
-A002956.Explicit.inputs {n : ℕ} (h : A002956.Explicit.Range n) :
-  A002956.Explicit.Lower n ∧
-    A002956.Explicit.Shift n ∧ A002956.Explicit.Rows A002956.E n ∧ A002956.Explicit.Rows A002956.F n
-A002956.Explicit.max_absolute {n : ℕ} (h : A002956.Explicit.Range n) :
-  max |↑(A002956.a n) - A002956.E n| |↑(A002956.a n) - A002956.F n| ≤
-    (A002956.Explicit.H ^ 4 + A002956.Explicit.H + 700) * A002956.remainderScale n
-A002956.Explicit.simultaneous {n : ℕ} (h : A002956.Explicit.Range n) :
-  A002956.relError A002956.E n < 1 / ↑n ^ 2 ∧ A002956.relError A002956.F n < 1 / ↑n ^ 2
-A002956.Explicit.threshold_pos : 0 < A002956.Explicit.threshold
-A002956.strict_bounds_explicit (n : ℕ) (hn : ⌈Real.exp (10 ^ 32)⌉₊ ≤ n) :
-  0 < A002956.a n ∧
-    max (|↑(A002956.a n) - A002956.E n| / ↑(A002956.a n)) (|↑(A002956.a n) - A002956.F n| / ↑(A002956.a n)) < 1 / ↑n ^ 2
-def A002956.Low.marks : ℕ → ℕ :=
-fun q => q.sqrt / 10 ^ 20
-def A002956.Low.stableTerm : ℝ → ℕ → ℝ :=
-fun d j =>
-  let u := ↑j - 1 / 24;
-  let R := √(1 + u * d ^ 2);
-  Real.exp (A002956.Elementary.c * u * d / (1 + R)) * (1 - d / (A002956.Elementary.c * R)) / (1 + u * d ^ 2)
-def A002956.Trim.Large : ℕ → Prop :=
-fun n => 4900000 ≤ Real.log ↑n
-def A002956.Trim.Huge : ℕ → Prop :=
-fun n => 4900200 ≤ Real.log ↑n
-A002956.Low.ready_barrier {ℓ n : ℕ} (h : A002956.Certificate.Ready ℓ n) : 6906300 < Real.log ↑n
-A002956.Low.uniform {n g q m : ℕ} (hq : 10 ^ 210 ≤ q) (eq : n = g * q) (hg : 0 < g) (hi : g ≤ 41600000) (hm : q ≤ m)
-  (hs : ↑m ≤ ↑q + 2000 * √↑q) :
-  A002956.partitionPart g m ≤ Real.exp (10000 * ↑g) * A002956.Descent.Z n / ↑q ^ ((↑g + 3) / 4)
-A002956.Low.short_error {n g q m : ℕ} (hb : 10 ^ 210 ≤ q) (eq : n = g * q) (hg : 0 < g) (hi : g ≤ 9) (hm : q ≤ m)
-  (hs : ↑m ≤ ↑q + 2000 * √↑q) :
-  |A002956.partitionPart g m - A002956.elementaryPart g m| ≤ Real.exp 100000 * A002956.Descent.Z n / ↑q ^ (13 / 4)
-A002956.Low.marked {g b q : ℕ} (hb : b ≤ 41600000) (hq : 10 ^ 210 ≤ q) :
-  ↑(A002956.Majorant.partBound g q b (A002956.Low.marks q)) * ↑q ^ (↑(A002956.LiftedParts.depth b) / 2) ≤
-    A002956.LiftedParts.price g b * Real.exp (100 * ↑b) * A002956.partitionPart g (A002956.Low.arg b q)
-A002956.Low.arg_range {b q : ℕ} (hb : b ≤ 41600000) (hq : 10 ^ 210 ≤ q) :
-  q ≤ A002956.Low.arg b q ∧ ↑(A002956.Low.arg b q) ≤ ↑q + 2000 * √↑q
-A002956.Low.part {n g q b : ℕ} (h : 1000000 ≤ Real.log ↑n) (eq : n = g * q) (hg : 0 < g) (hi : g ≤ 41600000)
-  (hb : b ≤ 41600000) (drop : 9 ≤ A002956.quarterCost g b) :
-  ↑(A002956.Majorant.partBound g q b (A002956.Low.marks q)) ≤ Real.exp 110000 * A002956.Descent.Z n / ↑q ^ (13 / 4)
-A002956.Low.fixed_cost {n : ℕ} (h : 1000000 ≤ Real.log ↑n) (lo : A002956.Explicit.Lower n) :
-  A002956.Low.finiteCost 9 41600000 n ≤ Real.exp 110300 * A002956.remainderScale n
-A002956.Low.rows {n : ℕ} (h : 800 ≤ Real.log ↑n) :
-  |A002956.Deep.localSum 9 n - A002956.E n| ≤ Real.exp 110100 * A002956.remainderScale n ∧
-    |A002956.Deep.localSum 9 n - A002956.F n| ≤ Real.exp 110100 * A002956.remainderScale n
-A002956.Low.obstruction {n : ℕ} (hn : 0 < n) (hgap : A002956.E n + A002956.F n ≤ ↑n ^ 2 * |A002956.E n - A002956.F n|) :
-  1 / ↑n ^ 2 ≤ max (|↑(A002956.a n) - A002956.E n| / ↑(A002956.a n)) (|↑(A002956.a n) - A002956.F n| / ↑(A002956.a n))
-A002956.Low.stable_eleven {k : ℕ} (hk : 0 < k) :
-  A002956.F (11 ^ k) / A002956.Descent.Z (11 ^ k) =
-    5 * √3 / 66 * ∑ j ∈ Finset.range 5, A002956.Low.oneWeight j * A002956.Low.stableTerm (1 / √↑(11 ^ k)) j
-A002956.Low.transfer {x a f z t : ℝ} (ha : 0 < a) (hz : 0 < z) (ht : 1 ≤ t) (hf : |a - f| / a < 1 / (4 * t))
-  (hx : |x - f / z| ≤ f / z / (4 * t)) : |a - z * x| / a < 1 / t
-A002956.Trim.ready {n : ℕ} (h : A002956.Trim.Large n) {L : ℕ} (hL : L ≤ 9) : A002956.Trim.Ready L n
-A002956.Trim.ready_barrier {ℓ n : ℕ} (h : A002956.Trim.Ready ℓ n) : 4891820 < Real.log ↑n
-A002956.Trim.far {n : ℕ} (h : A002956.Trim.Large n) : A002956.DeepTail.Far 3 41600000 n
-A002956.Trim.subgroup {n : ℕ} (h : A002956.Trim.Huge n) :
-  ↑n ^ A002956.Deep.exponent n * ↑(A002956.Descent.previous n) ≤ A002956.Descent.Z n / ↑n ^ 4
-A002956.Trim.failed {n : ℕ} (h : A002956.Trim.Large n) :
-  ↑(A002956.Near.failCount n (A002956.SieveRates.scrap n) (A002956.SieveRates.heights n)) ≤
-    4 * (A002956.Descent.Z n / ↑n ^ 10)
-A002956.Trim.duplicates {n : ℕ} (h : A002956.Trim.Large n) :
-  A002956.Deep.duplicateBound 9 n (4 * A002956.SieveRates.k n ^ 2) (A002956.SieveRates.k n ^ 3)
-      (A002956.SieveRates.k n ^ 2) (A002956.Euler.radius n) ≤
-    A002956.Descent.Z n / ↑n ^ 4
-A002956.Trim.localization {n : ℕ} (h : A002956.Trim.Huge n) :
-  |A002956.actual n - A002956.Deep.localSum 9 n| ≤
-    A002956.Low.finiteCost 9 41600000 n + 7 * (A002956.Descent.Z n / ↑n ^ 4)
-A002956.Trim.absolute {n : ℕ} (h : A002956.Trim.Huge n) {U : ℕ → ℝ} (hu : U = A002956.E ∨ U = A002956.F) :
-  |A002956.actual n - U n| ≤ Real.exp 110400 * A002956.remainderScale n
-A002956.Trim.relative {n : ℕ} (h : A002956.Trim.Huge n) {U : ℕ → ℝ} (hu : U = A002956.E ∨ U = A002956.F) :
-  A002956.relError U n ≤ 2 * Real.exp 110400 / ↑n ^ (9 / 4)
-A002956.Trim.slack {n : ℕ} (h : A002956.Trim.Huge n) {U : ℕ → ℝ} (hu : U = A002956.E ∨ U = A002956.F) :
-  A002956.relError U n < 1 / (4 * ↑n ^ 2)
-A002956.Trim.scaled {n : ℕ} (h : A002956.Trim.Huge n) {x : ℝ}
-  (hx : |x - A002956.F n / A002956.Descent.Z n| ≤ A002956.F n / A002956.Descent.Z n / (4 * ↑n ^ 2)) :
-  |↑(A002956.a n) - A002956.Descent.Z n * x| / ↑(A002956.a n) < 1 / ↑n ^ 2
-A002956.Trim.demo_range : A002956.Trim.Huge (11 ^ 4000000)
-A002956.strict_bounds_reduced (n : ℕ) (hn : ⌈Real.exp 4900200⌉₊ ≤ n) :
-  0 < A002956.a n ∧
-    max (|↑(A002956.a n) - A002956.E n| / ↑(A002956.a n)) (|↑(A002956.a n) - A002956.F n| / ↑(A002956.a n)) <
-      1 / (4 * ↑n ^ 2)
-def A002956.Pommerening.ell : ℕ → ℕ :=
-fun n => A002956.a n - 1
-A002956.Pommerening.ell_add_one {n : ℕ} (hn : 1 ≤ n) : A002956.Pommerening.ell n + 1 = A002956.a n
-A002956.Pommerening.ell_isBigO :
-  (fun n => ↑(A002956.Pommerening.ell n)) =O[Filter.atTop] fun n => ↑n * ↑(A002956.partitions 1 n)
-A002956.Pommerening.ell_isBigO_exp :
-  (fun n => ↑(A002956.Pommerening.ell n)) =O[Filter.atTop] fun n => Real.exp (Real.pi * √(2 * ↑n / 3))
-A002956.Pommerening.ell_two_pow_ratio :
-  Filter.Tendsto (fun r => ↑(A002956.Pommerening.ell (2 ^ r)) / (2 ^ r * ↑(A002956.partitions 1 (2 ^ r)))) Filter.atTop
-    (nhds (1 / 2))
-def A002956.Sign.lam : ℝ :=
-Real.pi / √6
-def A002956.Sign.gap : ℕ → ℝ :=
-fun n => (↑n - ↑n.totient) / √↑n
-def A002956.Sign.D : ℕ → ℝ :=
-fun n => √↑n * (↑(A002956.Pommerening.ell n) / (↑n * ↑(A002956.partitions 1 n)) - 1)
-def A002956.Sign.primeSquare : ℕ → Prop :=
-fun n => ∃ p, Nat.Prime p ∧ n = p ^ 2
-def A002956.Sign.above : ℕ → Prop :=
-fun n => n * A002956.partitions 1 n < A002956.Pommerening.ell n
-def A002956.Sign.countUpTo : (ℕ → Prop) → ℕ → ℕ :=
-fun P N => (Finset.filter P (Finset.Icc 1 N)).card
-def A002956.Sign.B : ℕ → ℕ :=
-A002956.Sign.countUpTo A002956.Sign.above
-A002956.Sign.partition_shift :
-  Filter.Tendsto (fun n => √↑n * (↑(A002956.partitions 1 (n + 1)) / ↑(A002956.partitions 1 n) - 1)) Filter.atTop
-    (nhds A002956.Sign.lam)
-A002956.Sign.D_asymptotic :
-  Filter.Tendsto (fun n => A002956.Sign.D n - (↑n.totient / ↑n * A002956.Sign.lam - (↑n - ↑n.totient) / √↑n))
-    (Filter.atTop ⊓ Filter.principal {n | n.Coprime 6}) (nhds 0)
-A002956.Sign.D_bad : Filter.Tendsto A002956.Sign.D (Filter.atTop ⊓ Filter.principal {n | ¬n.Coprime 6}) Filter.atBot
-A002956.Sign.gap_lower {n : ℕ} (hn : 64 ≤ n) (hp : ¬Nat.Prime n) (hs : ¬A002956.Sign.primeSquare n) :
-  2 - 1 / √↑n ≤ A002956.Sign.gap n
-A002956.Sign.D_primes :
-  Filter.Tendsto A002956.Sign.D (Filter.atTop ⊓ Filter.principal {n | Nat.Prime n}) (nhds A002956.Sign.lam)
-A002956.Sign.D_squares :
-  Filter.Tendsto A002956.Sign.D (Filter.atTop ⊓ Filter.principal {n | A002956.Sign.primeSquare n})
-    (nhds (A002956.Sign.lam - 1))
-A002956.Sign.D_others (ε : ℝ) (hε : 0 < ε) :
-  ∀ᶠ (n : ℕ) in Filter.atTop, ¬Nat.Prime n → ¬A002956.Sign.primeSquare n → A002956.Sign.D n ≤ A002956.Sign.lam - 2 + ε
-A002956.Sign.classification :
-  ∀ᶠ (n : ℕ) in Filter.atTop,
-    (n * A002956.partitions 1 n < A002956.Pommerening.ell n ↔ Nat.Prime n ∨ A002956.Sign.primeSquare n) ∧
-      (A002956.Pommerening.ell n < n * A002956.partitions 1 n ↔ ¬Nat.Prime n ∧ ¬A002956.Sign.primeSquare n)
-A002956.Sign.eventual_count :
-  ∃ C, ∀ᶠ (n : ℕ) in Filter.atTop, ↑(A002956.Sign.B n) = ↑n.primeCounting + ↑n.sqrt.primeCounting + C
-A002956.Sign.count_asymptotic : Filter.Tendsto (fun n => ↑(A002956.Sign.B n) / (↑n / Real.log ↑n)) Filter.atTop (nhds 1)
-A002956.Sign.excess_asymptotic :
-  Filter.Tendsto (fun n => (↑(A002956.Sign.B n) - ↑n.primeCounting) / (2 * √↑n / Real.log ↑n)) Filter.atTop (nhds 1)
-A002956.Sign.density_zero : Filter.Tendsto (fun n => ↑(A002956.Sign.B n) / ↑n) Filter.atTop (nhds 0)
-A002956.Sign.weak_density_zero :
-  Filter.Tendsto
-    (fun n => ↑(A002956.Sign.countUpTo (fun m => m * A002956.partitions 1 m ≤ A002956.Pommerening.ell m) n) / ↑n)
-    Filter.atTop (nhds 0)
-A002956.Sign.failure_density_one :
-  Filter.Tendsto
-    (fun n => ↑(A002956.Sign.countUpTo (fun m => A002956.Pommerening.ell m < m * A002956.partitions 1 m) n) / ↑n)
-    Filter.atTop (nhds 1)
-A002956.prime_ratio_sequences (t : ℝ) (ht : 1 ≤ t) :
-  ∃ p q,
-    Filter.Tendsto p Filter.atTop Filter.atTop ∧
-      Filter.Tendsto q Filter.atTop Filter.atTop ∧
-        (∀ᶠ (i : ℕ) in Filter.atTop, Nat.Prime (p i) ∧ Nat.Prime (q i) ∧ p i ≠ q i) ∧
-          Filter.Tendsto (fun i => ↑(q i) / ↑(p i)) Filter.atTop (nhds t)
-A002956.Sign.limiting_spectrum (x : ℝ) :
-  (∃ u, StrictMono u ∧ Filter.Tendsto (fun i => A002956.Sign.D (u i)) Filter.atTop (nhds x)) ↔
-    x ≤ A002956.Sign.lam - 2 ∨ x = A002956.Sign.lam - 1 ∨ x = A002956.Sign.lam
+A002956.Power.exactParity_eight : A002956.Power.ExactParity 8

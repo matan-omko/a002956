@@ -272,13 +272,11 @@ namespace A002956.Deep
 open Filter Finset SieveRates Descent Euler LiftedParts
 noncomputable section
 
-theorem room (L : ℕ) : ∀ᶠ n : ℕ in atTop, ∀ g ∈ n.divisors, ∀ b ∈ Deep.dropped L (Near.K (heights n)) g,
-    2*b<n/g := by
-  filter_upwards [power_gap (by norm_num : (1/2-1/400000:ℝ)<1) 12] with n h
-  rw [Real.rpow_one] at h
-  have hr : 12*Sparse.cutoff (1/2-1/400000) n ≤ n := by
-    have he : 12*(Sparse.cutoff (1/2-1/400000) n:ℝ) ≤ n :=
-      (mul_le_mul_of_nonneg_left (Nat.floor_le (by positivity : 0≤(n:ℝ)^(1/2-1/400000:ℝ)))
+theorem room_at {n : ℕ} (h : 12*(n:ℝ)^(1/2-1/420:ℝ) ≤ n) (L : ℕ) :
+    ∀ g ∈ n.divisors, ∀ b ∈ Deep.dropped L (Near.K (heights n)) g, 2*b<n/g := by
+  have hr : 12*Sparse.cutoff (1/2-1/420) n ≤ n := by
+    have he : 12*(Sparse.cutoff (1/2-1/420) n:ℝ) ≤ n :=
+      (mul_le_mul_of_nonneg_left (Nat.floor_le (by positivity : 0≤(n:ℝ)^(1/2-1/420:ℝ)))
         (by norm_num : (0:ℝ)≤12)).trans h
     exact_mod_cast he
   intro g _ b hb
@@ -291,6 +289,12 @@ theorem room (L : ℕ) : ∀ᶠ n : ℕ in atTop, ∀ g ∈ n.divisors, ∀ b �
     exact (Nat.mul_le_mul_left 12 (Nat.mul_div_le _ _)).trans hr
   unfold Near.K at hh
   omega
+
+theorem room (L : ℕ) : ∀ᶠ n : ℕ in atTop, ∀ g ∈ n.divisors, ∀ b ∈ Deep.dropped L (Near.K (heights n)) g,
+    2*b<n/g := by
+  filter_upwards [power_gap (by norm_num : (1/2-1/420:ℝ)<1) 12] with n h
+  rw [Real.rpow_one] at h
+  exact room_at h L
 
 theorem window_all {n L k : ℕ} (hk : 2≤k) (hn : 100*k^5≤n) (hL : L≤k)
     (d : divisors L n) :
@@ -336,20 +340,17 @@ theorem incidence {L n : ℕ} [NeZero n] :
   rw [abs_le]
   constructor <;> linarith
 
-/-- At any fixed depth, missing and multiply represented atoms are controlled
-by a finite sum of partition and sieve bounds, plus the smaller-order recurrence. -/
-theorem discrepancy (L : ℕ) (_hL : 0<L) (M : ℕ → ℕ → ℕ → ℕ) :
-    ∀ᶠ n : ℕ in atTop, |actual n - localSum L n| ≤
+/-- A single geometric input handles any feasible depth and any marking rule. -/
+theorem discrepancy_at {n L : ℕ} [NeZero n] (M : ℕ → ℕ → ℕ → ℕ)
+    (hn : 2 ≤ n) (hcut : 0 < cutoff n)
+    (hs : StructureAt n (scrap n) (cutoff n) (rounds n))
+    (hk : 2 ≤ k n) (hn' : 100*k n^5 ≤ n) (hl' : L ≤ k n)
+    (hr : ∀ g ∈ n.divisors, ∀ b ∈ Deep.dropped L (Near.K (heights n)) g, 2*b < n/g) :
+    |actual n - localSum L n| ≤
       (Near.failCount n (scrap n) (heights n) : ℝ) + Deep.omitted L M n +
       duplicateBound L n (4*k n^2) (k n^3) (k n^2) (radius n) +
       (n:ℝ)^cost (cutoff n) (rounds n)*previous n := by
-  have hp := parameters (β:=1/2-3/100000) (by norm_num) (by norm_num)
-  filter_upwards [hp,Shape.classification,eventually_ge_atTop (2:ℕ), Deep.room L,
-    k_lower,k_size,large_power (by norm_num : (0:ℝ)<9/50) L]
-    with n h hs hn hr hk hn' hl
-  letI : NeZero n := ⟨by omega⟩
-  have hl' : L ≤ k n := Nat.le_floor hl
-  have hw := Deep.window_all hk.2 hn' hl'
+  have hw := Deep.window_all hk hn' hl'
   have many := Deep.duplicate_bound (radius n) (fun d => (hw d).1) (fun d => (hw d).2)
     (fun d => radius_mem (NeZero.pos n) (mem_Icc.mp (mem_filter.mp d.property).1).1)
   have rare : missing (@read L n _) ≤ Majorant.noCore n (Near.K (heights n)) +
@@ -357,12 +358,36 @@ theorem discrepancy (L : ℕ) (_hL : 0<L) (M : ℕ → ℕ → ℕ → ℕ) :
     simp only [Majorant.noCore, dif_neg (NeZero.ne n)]
     exact (Deep.missing_bound _).trans (Nat.add_le_add_left (omitted_le L n _ (M n) hr) _)
   have split := split_count hn (scrap n) (cutoff n) (rounds n) (heights n)
-  rw [no_residual (m:=cutoff n) hn h.1 (rounds_ok n) hs,zero_add] at split
+  rw [no_residual (m:=cutoff n) hn hcut (rounds_ok n) hs,zero_add] at split
   have rare' := Nat.cast_le (α:=ℝ) |>.mpr (rare.trans (Nat.add_le_add_right split _))
   apply incidence.trans
   unfold Deep.omitted
   push_cast at rare'
   linarith
+
+/-- The same threshold works simultaneously for all depths through ⌊n^(9/50)⌋. -/
+theorem discrepancy_uniform :
+    ∀ᶠ n : ℕ in atTop, ∀ L ≤ k n, ∀ M : ℕ → ℕ → ℕ → ℕ,
+      |actual n - localSum L n| ≤
+      (Near.failCount n (scrap n) (heights n) : ℝ) + Deep.omitted L M n +
+      duplicateBound L n (4*k n^2) (k n^3) (k n^2) (radius n) +
+      (n:ℝ)^cost (cutoff n) (rounds n)*previous n := by
+  have hp := parameters (β:=1/2-3/128) (by norm_num) (by norm_num)
+  filter_upwards [hp,Shape.classification,eventually_ge_atTop (2:ℕ),k_lower,k_size,
+    power_gap (by norm_num : (1/2-1/420:ℝ)<1) 12] with n h hs hn hk hn' hr
+  letI : NeZero n := ⟨by omega⟩
+  rw [Real.rpow_one] at hr
+  exact fun L hl M => discrepancy_at M hn h.1 hs hk.2 hn' hl (room_at hr L)
+
+/-- At any fixed depth, missing and multiply represented atoms are controlled
+by a finite sum of partition and sieve bounds, plus the smaller-order recurrence. -/
+theorem discrepancy (L : ℕ) (_hL : 0<L) (M : ℕ → ℕ → ℕ → ℕ) :
+    ∀ᶠ n : ℕ in atTop, |actual n - localSum L n| ≤
+      (Near.failCount n (scrap n) (heights n) : ℝ) + Deep.omitted L M n +
+      duplicateBound L n (4*k n^2) (k n^3) (k n^2) (radius n) +
+      (n:ℝ)^cost (cutoff n) (rounds n)*previous n := by
+  filter_upwards [discrepancy_uniform,large_power (by norm_num : (0:ℝ)<9/50) L] with n h hl
+  exact h L (Nat.le_floor hl) M
 
 end
 end A002956.Deep

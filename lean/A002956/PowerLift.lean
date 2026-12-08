@@ -50,7 +50,7 @@ private theorem x_order {g : ℕ} (hg : 0<g) (n : ℕ) :
   rw [x,div_pow,one_pow,← Real.rpow_mul_natCast (Nat.cast_nonneg n),
     Nat.cast_sub hg,Nat.cast_one,colorOrder,show (1:ℝ)/4*(g-1)=((g:ℝ)-1)/4 by ring]
 
-private theorem x_mul {g : ℕ} (hg : 0<g) (q : ℕ) :
+theorem x_mul {g : ℕ} (hg : 0<g) (q : ℕ) :
     1/Real.sqrt q = Real.sqrt g * x (g*q) ^ 2 := by
   have hp : (0:ℝ)<g := by exact_mod_cast hg
   rw [x,div_pow,one_pow,←Real.rpow_mul_natCast (Nat.cast_nonneg (g*q)),
@@ -60,7 +60,7 @@ private theorem x_mul {g : ℕ} (hg : 0<g) (q : ℕ) :
   exact (mul_div_mul_right (1:ℝ) (Real.sqrt q) (Real.sqrt_pos.2 hp).ne').symm.trans
     (by rw [one_mul])
 
-private theorem row_eq (P : ℕ → ℕ → ℝ) (L : ℕ) {g q : ℕ} (hg : 0<g) (hq : 0<q) :
+theorem row_eq (P : ℕ → ℕ → ℝ) (L : ℕ) {g q : ℕ} (hg : 0<g) (hq : 0<q) :
     Deep.row L P g (g*q) / Leading.main (g*q) =
     factor g * w g (g*q) * x (g*q)^(g-1) * frozen P L g q := by
   have hn := Nat.mul_pos hg hq
@@ -81,7 +81,7 @@ private theorem row_eq (P : ℕ → ℕ → ℝ) (L : ℕ) {g q : ℕ} (hg : 0<g
   simp only [div_eq_mul_inv,mul_inv_rev]
   ring
 
-private theorem piece_eq (a : ℕ → ℕ → ℝ) (K : ℕ) {g : ℕ} (hg : 0<g) (q : ℕ) :
+theorem piece_eq (a : ℕ → ℕ → ℝ) (K : ℕ) {g : ℕ} (hg : 0<g) (q : ℕ) :
     piece a K g (g*q) =
     factor g * w g (g*q) * x (g*q)^(g-1) *
       ∑ j ∈ range ((K+1-g)/2+1), a g j * (1/Real.sqrt q)^j := by

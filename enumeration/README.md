@@ -1,6 +1,6 @@
 # enumeration: exact counts of minimal zero-sum sequences over Z_m, m ≤ 201
 
-**Index convention.** In this directory and in `data/values.csv`, m is the group order (the paper's and the website's n), and n = m − 1 is an implementation index, not the group order. F(n) = a(m) − 1 is the count without the singleton {0} (ℓ(m) in the paper, OEIS A096337); it is unrelated to the paper's approximation F.
+**Index convention.** In this directory and in `data/values.csv`, m is the group order (the paper's and the website's n), and n = m − 1 is an implementation index, not the group order. F(n) = a(m) − 1 is the count without the singleton {0} (OEIS A096337); it is unrelated to the paper's approximation F.
 
 This repository computes **F(n) = A002956(n+1) − 1** exactly, targeting n = 1..200 (m = n + 1 = 2..201; see `data/values.csv` and the top-level README for current coverage), where
 [OEIS A002956](https://oeis.org/A002956) counts the minimal zero-sum sequences over the cyclic group Z_m. Equivalently,

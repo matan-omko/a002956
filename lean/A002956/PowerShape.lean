@@ -97,16 +97,20 @@ theorem scaled_factor {g q : ℕ} (hg : 0<g) (hq : g≤q) (s : ℕ) :
   simp only [div_eq_mul_inv,mul_inv_rev]
   ring
 
-theorem shape_eq {g : ℕ} (hg : 0<g) (d s : ℕ) :
-    ∀ᶠ q : ℕ in atTop, (q:ℝ)^(colorOrder g+1) / Descent.Z (g*q) *
+theorem shape_eq_of_le {g q : ℕ} (hg : 0<g) (hq : g≤q) (d s : ℕ) :
+    (q:ℝ)^(colorOrder g+1) / Descent.Z (g*q) *
       Deep.basis g d (q+s) = shape g d s (1 / Real.sqrt q) := by
-  filter_upwards [eventually_ge_atTop g] with q hq
   rw [Deep.basis,←mul_assoc,scaled_factor hg hq,shape,Watson.series]
   congr 1
   apply sum_congr rfl
   intro h _
   rw [X_eq (hg.trans_le hq),div_pow,one_div]
   simp only [div_eq_mul_inv,mul_pow,mul_inv_rev,inv_pow]
+
+theorem shape_eq {g : ℕ} (hg : 0<g) (d s : ℕ) :
+    ∀ᶠ q : ℕ in atTop, (q:ℝ)^(colorOrder g+1) / Descent.Z (g*q) *
+      Deep.basis g d (q+s) = shape g d s (1 / Real.sqrt q) := by
+  exact (eventually_ge_atTop g).mono fun _ hq => shape_eq_of_le hg hq d s
 
 end
 end A002956.Power

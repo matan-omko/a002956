@@ -6,7 +6,7 @@ open Filter Asymptotics Finset Elementary Descent Euler LiftedParts
 noncomputable section
 
 def k (n : ℕ) := Sparse.cutoff (9/50) n
-def heights (n g : ℕ) := Sparse.cutoff (1/2-1/400000) n / g
+def heights (n g : ℕ) := Sparse.cutoff (1/2-1/420) n / g
 
 theorem large_power {a : ℝ} (ha : 0<a) (C : ℝ) :
     ∀ᶠ n : ℕ in atTop, C ≤ (n:ℝ)^a :=
@@ -42,11 +42,11 @@ theorem k_size : ∀ᶠ n : ℕ in atTop, 100*k n^5 ≤ n := by
 
 theorem room : ∀ᶠ n : ℕ in atTop, ∀ g ∈ n.divisors, ∀ b ∈ Records.dropped (Near.K (heights n)) g,
     2*b<n/g := by
-  filter_upwards [power_gap (by norm_num : (1/2-1/400000:ℝ)<1) 12] with n h
+  filter_upwards [power_gap (by norm_num : (1/2-1/420:ℝ)<1) 12] with n h
   rw [Real.rpow_one] at h
-  have hr : 12*Sparse.cutoff (1/2-1/400000) n ≤ n := by
-    have he : 12*(Sparse.cutoff (1/2-1/400000) n:ℝ) ≤ n :=
-      (mul_le_mul_of_nonneg_left (Nat.floor_le (by positivity : 0≤(n:ℝ)^(1/2-1/400000:ℝ)))
+  have hr : 12*Sparse.cutoff (1/2-1/420) n ≤ n := by
+    have he : 12*(Sparse.cutoff (1/2-1/420) n:ℝ) ≤ n :=
+      (mul_le_mul_of_nonneg_left (Nat.floor_le (by positivity : 0≤(n:ℝ)^(1/2-1/420:ℝ)))
         (by norm_num : (0:ℝ)≤12)).trans h
     exact_mod_cast he
   intro g _ b hb

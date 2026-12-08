@@ -18,9 +18,7 @@ theorem scale_second :
   let a : ℕ → ℕ → ℝ := fun _ => b
   have ht := Power.row_fit (P:=partitionPart) (a:=a) (g:=1) (L:=1) (K:=2)
     one_pos (by decide) hb
-  have h1 : Deep.coeff 1 0 = 1 := by
-    rw [Deep.coeff_nine (by decide) (by decide)]
-    norm_num [moments]
+  have h1 := Deep.initial_coeff (g:=1) (by decide) (by decide)
   have h₀ : Power.amplitude a 1 0 = 1 := by
     have hc := hb.coeff_zero (local_limit (g:=1) one_pos)
     have hp : 0<Leading.K := by unfold Leading.K; positivity

@@ -1,8 +1,0 @@
-'A002956.Sign.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.Sign.eventual_count' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.Sign.count_asymptotic' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.Sign.excess_asymptotic' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.Sign.density_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.Sign.weak_density_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.Sign.failure_density_one' depends on axioms: [propext, Classical.choice, Quot.sound]
-'A002956.Sign.limiting_spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]

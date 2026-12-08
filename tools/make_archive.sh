@@ -9,8 +9,8 @@
 #   --sources FILE  the working table (n,m,F,method,verified_by): data/values.csv is rebuilt from it, data/logs and
 #   --gpu-tsv FILE  (optional) the zsg production table, by tools/build_values.py. Without --sources the committed
 #                   data/values.csv is packed as it is.
-# Then paper/values-table.tex is regenerated (tools/fill_values.py) and both PDFs are recompiled with tectonic
-# (TECTONIC=path, default: tectonic on PATH or $HOME/.local/bin/tectonic; --no-pdf skips; run under `batch run`).
+# Refresh README coverage and recompile the preprint with Tectonic
+# (TECTONIC=path, default: tectonic on PATH or $HOME/.local/bin/tectonic; --no-pdf skips).
 # Output: SHA256SUMS (every packed file), dist/a002956-<date>.tar.gz and dist/a002956-<date>.tar.gz.sha256.
 # Refuses to pack if a packed text file contains a home path, a host field or a host/user name.
 set -euo pipefail
@@ -42,16 +42,17 @@ done
 # 2. data/values.csv
 if [ -n "$sources" ]; then python3 tools/build_values.py --sources "$sources" ${tsv:+--gpu-tsv "$tsv"}; fi
 
-# 3. paper tables and PDFs
+# 3. README coverage and article
 python3 tools/fill_values.py
 if [ $pdf = 1 ]; then
     tt=${TECTONIC:-$(command -v tectonic || echo "$HOME/.local/bin/tectonic")}
     [ -x "$tt" ] || { echo "tectonic not found (set TECTONIC or pass --no-pdf)"; exit 1; }
-    for t in paper/A002956-preprint.tex paper/A002956-reference.tex; do "$tt" -X compile "$t" > /dev/null; echo "compiled $t"; done
+    (cd paper && "$tt" A002956-preprint.tex)
+
 fi
 
 # 4. file list, publication check, SHA256SUMS, pack
-files=$(git ls-files --cached --others --exclude-standard | grep -vxE 'SHA256SUMS' | while read -r f; do [ -f "$f" ] && echo "$f"; done | sort)
+files=$(git ls-files --cached | grep -vxE 'SHA256SUMS' | while read -r f; do [ -f "$f" ] && echo "$f"; done | sort)
 bad=$(echo "$files" | grep -v '^tools/make_archive.sh$' | xargs grep -IlE "${PUBLISH_DENY:-/home/|/Users/}" 2>/dev/null || true)
 [ -z "$bad" ] || { echo "refusing to pack: personal or host data in:"; echo "$bad"; exit 1; }
 echo "$files" | xargs sha256sum > SHA256SUMS

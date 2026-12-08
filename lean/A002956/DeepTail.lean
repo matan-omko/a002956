@@ -89,12 +89,12 @@ theorem large_exponent {n g b k : ℕ} (h : LargeReady n) (hg : 0<g)
       (show 0 ≤ (g:ℝ)+b by positivity))
     linarith [mul_le_mul_of_nonneg_left hs hc.le,mul_nonneg (Nat.cast_nonneg b) h4,
       Nat.cast_nonneg (α:=ℝ) g]
-  have mark : (1/1600000:ℝ)*log n*b ≤ (depth b:ℝ)*log ((marksFor n:ℝ)+1) := by
+  have mark : (1/1680:ℝ)*log n*b ≤ (depth b:ℝ)*log ((marksFor n:ℝ)+1) := by
     linarith [mul_le_mul_of_nonneg_left (mark_saving hn) (Nat.cast_nonneg (depth b)),
       mul_le_mul_of_nonneg_right hr hl]
   have tilt := mul_le_mul_of_nonneg_left (tilt_saving h hg hb) (Nat.cast_nonneg g)
   have many := mul_le_mul_of_nonneg_right hgb hl
-  linarith only [overhead,mark,tilt,many,large_shift h hg hb q]
+  linarith only [overhead,mark,tilt,many,mul_nonneg (Nat.cast_nonneg (α:=ℝ) k) hl,large_shift h hg hb q]
 
 theorem large_pair_bound {g q b k : ℕ} (hg : 0<g) (hq : 0<q)
     (h : LargeReady (g*q)) (hb : b<6*heights (g*q) g) (big : 3200000*k<g+b) :
@@ -132,7 +132,7 @@ the totient weight. No fixed-color approximation is required here. -/
 theorem large_part (k : ℕ) :
     ∀ᶠ n : ℕ in atTop, ∀ g ∈ n.divisors, ∀ b : ℕ, b < 6*heights n g →
       3200000*k < g+b →
-      (Majorant.partBound g (n/g) b (Sparse.cutoff (1/800000) n):ℝ) ≤ Z n/(n:ℝ)^k := by
+      (Majorant.partBound g (n/g) b (Sparse.cutoff (1/840) n):ℝ) ≤ Z n/(n:ℝ)^k := by
   filter_upwards [large_ready] with n h
   intro g hg b hb big
   have hp := Nat.pos_of_mem_divisors hg
@@ -153,7 +153,7 @@ def finiteCost (L A n : ℕ) :=
   ∑ g ∈ Icc 1 A, ∑ b ∈ shortSet L A g, retainedBound g b n
 
 def Far (L A n : ℕ) := ∀ g ∈ n.divisors, ∀ b : ℕ, b < 6*heights n g → A < g+b →
-  (Majorant.partBound g (n/g) b (Sparse.cutoff (1/800000) n):ℝ) ≤ Z n/(n:ℝ)^(L+4)
+  (Majorant.partBound g (n/g) b (Sparse.cutoff (1/840) n):ℝ) ≤ Z n/(n:ℝ)^(L+4)
 
 theorem omitted_pointwise {L n A : ℕ} (hr : Ready n) (hl : Far L A n) :
     Deep.omitted L (marking A) n ≤ finiteCost L A n + Z n/(n:ℝ)^(L+1) := by

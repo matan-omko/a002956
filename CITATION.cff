@@ -1,12 +1,13 @@
 cff-version: 1.2.0
 message: "If you use this software, data or article, please cite it as below."
-title: "Counting minimal zero-sum sequences in cyclic groups (A002956)"
+title: "Counting minimal zero-sum multisets in cyclic groups (A002956)"
 authors:
   - family-names: Sokolovsky
     given-names: Matan
-date-released: 2026-12-06
-version: "1.0.0"
-license: MIT
+license:
+  - MIT
+  - CC-BY-4.0
+  - Apache-2.0
 repository-code: "https://github.com/matan-omko/a002956"
 url: "https://matan-omko.github.io/a002956/"
 keywords:

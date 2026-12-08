@@ -13,7 +13,7 @@ theorem geometry_of_numerics {n t : ℕ} [NeZero n] (h : Numerics n t) : Geometr
   apply geometry_of_cylinders
   intro p hp hd hn Y _ large short _
   let L := rounds n*p/narrow n
-  let cost := 8*t^49920
+  let cost := 8*(16*t^52)
   have tn : 0<t := lt_of_lt_of_le (by decide) h.big
   have np : 0<narrow n := lt_of_lt_of_le (Nat.pow_pos tn) h.narrow_le
   have lp : 0<L := Nat.div_pos hn np
@@ -22,7 +22,7 @@ theorem geometry_of_numerics {n t : ℕ} [NeZero n] (h : Numerics n t) : Geometr
   letI : NeZero (n/p) := ⟨gn.ne'⟩
   have bounds : ∀ s : ℕ, Y.card≤s+rounds n*cost →
       StageBounds s (Fintype.card (ZMod (n/p))) L (rounds n)
-        (t^10) (128*t^10) (t^180) (t^49920) := by
+        (24*t^6) (128*(24*t^6)) (t^31) (16*t^52) := by
     intro s hs
     rw [ZMod.card]
     apply stage_bounds h (Nat.div_mul_cancel hd).symm gn lp (Nat.mul_div_le _ _)

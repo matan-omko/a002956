@@ -4,7 +4,7 @@ namespace A002956.Shape
 open Records Near Descent Finset Filter Asymptotics
 noncomputable section
 
-def narrow := Sparse.cutoff (1/2-4/100000)
+def narrow := Sparse.cutoff (1/2-4/128)
 def cap := Sparse.cutoff (3/10)
 
 theorem event_floor {a : ℝ} (ha : 0<a) (c : ℕ) :
@@ -25,14 +25,14 @@ small kernel to throw away all of its occupied labels at the outset. -/
 theorem quotient_size :
     ∀ᶠ n : ℕ in atTop, ∀ q g : ℕ, n=g*q → narrow n≤rounds n*q → g≤(cap n)^2 := by
   filter_upwards [eventually_gt_atTop (0:ℕ),logarithm,
-    SieveRates.large_power (by norm_num : (0:ℝ)<1/2-4/100000) 2,
+    SieveRates.large_power (by norm_num : (0:ℝ)<1/2-4/128) 2,
     SieveRates.large_power (by norm_num : (0:ℝ)<3/10) 2,
     SieveRates.power_gap (by norm_num :
-      (1/20:ℝ)+1 < (3/10)*(2:ℕ)+(1/2-4/100000)) 8] with n hn hd hm hc he
+      (1/20:ℝ)+1 < (3/10)*(2:ℕ)+(1/2-4/128)) 8] with n hn hd hm hc he
   intro q g ng hq
   have np : (0:ℝ)<n := by positivity
-  have hmn : (n:ℝ)^(1/2-4/100000:ℝ) ≤ 2*narrow n := by
-    have h : (n:ℝ)^(1/2-4/100000:ℝ)<(narrow n:ℝ)+1 := Nat.lt_floor_add_one _
+  have hmn : (n:ℝ)^(1/2-4/128:ℝ) ≤ 2*narrow n := by
+    have h : (n:ℝ)^(1/2-4/128:ℝ)<(narrow n:ℝ)+1 := Nat.lt_floor_add_one _
     linarith
   have hcn : (n:ℝ)^(3/10:ℝ) ≤ 2*cap n := by
     have h : (n:ℝ)^(3/10:ℝ)<(cap n:ℝ)+1 := Nat.lt_floor_add_one _
@@ -42,7 +42,7 @@ theorem quotient_size :
     exact_mod_cast this
   rw [Real.rpow_add np,Real.rpow_one,Real.rpow_add np,Real.rpow_mul_natCast np.le] at he
   have h : (rounds n:ℝ)*n ≤ (cap n:ℝ)^2*narrow n := by
-    have ha : ((n:ℝ)^(3/10:ℝ))^2*((n:ℝ)^(1/2-4/100000:ℝ))
+    have ha : ((n:ℝ)^(3/10:ℝ))^2*((n:ℝ)^(1/2-4/128:ℝ))
         ≤ (2*(cap n:ℝ))^2*(2*narrow n) := by gcongr
     linarith [mul_le_mul_of_nonneg_right hd np.le]
   apply Nat.le_of_mul_le_mul_right _ hm'
@@ -63,9 +63,9 @@ structure Ready (n : ℕ) : Prop where
 theorem ready : ∀ᶠ n : ℕ in atTop, Ready n := by
   filter_upwards [eventually_gt_atTop (1:ℕ),
     event_floor (by norm_num : (0:ℝ)<3/10) 1,
-    event_floor (by norm_num : (0:ℝ)<1/2-4/100000) 1,
-    gap (by norm_num : (1/2-4/100000:ℝ)<1/2-3/100000) 100 (by decide),
-    gap (by norm_num : (3/10:ℝ)<1/2-3/100000) 100 (by decide),
+    event_floor (by norm_num : (0:ℝ)<1/2-4/128) 1,
+    gap (by norm_num : (1/2-4/128:ℝ)<1/2-3/128) 100 (by decide),
+    gap (by norm_num : (3/10:ℝ)<1/2-3/128) 100 (by decide),
     budget,quotient_size] with n a b c d e f g
   exact ⟨a,b,c,d,e,f,g⟩
 

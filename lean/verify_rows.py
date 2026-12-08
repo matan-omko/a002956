@@ -1,10 +1,8 @@
-"""Independent finite certificate for all nine Laurent numerators. Python 3.10+."""
+"""Recompute the preprint table and both extra sharpness coefficients. Python 3.10+."""
 from collections import Counter, defaultdict
 from fractions import Fraction
 from pathlib import Path
 import argparse
-import ast
-import re
 
 def kernels(g):
     # Reachable kernel colors, with multiplicity of multisets giving that set.
@@ -85,27 +83,32 @@ def coefficients(g, d):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--order', type=int, metavar='K',
-                        help='print the general expansion table; larger K can be costly')
+                        help='print the general expansion table (larger K can be costly)')
     K = parser.parse_args().order
     if K is not None:
         if K < 0:
             parser.error('order must be nonnegative')
-        print('g  c[g,0] ... c[g,d]')
-        for g in range(1,K+2):
-            d = (K+1-g)//2
-            print(g, *coefficients(g,d), flush=True)
+        for g in range(1, K+2):
+            print(g, *coefficients(g, (K+1-g)//2), flush=True)
         return
-    root=Path(__file__).resolve().parent
-    lean=(root/'A002956/Moments.lean').read_text().split('def shiftNumerators')[1].split('| _ =>')[0]
-    rows={int(g):ast.literal_eval(v) for g,v in re.findall(r'\| (\d+) => (\[.*\])',lean)}
-    assert set(rows)==set(range(1,10))
-    for g,bmax in enumerate([7,5,5,3,3,1,1,0,0],1):
-        total=Counter()
-        for b in range(bmax+1):
-            total.update(numerator(g,b))
-        T=sorted((s,n) for s,n in total.items() if n)
-        if T!=rows[g]: raise ValueError((g,T,rows[g]))
-        moments=[Fraction(sum(n*choose(s,k) for s,n in T),g) for k in range((9-g)//2+1)]
-        print(g,bmax,len(T),' '.join(map(str,moments)),flush=True)
-    print('All nine integer Laurent polynomials agree exactly.')
-if __name__=='__main__': main()
+
+    paper = Path(__file__).resolve().parents[1] / 'paper/A002956-preprint.tex'
+    body = paper.read_text().split(r'\label{tab:nine}', 1)[1]
+    rows = body.split(r'\midrule', 1)[1].split(r'\bottomrule', 1)[0].strip().splitlines()
+    if len(rows) != 9:
+        raise ValueError('Expected nine rows in Table 1')
+    for g, line in enumerate(rows, 1):
+        d = (9-g)//2
+        cells = line.strip().removesuffix(r'\\').split('&')
+        expected = [Fraction(v.strip('$ ')) for v in cells[2:] if v.strip()]
+        row = coefficients(g, d)
+        if [int(v) for v in cells[:2]] != [g,d] or row != expected:
+            raise ValueError((g, d, row, cells))
+        print(g, *row)
+    if coefficients(2,4)[4] != 55 or coefficients(1,5)[5] != 5892:
+        raise ValueError('Incorrect boundary coefficient')
+    print('Table 1 agrees in all 25 entries. Also c[2,4] = 55 and c[1,5] = 5892.')
+
+
+if __name__ == '__main__':
+    main()

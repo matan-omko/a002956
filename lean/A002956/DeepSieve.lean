@@ -10,7 +10,7 @@ totient and the linear factor in the union bound. The scrap cost pays
 for the choices of exceptional labels. -/
 def budget (d n : ℕ) := ((3*scrap n+(d+4) : ℕ):ℝ)*log n
 
-theorem budget_le (d : ℕ) {a C : ℝ} (ha : 1/2-1/100000<a) (hc : 0<C) :
+theorem budget_le (d : ℕ) {a C : ℝ} (ha : 1/2-1/128<a) (hc : 0<C) :
     ∀ᶠ n : ℕ in atTop, budget d n ≤ C*(n:ℝ)^a := by
   have hd : 0 < (d:ℝ)+1 := by positivity
   filter_upwards [charge_le ha (div_pos hc hd),eventually_gt_atTop (0:ℕ)] with n h hn
@@ -36,10 +36,10 @@ structure Prepared (d n : ℕ) : Prop where
 theorem prepared (d : ℕ) : ∀ᶠ n : ℕ in atTop, Prepared d n := by
   have hc := c_pos
   filter_upwards [SieveRates.ready,
-    budget_le d (by norm_num : (1/2-1/100000:ℝ)<1/2-1/400000) (by norm_num : (0:ℝ)<1/8),
-    budget_le d (by norm_num : (1/2-1/100000:ℝ)<1/2) (show 0<c/8 by positivity),
-    budget_le d (by norm_num : (1/2-1/100000:ℝ)<1/2) (show 0<1/c by positivity),
-    budget_le d (by norm_num : (1/2-1/100000:ℝ)<(1/2-1/400000)*(2:ℕ)-1/2)
+    budget_le d (by norm_num : (1/2-1/128:ℝ)<1/2-1/420) (by norm_num : (0:ℝ)<1/8),
+    budget_le d (by norm_num : (1/2-1/128:ℝ)<1/2) (show 0<c/8 by positivity),
+    budget_le d (by norm_num : (1/2-1/128:ℝ)<1/2) (show 0<1/c by positivity),
+    budget_le d (by norm_num : (1/2-1/128:ℝ)<(1/2-1/420)*(2:ℕ)-1/2)
       (show 0<c/8 by positivity)] with n hn hd hg hl he
   have hp := hn.pos
   rw [rpow_sub (by positivity),rpow_mul_natCast (by positivity)] at he
@@ -80,10 +80,33 @@ theorem outside_window {g q s : ℕ} (hg : 0<g) (hq : 0<q) (hs : s≤q) (h : Pre
     have hh' : (s:ℝ)≤q := by exact_mod_cast hs
     linarith [mul_le_mul_of_nonneg_right hh' ht.le]
 
+/-- The factorial in the binomial coefficient makes the dependence on D linear. -/
+theorem missing_linear {N r J D : ℕ} {u : ℝ} (hu : 0<u) (hn : N≤D*r)
+    (he : (D:ℝ)*exp 1*(u*J)≤exp (-1)) :
+    (N.choose r:ℝ)*(1-exp (-u)^J)^r ≤ exp (-(r:ℝ)) := by
+  have hb : (N.choose r:ℝ) ≤ ((D:ℝ)*exp 1)^r := by
+    apply (Nat.choose_le_pow_div (α:=ℝ) r N).trans
+    have h : (N:ℝ) ≤ (D:ℝ)*r := by exact_mod_cast hn
+    calc
+      _ ≤ ((D:ℝ)*r)^r / r.factorial := by gcongr
+      _ = (D:ℝ)^r * ((r:ℝ)^r / r.factorial) := by rw [mul_pow,mul_div_assoc]
+      _ ≤ (D:ℝ)^r * exp r := by gcongr; exact pow_div_factorial_le_exp _ (by positivity) _
+      _ = _ := by rw [mul_pow,← exp_nat_mul,mul_one]
+  have hp : 0≤1-exp (-u)^J :=
+    sub_nonneg.mpr (pow_le_one₀ (exp_pos _).le (exp_le_one_iff.mpr (by linarith)))
+  have hi : 1-exp (-u)^J ≤ u*J := by
+    rw [← exp_nat_mul]
+    linarith [Real.add_one_le_exp ((J:ℝ)* (-u))]
+  calc
+    _ ≤ ((D:ℝ)*exp 1)^r*(u*J)^r := by gcongr
+    _ = ((D:ℝ)*exp 1*(u*J))^r := by rw [mul_pow _ (u*J)]
+    _ ≤ exp (-1)^r := by gcongr
+    _ = _ := by rw [← exp_nat_mul]; ring_nf
+
 theorem inside_window {n g : ℕ} (hg : 0<g) (h : Prepared d n) (hh : 2≤heights n g) :
     budget d n ≤ ↑((heights n g-1)*g : ℕ) ∧
     budget d n ≤ t n g*↑(heights n g*heights n g*g : ℕ) ∧
-    (2:ℝ)^12*(t n g*↑(6*heights n g*2 : ℕ)) ≤ exp (-1) := by
+    (12*exp 1)*(t n g*↑(6*heights n g*2 : ℕ)) ≤ exp (-1) := by
   have hn := h.base.pos
   have hc := c_pos
   have hr := (height_range hg n).2
@@ -104,7 +127,7 @@ theorem inside_window {n g : ℕ} (hg : 0<g) (h : Prepared d n) (hh : 2≤height
       div_le_iff₀ (by positivity)]
     apply le_trans _ h.base.small
     convert mul_le_mul_of_nonneg_left (height_range hg n).1
-      (by positivity : (0:ℝ)≤(2:ℝ)^12*(c/2*12)) using 1
+      (by positivity : (0:ℝ)≤(12*exp 1)*(c/2*12)) using 1
     norm_num
     ring
 
@@ -146,7 +169,7 @@ theorem loss_reduction {g q s : ℕ} (hg : 0<g) (hq : 0<q) (hs : s≤q) (h : Pre
       have hl := Nat.mul_le_mul_left g (show 6*H≤12*(H-1) by omega)
       unfold r
       exact hl.trans_eq (by ring)
-    have hm' : B ≤ exp (-budget d n) := (missing ht hm hc).trans (exp_le_exp.mpr (neg_le_neg ha))
+    have hm' : B ≤ exp (-budget d n) := (missing_linear (J:=6*H*2) ht hm (by simpa using hc)).trans (exp_le_exp.mpr (neg_le_neg ha))
     have hl' : L ≤ n*exp (-budget d n) := (long ht).trans
       (mul_le_mul_of_nonneg_left (exp_le_exp.mpr (neg_le_neg hb)) (Nat.cast_nonneg _))
     have hmL : B+L ≤ (1+(n:ℝ))*exp (-budget d n) := by rw [add_mul,one_mul]; exact add_le_add hm' hl'

@@ -17,7 +17,23 @@ theorem remainder_rate (L : ℕ) : remainder L =O[atTop] err L :=
 def exponent (n : ℕ) := cost (cutoff n) (rounds n)
 
 theorem budget : ∀ᶠ n in atTop, Budget n (exponent n) :=
-  (parameters (β:=1/2-3/100000) (by norm_num) (by norm_num)).mono fun _ h => h.2
+  (parameters (β:=1/2-3/128) (by norm_num) (by norm_num)).mono fun _ h => h.2
+
+/-- Exponential reserve after descent, with any polynomial penalty d. -/
+theorem shrink_with_reserve {n j e d : ℕ} {u : ℝ} (hn : 2 ≤ n) (hj : j ≤ n/2)
+    (hb : Budget n e) (hu : u + ((d:ℝ)-4) * Real.log n ≤ c/40 * Real.sqrt n) :
+    Real.exp u * ((n:ℝ)^e * Z j) < Z n / (n:ℝ)^d := by
+  have np : (0:ℝ)<n := by exact_mod_cast (by omega : 0<n)
+  have jt : 2*(j:ℝ)≤n := by exact_mod_cast (show 2*j≤n by omega)
+  have hsq : Real.sqrt j < 29/40 * Real.sqrt n := by
+    nlinarith [Real.sq_sqrt np.le,Real.sq_sqrt (Nat.cast_nonneg j),
+      Real.sqrt_nonneg (n:ℝ),Real.sqrt_nonneg (j:ℝ)]
+  rw [lt_div_iff₀ (by positivity),mul_assoc,mul_right_comm ((n:ℝ)^e),← pow_add,Z,Z]
+  have he : (n:ℝ)^(e+d) = Real.exp (((e:ℝ)+d)*Real.log n) := by
+    rw [← Nat.cast_add,Real.exp_nat_mul,Real.exp_log np]
+  rw [he,← Real.exp_add,← Real.exp_add,Real.exp_lt_exp]
+  unfold Budget at hb
+  linarith [mul_lt_mul_of_pos_left hsq c_pos]
 
 /-- The slack in sqrt(1/2) < 3/4 pays for every fixed polynomial. -/
 theorem subgroup {C : ℝ} (hc : 0≤C) (ih : ∀ n, actual n ≤ C*Z n) (d : ℕ) :
@@ -29,25 +45,15 @@ theorem subgroup {C : ℝ} (hc : 0≤C) (ih : ∀ n, actual n ≤ C*Z n) (d : �
     log_gap (by norm_num : (0:ℝ)<1/2) (show 0<c/40/((d:ℝ)+1) by positivity)] with n hb hn hl
   obtain ⟨j,hj,eq⟩ := exists_mem_eq_sup (range (n/2+1)) (by simp) a
   have hs := mem_range.mp hj
-  have np : (0:ℝ)<n := by exact_mod_cast (show 0<n by omega)
-  have jt : 2*(j:ℝ)≤n := by exact_mod_cast (show 2*j≤n by omega)
-  have hsq : Real.sqrt j ≤ 29/40 * Real.sqrt n := by
-    apply Real.sqrt_le_iff.mpr
-    refine ⟨by positivity,?_⟩
-    nlinarith [Real.sq_sqrt np.le]
   have hz := zpos n
   rw [previous,eq,Real.norm_of_nonneg (by positivity),Real.norm_of_nonneg (by positivity)]
   apply (mul_le_mul_of_nonneg_left (ih j) (by positivity : 0≤(n:ℝ)^exponent n)).trans
   rw [mul_left_comm]
   apply mul_le_mul_of_nonneg_left _ hc
-  rw [le_div_iff₀ (by positivity),mul_right_comm,← pow_add,Z,Z]
-  have he : (n:ℝ)^(exponent n+d) = Real.exp (((exponent n:ℝ)+d)*Real.log n) := by
-    rw [← Nat.cast_add,Real.exp_nat_mul,Real.exp_log np]
-  rw [he,← Real.exp_add,Real.exp_le_exp]
   rw [← Real.sqrt_eq_rpow,div_mul_eq_mul_div,le_div_iff₀ (by positivity)] at hl
-  unfold Budget at hb
   have hp := Real.log_nonneg (show (1:ℝ)≤n by exact_mod_cast (show 1≤n by omega))
-  linarith [mul_le_mul_of_nonneg_left hsq cc.le]
+  simpa only [Real.exp_zero,one_mul] using
+    (shrink_with_reserve (u:=0) (d:=d) hn (show j ≤ n/2 by omega) hb (by linarith)).le
 
 theorem coarse : localSum 1 =O[atTop] Z := by
   have e : localSum 1 = defectTerm 1 0 := by

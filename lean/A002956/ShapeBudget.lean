@@ -74,7 +74,7 @@ theorem gap {a b : ℝ} (hab : a<b) (k : ℕ) (hk : 0<k) :
 
 theorem budget :
     ∀ᶠ n : ℕ in atTop, 17*(rounds n)^4*SieveRates.cutoff n ≤ SieveRates.scrap n :=
-  gap (by norm_num : (1/2-3/100000:ℝ)<1/2-1/100000) _ (by decide)
+  gap (by norm_num : (1/2-3/128:ℝ)<1/2-1/128) _ (by decide)
 
 end
 end A002956.Shape

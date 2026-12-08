@@ -1,78 +1,54 @@
 # Counting minimal zero-sum multisets in cyclic groups
 
-**Matan Sokolovsky · 7 December 2026**
+**Matan Sokolovsky** · [Preprint](paper/A002956-preprint.pdf) · [LaTeX](paper/A002956-preprint.tex) · [Proof outline](PROOF-OUTLINE.md) · [Lean formalization](FORMALIZATION.md) · [Website](https://matan-omko.github.io/a002956/)
 
-Start with the [article](paper/A002956-preprint.pdf). The example in the cyclic group of order six explains why ordinary partitions almost suffice and where the first correction comes from.
+Let $a(n)$ count the nonempty multisets in the cyclic group of order $n$ whose sum is zero and which contain no proper nonempty zero-sum submultiset. We count the singleton zero and distinguish multisets related by a unit. This is [OEIS A002956](https://oeis.org/A002956).
 
-## What is proved
+A partition of $n$ gives such a multiset, and multiplication by a unit gives another representation. The leading term counts these choices.
 
-A002956 counts nonempty multisets of residues modulo n whose sum is zero and which have no proper nonempty zero-sum submultiset. The singleton zero counts once. Multiplying by a unit may give a different multiset, which counts separately.
+$$
+a(n) \sim \varphi(n)p(n) \sim
+M(n)=\frac{\varphi(n)}{4\sqrt3\, n} \exp\!\left(\pi\sqrt{2n/3}\right).
+$$
 
-Let p(n) be the partition function and φ(n) Euler’s totient. As n grows through all positive integers,
+The first correction comes from lifting partitions of $n/2$. Relative to either leading term it is $(32/3)^{1/4} w_2(n)n^{-1/4}$, with remainder $O(n^{-1/2})$. The weight $w_2$ is zero for odd $n$, one for $n$ twice an odd integer, and one half for multiples of four.
 
-    a(n) ~ φ(n)p(n) ~ φ(n) exp(π√(2n/3)) / (4√3 n).
+This answers [Pommerening’s four growth questions](https://arxiv.org/abs/1703.03708) in §7. The count $a(n)-1$ is $O(n p(n))$ and hence $O(\exp(\pi\sqrt{2n/3}))$. His proposed lower bound $n p(n)$ fails on every sufficiently large even input.
 
-The first relative correction is zero for odd n. For n ≡ 2 modulo 4 it is (32/3)^(1/4) n^(−1/4). For multiples of four it is half as large.
+## One expansion, three ways to evaluate it
 
-**Earlier work and Pommerening’s questions.** Write ℓ(n) = a(n) − 1 ([A096337](https://oeis.org/A096337)). Corollary 1.4 answers Questions 2–4 of [Pommerening](https://arxiv.org/abs/1703.03708), §7. Theorems 1.5–1.6 sharpen the answer to Question 1. For all sufficiently large n, **ℓ(n) > n p(n) exactly at primes and prime squares**. At every other sufficiently large n the reverse strict inequality holds. Thus the proposed lower bound fails on a set of density one. The [article, §1.3](paper/A002956-preprint.pdf) gives the counting formula, all finite limits of the scaled excess and the comparison with earlier work. The last exception and the constant in the counting formula remain unknown.
+For every fixed nonnegative integer $K$, retain the pairs $g\mid n$, $j\ge0$ with $g-1+2j\le K$. The kernel has order $g$ and $j$ counts forward differences. The resulting formulas have relative error $O_K(n^{-(K+1)/4})$.
 
-The divisor expansion gives two approximations at every fixed order K. Their relative errors are O_K(n^(-(K+1)/4)), with constants depending on K, and the exponent is sharp for each formula as n runs through all integers (on particular progressions the error can be smaller). The coefficients of a(n)/M(n) in powers of n^(−1/4) are periodic; through degree K their least joint period is Q = L·rad(L), L = lcm(1, …, K+1), and they depend exactly on gcd(n, Q). Taking K = 8 gives the nine-row formulas E (colored partitions) and F (elementary functions and totients) in Table 1 of the article. For every integer n ≥ ⌈exp(4,900,200)⌉, Lean verifies that a(n) > 0 and
+| Formula | What to evaluate |
+|---|---|
+| $E_K$ | Totient-weighted differences of $g$-colored partition counts at $n/g$ |
+| $F_K$ | The same finite sum using elementary approximations to those counts |
+| $T_K$ | $M(n)$ times the unique periodic-coefficient expansion through degree $K$ in $n^{-1/4}$ |
 
-    max(|a(n) − E(n)|, |a(n) − F(n)|) / a(n)
-        ≤ 2 exp(110400) n^(−9/4) < 1/(4n²).
+The bound is sharp over all inputs for each formula. For $T_K$ the absolute relative error has exactly that order except when $K$ is even and $n$ is odd, when it gains a factor $n^{-1/4}$. At $K=8$ **all three** have error of order $n^{-9/4}$ on even inputs and $n^{-5/2}$ on odd inputs. Table 1 gives the nine rows for the two sums. These estimates hold as $n$ tends to infinity with $K$ fixed.
 
-The threshold is sufficient and has 2,128,130 decimal digits. The least valid threshold is unknown. This relative error bound alone cannot justify rounding to the exact count.
+## Reproduce the paper and site
+
+Run from the repository root with Python 3.10+ and Tectonic. The [Lean guide](lean/VERIFY.md) gives the separate compiler and axiom checks.
+
+```sh
+python3 lean/verify_rows.py
+python3 lean/core_sources.py --strict
+(cd paper && tectonic A002956-preprint.tex)
+python3 docs/build.py --audit
+python3 -m http.server 8000 --directory docs/_site
+```
+
+Open [the local site](http://localhost:8000/). The [build notes](docs/README.md) explain how to update it. To verify an unmodified archive before rebuilding, run `sha256sum --quiet -c SHA256SUMS`.
+
+## Independent exact counts
 
 <!-- coverage: generated by tools/fill_values.py from data/values.csv -->
 The exact enumeration (independent of the asymptotic results) gives a(n) for every n ≤ 201. 142 of the 200 values for 2 ≤ n ≤ 201 are verified (the production value agrees with at least one independent source; every n ≤ 136 is verified) and 58 are single-source (one production program only, including every n ≥ 179 present).
 <!-- /coverage -->
 
-The values are in [data/values.csv](data/values.csv) (article §6, supplement §12.5). They are numerical results of the enumeration programs, not part of the formal proof.
+The [data](data/values.csv) and [enumeration programs](enumeration/README.md) are independent of the proof. The CSV column `m` is the group order called $n$ in the paper. Its column `n` is the program index $m-1$, and `F` excludes the singleton zero.
 
-## Where to look
+## Citation and credits
 
-| Question | Start here |
-|---|---|
-| How does the argument work? | [Proof outline](PROOF-OUTLINE.md) and [article source](paper/A002956-preprint.tex) |
-| Full technical and computational details | [Supplement](paper/A002956-reference.pdf), with its own numbering and earlier audit totals, and [source](paper/A002956-reference.tex) |
-| Which statement is which Lean theorem? | [Formalization map](FORMALIZATION.md) (including Theorems 1.5 and 1.6), [build guide](lean/VERIFY.md) and [audit transcript](lean/audit.txt) |
-| Where is the explicit error bound? | [TrimTheorem.lean](lean/A002956/TrimTheorem.lean) and [TrimLocal.lean](lean/A002956/TrimLocal.lean) |
-| How can I reproduce the coefficients? | [Table calculator](lean/verify_rows.py) and [adaptive estimate](lean/adaptive.py) |
-| What is practical at astronomical n? | [Leading digits and digit count at n = 11^4,000,000](asymptotics/demo/README.md) and [threshold diagnostics](asymptotics/practical/NOTES.md) |
-| How are the exact values computed? | [Method](enumeration/METHOD.md), [proofs](enumeration/PROOFS.md) and [values](data/values.csv) |
-
-The example takes n = 11^4,000,000, where only one row contributes. The interval programs recover the first 25 digits of a(n) and its full [decimal length](asymptotics/demo/digit-count.txt), which itself has 2,082,786 digits. Lean proves the estimate and the scaled formula; the interval programs and outputs are separate numerical work.
-
-The Lean project uses Lean 4.19.0 and Mathlib v4.19.0; the [prime number theorem sources](lean/A002956/SignPrimes/PNT/README.md) are included with their upstream license. The audit of 8,637 theorem declarations in 387 modules finds only propositional extensionality, classical choice and quotient soundness.
-
-## Repository layout
-
-| path | contents | licence |
-|---|---|---|
-| `paper/` | the article and the supplement (PDF and LaTeX source); `values-table.tex` is generated from `data/values.csv` | CC BY 4.0 (`paper/LICENSE`) |
-| `lean/` | the Lean 4 project and [build instructions](lean/VERIFY.md) | MIT except `A002956/SignPrimes/PNT/` (Apache 2.0) |
-| `asymptotics/` | `demo/` (n = 11^4,000,000) and `practical/` (threshold diagnostics) | MIT |
-| `enumeration/` | exact-count programs: CPU (Rust) and GPU (CUDA) counters, checkers, tests, method, proofs, lemma map; see [enumeration/README.md](enumeration/README.md) | MIT |
-| `data/` | [values.csv](data/values.csv) (n = m − 1 implementation index, m = group order, a, F = a − 1, method, binary_md5, status, notes) and per-value run-log summaries in `logs/` | MIT |
-| `docs/` | the project site, [matan-omko.github.io/a002956](https://matan-omko.github.io/a002956/), built by `docs/build.py` | MIT |
-| `tools/` | `build_values.py` (data/values.csv from run logs), `fill_values.py` (paper tables), `make_archive.sh` (SHA256SUMS, PDFs, release archive) | MIT |
-
-## Exact values: quick start
-
-```
-make -C enumeration cpu checkers        # CPU programs, no CUDA needed
-enumeration/a002956 60                  # m=60 F=... (F = a(60) - 1)
-enumeration/reproduce.sh small          # every program against data/values.csv on small n
-make -C enumeration gpu                 # GPU programs (CUDA 12/13, compute capability 7.5 or higher)
-```
-
-In `data/values.csv`, `status` is `verified` when the production value agrees with at least one independent
-source (another program, a second canonical rule, brute force, the OEIS or an external implementation; the tags are
-in `notes`) and `single-source` when it rests on one production program only. `enumeration/README.md` lists backends and measured run times.
-
-## Licence, citation and acknowledgement
-
-Code (including `lean/`) is MIT-licensed ([LICENSE](LICENSE)); the texts in `paper/` are CC BY 4.0. Cite via
-[CITATION.cff](CITATION.cff). Source: https://github.com/matan-omko/a002956
-
-AI agents (OpenAI Codex, Anthropic Claude) assisted with the research, formalization, computations and writing.
+See [CITATION.cff](CITATION.cff). Original code is [MIT licensed](LICENSE), the [article](paper/LICENSE) is CC BY 4.0, and the adapted [Lindemann proof](lean/A002956/Lindemann/LICENSE) retains its Apache 2.0 license. [KaTeX](docs/katex/LICENSE) is distributed under its own license. OpenAI Codex and Anthropic Claude assisted with research, formalization, computations and writing.

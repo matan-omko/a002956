@@ -1,20 +1,10 @@
 #!/usr/bin/env python3
-"""Fill the exact-value macros and table of the article and supplement from values.csv.
+"""Refresh the exact-count coverage in README.md from data/values.csv.
 
-values.csv (repository: data/values.csv) has the columns n,m,a,F,method,binary_md5,status,notes (or, for the
-older working table, n,m,F,method,verified_by), where
-m is the group order and F = a(m) - 1 (the singleton zero is excluded). The papers write n
-for the group order, so the table below prints m as n and a = F + 1.
-
-Writes values-table.tex into each output directory (default: paper/ and supplement/ next to
-this script). Both documents \\input it. Rows that are absent from values.csv are printed as
-"pending", and \\ExactStatus says how far the table is complete, so the PDFs are correct
-before and after the final values arrive.
-
-Usage:
-  python3 fill_values.py [--csv data/values.csv] [--out DIR ...] [--readme README.md] [--check]
-  Also rewrites the marked coverage block of README.md; docs/build.py imports summary() for the site.
-  --check  exit 1 unless every order 2..TARGET is present (use before publishing).
+The CSV column m is the group order, n is the internal index m - 1,
+and F excludes the singleton zero. The website imports summary().
+Pass --check to require every order from 2 through TARGET.
+Pass --out DIR to export an optional LaTeX table for data reuse.
 """
 import argparse
 import csv
@@ -233,10 +223,10 @@ def main() -> None:
     args = ap.parse_args()
     if args.csv is None or not args.csv.exists():
         sys.exit("values.csv not found; pass --csv")
-    outs = args.out or [d for d in (here / "paper", here / "supplement", here.parent / "paper") if d.is_dir()] or [here]
+    outs = args.out or []
     rows = load(args.csv)
-    tex = render(rows, "data/values.csv")
     for d in outs:
+        tex = render(rows, "data/values.csv")
         (d / "values-table.tex").write_text(tex)
         print(f"wrote {d / 'values-table.tex'}")
     S = summary(rows)

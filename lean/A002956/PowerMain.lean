@@ -33,8 +33,9 @@ theorem Local.sharp (ha : Local a) (K : ℕ) (r : ℝ) :
 
 /-- Expand an approximation one order beyond its designed precision.
 Its new diagonal entry is zero because the (K+2)nd row is absent. -/
-theorem probe (K : ℕ) (P : ℕ → ℕ → ℝ) (hp : P=partitionPart ∨ P=Deep.elementary (K+1)) :
-    ∃ b : ℕ → ℕ → ℝ, b (K+2) 0 = 0 ∧
+theorem probe_fit (K : ℕ) (P : ℕ → ℕ → ℝ) (hp : P=partitionPart ∨ P=Deep.elementary (K+1)) :
+    ∃ b : ℕ → ℕ → ℝ, (∀ g, (K+1 < g → b g = 0) ∧
+      (g ∈ Icc 1 (K+1) → Fit (frozen P (K+1) g) (b g) ((K+2-g)/2))) ∧
       (fun n => Deep.series (K+1) P n / Leading.main n - trunc (C b) (K+1) n)
         =O[atTop] (fun n => x n ^ (K+2)) := by
   have hf (g : ℕ) : ∃ v : ℕ → ℝ, (K+1 < g → v = 0) ∧
@@ -48,15 +49,24 @@ theorem probe (K : ℕ) (P : ℕ → ℕ → ℝ) (hp : P=partitionPart ∨ P=De
       exact ⟨v,fun h => (not_le.mpr h (mem_Icc.mp hg).2).elim,fun _ => hv⟩
     · exact ⟨0,fun _ => rfl,fun h => (hg h).elim⟩
   choose b hb using hf
-  exact ⟨b,by rw [(hb (K+2)).1 (by omega)]; rfl,
+  exact ⟨b,hb,
     transfer (Nat.le_succ _) (fun g => (hb g).2) (fun g hg _ => (hb g).1 hg)⟩
 
-theorem Local.residual (ha : Local a) (K : ℕ) (P : ℕ → ℕ → ℝ)
-    (hp : P=partitionPart ∨ P=Deep.elementary (K+1)) :
+theorem probe (K : ℕ) (P : ℕ → ℕ → ℝ) (hp : P=partitionPart ∨ P=Deep.elementary (K+1)) :
     ∃ b : ℕ → ℕ → ℝ, b (K+2) 0 = 0 ∧
-      Tendsto (fun n => (normalized n - Deep.series (K+1) P n / Leading.main n) /
-        x n^(K+1) - (C a (K+1) n - C b (K+1) n)) atTop (𝓝 0) := by
-  obtain ⟨b,hb,he⟩ := probe K P hp
+      (fun n => Deep.series (K+1) P n / Leading.main n - trunc (C b) (K+1) n)
+        =O[atTop] (fun n => x n ^ (K+2)) := by
+  obtain ⟨b,hb,he⟩ := probe_fit K P hp
+  exact ⟨b,by rw [(hb (K+2)).1 (by omega)]; rfl,he⟩
+
+/-- Two approximations agreeing through degree K differ at the next degree
+by the difference of their next coefficients. -/
+theorem Local.probe_term (ha : Local a) (K : ℕ) (P : ℕ → ℕ → ℝ)
+    (hp : P=partitionPart ∨ P=Deep.elementary (K+1)) {b : ℕ → ℕ → ℝ}
+    (he : (fun n => Deep.series (K+1) P n / Leading.main n - trunc (C b) (K+1) n)
+      =O[atTop] (fun n => x n ^ (K+2))) :
+    (fun n => normalized n - Deep.series (K+1) P n / Leading.main n -
+      (C a (K+1) n - C b (K+1) n) * x n^(K+1)) =O[atTop] (fun n => x n^(K+2)) := by
   have h₀ : (fun n => normalized n - Deep.series (K+1) P n / Leading.main n)
       =O[atTop] (fun n => x n ^ (K+1)) := by
     rcases hp with rfl|rfl
@@ -67,26 +77,28 @@ theorem Local.residual (ha : Local a) (K : ℕ) (P : ℕ → ℕ → ℝ)
   have ht := ((h₀.trans_isLittleO (next_power_small K)).add h₁).congr
     (fun n => sub_add_sub_cancel _ _ _) (fun _ => rfl)
   have hlow {k : ℕ} (hk : k≤K) := ha.good.unique_le K ht (periodic_family a) (periodic_family b) hk
-  have hr := ((ha.good (K+1)).sub he).trans_isLittleO (next_power_small (K+1))
-  refine ⟨b,hb,hr.tendsto_div_nhds_zero.congr' ?_⟩
-  filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
-  have hx : 0 < x n := by unfold x; positivity
+  apply ((ha.good (K+1)).sub he).congr_left
+  intro n
   have hs : trunc (C a) K n = trunc (C b) K n := by
     exact sum_congr rfl fun k hk => by rw [hlow (Nat.le_of_lt_succ (mem_range.mp hk))]
   have add (c : ℕ → ℕ → ℝ) : trunc c (K+1) n = trunc c K n + c (K+1) n * x n^(K+1) :=
     sum_range_succ _ _
   rw [add,add,hs]
-  field_simp
   ring
 
-end
-end A002956.Power
+theorem Local.residual (ha : Local a) (K : ℕ) (P : ℕ → ℕ → ℝ)
+    (hp : P=partitionPart ∨ P=Deep.elementary (K+1)) :
+    ∃ b : ℕ → ℕ → ℝ, b (K+2) 0 = 0 ∧
+      Tendsto (fun n => (normalized n - Deep.series (K+1) P n / Leading.main n) /
+        x n^(K+1) - (C a (K+1) n - C b (K+1) n)) atTop (𝓝 0) := by
+  obtain ⟨b,hb,he⟩ := probe K P hp
+  have hr := (ha.probe_term K P hp he).trans_isLittleO (next_power_small (K+1))
+  refine ⟨b,hb,hr.tendsto_div_nhds_zero.congr' ?_⟩
+  filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
+  have hx : 0 < x n := by unfold x; positivity
+  rw [sub_div,mul_div_cancel_right₀ _ (pow_pos hx _).ne']
 
-namespace A002956.Power
-open Filter Topology Finset
-noncomputable section
-
-variable {a b : ℕ → ℕ → ℝ}
+variable {b : ℕ → ℕ → ℝ}
 
 /-- The top divisor remains visible in every period of the difference
 whenever the second array has no contribution from that divisor. -/
@@ -112,8 +124,7 @@ theorem Local.residual_period (ha : Local a) (K : ℕ) (P : ℕ → ℕ → ℝ)
   obtain ⟨b,hb,he⟩ := ha.residual K P hp
   refine ⟨fun n => C a (K+1) n - C b (K+1) n,?_,
     fun _ h => ha.residual_dvd (K+1) hb h,he⟩
-  intro n
-  exact congrArg₂ (· - ·) (C_periodic a (K+1) n) (C_periodic b (K+1) n)
+  exact (C_periodic a (K+1)).sub (C_periodic b (K+1))
 
 end
 end A002956.Power
