@@ -26,7 +26,7 @@ pdfauthor={Matan Sokolovsky},pdftitle={Optimal recovery from divisor weights}}
 \raggedbottom
 \title{\vspace{-2.1em}Optimal recovery from divisor weights}
 \author{Matan Sokolovsky}
-\date{\small 8 December 2026}
+\date{\small 9 December 2026}
 \newcommand{\qed}{\unskip\nobreak\hfill\penalty50\hskip1em\hbox{}\nobreak\hfill\(\square\)}
 \newcommand{\qedhere}{\qquad\square}
 \newenvironment{proof}[1][Proof]{\par\addvspace{6pt}\noindent\textit{#1.}\enspace\ignorespaces}{\qed\par\addvspace{6pt}}
@@ -41,14 +41,13 @@ pdfauthor={Matan Sokolovsky},pdftitle={Optimal recovery from divisor weights}}
 \maketitle
 \vspace{-1.4em}
 \begin{abstract}
-How many divisor weights must one read to recover the coefficients
-of an asymptotic expansion? For multiplicative weights with three
-levels at each prime power, the minimum cost of the first $N$ weights
-is the number of primes and positive even prime powers up to $N$.
-At each rise in cost, all optimal designs leave the same range for the
-next weight. For separated expansions this gives the sharp error by
-taking half the largest oscillation of the next coefficient. We also characterize contractive linear multipliers
-and apply both results to minimal zero-sum multisets.
+We study the best approximation to the number of minimal zero-sum
+multisets given $b$ divisor readings. We determine the highest possible
+order and a single optimal design for every integer tail. A finite list
+per observed state gives a nearly optimal decoder. The relative error
+in the predicted optimum decays faster than any geometric sequence,
+uniformly in the cutoff. Two transitions describe when arithmetic information limits
+accuracy. A perturbation shows why retaining the state can be essential.
 \end{abstract}
 
 \section{The information in a divisor weight}
@@ -60,7 +59,7 @@ must we read to recover $w_1,\ldots,w_{10}$? Six suffice, at $2,3,5,7,8,27$. Ind
 $4\mid n$, while $w_8$ detects $8\mid n$ and $16\mid n$. Together
 they give $w_4$. Similarly $w_3,w_{27}$ give $w_9$, and coprime
 multiplication supplies $w_6,w_{10}$. Choosing $27$ over $9$ anticipates
-a later requirement. In the counting problem of Section~5, these
+a later requirement. In the counting problem of Section~3, these
 six readings determine the first ten coefficients. What error is
 unavoidable when we ask for the eleventh?
 
@@ -116,7 +115,7 @@ This proves the nontrivial inclusion. The reverse follows by recovery.
 \section{Two minimax consequences}
 For a bounded real target the best uniform error from fixed readings is half
 the supremum of the within-fiber oscillations, attained by midranges
-\cite{KK}. Identity \eqref{range} is a form of variation conditional
+\cite{NW,KK}. Identity \eqref{range} is a form of variation conditional
 independence \cite{CD}. It makes the full conditional range independent
 of the choice among optimal designs.
 
@@ -186,6 +185,503 @@ Under budget $b$ the best simultaneous uniform error is
 \end{equation}
 with empty maximum zero. Here separated means that no two tests are consecutive on a common prime chain. A common tolerance fails exactly when $b+1$
 separated tests have jumps strictly larger than twice that tolerance.
+
+\newpage
+\section{Minimal zero-sum multisets}
+Let $a(n)$ count nonempty multisets in $\mathbb Z/n\mathbb Z$ with
+sum zero and no proper nonempty zero-sum submultiset (OEIS A002956).
+The expansion of \cite{count} at any fixed order is as follows.
+With $x=n^{-1/4}$ and the Euler weights,
+\begin{align*}
+ M(n)&=\frac{\ph(n)}{4\sqrt3\,n}\exp(\pi\sqrt{2n/3}),&
+ \frac{a(n)}{M(n)}&=\sum_{i=0}^s c_i(n)x^i+O_s(x^{s+1}),\\
+ c_i(n)&=\sum_{g-1+2j=i}b_{g,j}w_g(n),&
+ b_{g,0}&=g^{g/2}24^{-(g-1)/4}N_g>0,
+\end{align*}
+where $N_g$ counts zero-sum-free multisets modulo $g$, including the
+empty one. Thus $c_0=1$ and each new weight has positive coefficient.
+No other nonvanishing assumption enters. Fix $i\ge1$ and positive even
+spacings. At cutoff $i-1$ the degree-$i$ error profiles of both formulas
+in \cite[\S4, Even spacings]{count} have the same level sets as $c_i$.
+Hence a set of readings recovers one of the three functions exactly
+if and only if it recovers all three.
+
+Let $m$ be the $(b+1)$st prime or positive even power of a prime in
+increasing order. Since $a/M\to1$, Theorem~\ref{intrinsic} and
+\eqref{gap} give, for the competitors of \eqref{series} through $s=m-1$,
+\begin{equation}\label{application}
+ \min_{|S|\le b,\,U}\limsup_{n\to\infty}
+ n^{(m-1)/4}\frac{|a(n)-M(n)U(n)|}{a(n)}
+ =\frac{b_{m,0}}2
+ \left(\frac1{\ph(m)}-\frac{\ind_{m\ \mathrm{composite}}}{m}\right).
+\end{equation}
+The list begins $2,3,4,5,7,9,11$. At budget six the opening design
+recovers $c_0,\ldots,c_9$. The first missing weight is $w_{11}$.
+Its extreme values $0$ and $1/10$ occur at $1$ and $11$, which agree
+on all six readings. Replacing it by $1/20$ in $c_{10}$ attains
+the sharp relative error constant $b_{11,0}/20$ at scale $n^{-5/2}$.
+
+
+\subsection*{An exact optimum on every tail}
+Write $F=a/M$, $Y_n=n^{1/4}$ and fix $N\ge1$. We now require an
+exact polynomial in $Y_n^{-1}$. Only its evaluation uses $Y_n$.
+Each $f_i$ is any real function of the same readings, chosen for the given
+budget and tail. An arbitrary $o(Y_n^{-s})$ correction would allow
+changes at every finite set of inputs. Define
+\begin{align}
+ Z_s(n)&=Y_n^s\left(F(n)-\sum_{i<s}c_i(n)Y_n^{-i}\right),
+ &H_s(N)&=\sup_{n\ge N}|Z_s(n)|,\qquad H_s=H_s(1),\nonumber\\
+ \mathcal E_b(N)&=\min_{\substack{|S|\le b\\ f_0,\ldots,f_s}}
+ \sup_{n\ge N}Y_n^s\left|F(n)-\sum_{i=0}^s f_i(W_S(n))Y_n^{-i}\right|.
+ \label{tailobj}
+\end{align}
+Here $s=m-1$ as above. The error is measured in units of $M(n)Y_n^{-s}$.
+
+\begin{theorem}[Optimal observations]\label{tail}
+The largest degree with finite scaled error is $s$. At this degree
+\[
+ 2\mathcal E_b(N)=
+ \sup_{\substack{n,n'\ge N\\ W_{S_s}(n)=W_{S_s}(n')}}
+ |Z_s(n)-Z_s(n')|.
+\]
+Among minimum designs recovering $X_s$, the design $S_s$ of
+\eqref{cost} is the unique one that determines the readings of all others.
+\end{theorem}
+\begin{proof}
+The progression argument of Theorem~\ref{intrinsic} forces agreement
+at every lower degree. Thus at degree $r$ the required budget is
+$C(r)$, since the scaled residual is bounded. At $r=s$ equality in
+the counting bound forces a prime and one choice in each required pair
+on each chain. The odd choices in $S_s$ determine every possible even
+choice, since those rows belong to $X_s$. Conversely, if a rival can
+read all of $S_s$ but omits $p^{2j+1}$, it must read $p^{2j+2}$ to
+settle test $2j+2$. This excludes $p^{2j+3}$ and forces an infinite
+chain, a contradiction. Hence $S_s$ can simulate every feasible rival.
+Take the midpoint of the supremum and infimum of $Z_s$ on each
+nonempty tail fiber as $f_s$.
+\end{proof}
+
+
+\newpage
+\section{A finite formula for every tail}\label{sec:main}
+Theorem~\ref{tail} still calls for the unknown count on infinitely many
+inputs. We replace it by a finite list in each observed state. The two
+entries that account for arbitrarily late inputs have a simple form.
+
+Let $W=W_{S_s}$, $m=s+1$, $d=b_{m,0}$, and let $K_s$ denote the
+right side of \eqref{application}. Given readings $y=W(n)$, put
+$h_y=c_s(n)-d\,w_m(n)$. All the rows in $h_y$ are known. The smallest
+and largest possible $c_s$ in this state are the endpoints of
+\begin{equation}\label{ends}
+ [\ell_y,u_y]=h_y+d\cdot
+ \begin{cases}
+ [0,1/\ph(m)] & m\ \text{prime},\\
+ [1/m,1/\ph(m)] & m\ \text{composite},\ m\mid n,\\
+ [0,0] & m\ \text{composite},\ m\nmid n .
+ \end{cases}
+\end{equation}
+Indeed in the composite case the preceding prime-power row already
+tests $m\mid n$. Varying the valuation above that test realizes both
+extremes by \eqref{range}. In the prime case the whole new chain is
+free. Thus $u_y-\ell_y$ equals either $2K_s$ or zero.
+
+For a numerical profile $f$ and an integer $T$ form the lists and radius
+\begin{align}
+ \mathcal L_y(f;N,T)&=\{\ell_y,u_y\}\cup
+       \{f(n):N\le n<T,\ W(n)=y\},\label{lists}\\
+ \mathcal R_s(f;N,T)&=\tfrac12\max_y\operatorname{diam}\mathcal L_y(f;N,T).
+ \label{finite}
+\end{align}
+Only states occurring in the finite interval need to be processed.
+Initialize the answer at $K_s$, and for each observed state keep the
+minimum and maximum, including its two endpoints. At $N\ge T$ the
+answer is exactly $K_s$.
+
+\begin{theorem}[Uniform recovery]\label{master}
+Choose one function $G$ satisfying, for some $C>0$ and all positive $r,n$,
+\begin{equation}\label{mom}
+ Y_n^r|F(n)-G(n)|\le(C\sqrt r)^r .
+\end{equation}
+Put $T_s=s^{4s}$ and
+$f_s(n)=Y_n^s(G(n)-\sum_{i<s}c_i(n)Y_n^{-i})$.
+There is a constant $D>0$ such that for all sufficiently large budgets
+and \emph{every} $N\ge1$,
+\begin{equation}\label{relative}
+ \boxed{\displaystyle
+ \left|\frac{\mathcal R_s(f_s;N,T_s)}{\mathcal E_b(N)}-1\right|
+ \le \eta_s,\qquad
+ \eta_s=\left(D\sqrt{\frac{\log s}{s}}\right)^s .}
+\end{equation}
+Using the midpoint of each list as the final coefficient, with the
+known prefix unchanged, gives scaled error at most
+$(1+2\eta_s)\mathcal E_b(N)$.
+\end{theorem}
+
+\paragraph{One choice for all budgets.}
+Take $G$ to be the normalized positive Bessel sum of \cite{count}
+at depth $\lfloor\delta\sqrt n\rfloor$, for any sufficiently small
+fixed $\delta>0$. It includes the principal term and the secondary
+terms. Its eventual error is at most $\exp(-\xi\sqrt n)$ for some
+$\xi>0$. Maximizing $Y^r\exp(-\xi Y^2)$ at $Y^2=r/(2\xi)$ proves
+\eqref{mom} after enlarging $C$ for finitely many inputs.
+The sum uses the divisors $g\mid n$ through the chosen depth, the
+saddles $0\le 24j<g$, and the retained defects of \cite{count}.
+It avoids evaluating $a(n)$.
+
+\paragraph{What the maximum retains.}
+For each state, start with the width $u_y-\ell_y$. A finite sample
+can enlarge this width upwards or downwards. The two enlargements
+add only when they occur in the same state. For instance, at budget
+six the initial interval in every state has width $b_{11,0}/10$.
+A sample above its upper endpoint increases that width by exactly
+its overshoot, provided no sample lies below the lower endpoint.
+The lists record both effects without a search over coefficient maps.
+
+\newpage
+\section{Two transitions as the budget grows}
+The finite formula retains all arithmetic variation. To see the two scales more directly, return to Theorem~\ref{tail}. Even after removing
+any finite set of inputs, the extreme values of the first unread
+coefficient recur. Thus $K_s$ is a lower bound for the error on every
+tail. The size of the discarded part of the expansion need not be
+comparable with this bound when $s$ grows. Put
+\[
+ \lambda=\pi/\sqrt6,\quad A=(48\lambda)^{-1/2},\quad L=A/e,\quad
+ q_s=\frac{\sqrt{\log s}}s,\quad
+ U=\frac{q_sY_N}{A},\quad V=\frac{U}{\log s}.
+\]
+\begin{theorem}[Joint minimax law]\label{joint}
+As $b\to\infty$, uniformly over all integers $N\ge1$,
+\begin{align}
+ q_s\,\mathcal E_b(N)^{1/s}
+   &= L\Phi(U)+o(1), &
+ \Phi(u)&=\begin{cases}1&u\le1,\\u e^{1-u}&u>1,\end{cases}\label{first}\\
+ \frac{\log\mathcal E_b(N)}{s\log s}
+   &=\max\{1/2,1-V\}+o(1).&&\label{second}
+\end{align}
+For each fixed $0<\delta<1/2$ the following equivalents hold uniformly
+in the indicated ranges.
+\begin{align}
+ \mathcal E_b(N)&\sim H_s/2 &&(U\le1-\delta),\label{early}\\
+ \mathcal E_b(N)&\sim H_s(N)/2 &&(V\le1/2-\delta).\label{half}
+\end{align}
+Moreover $K_s^{1/s}/\sqrt s\to24^{-1/4}$. For some $D>1$, all
+sufficiently large $b$ and all $N\ge D^s$,
+\begin{equation}\label{far}
+ 1\le\mathcal E_b(N)/K_s\le 1+2^{-s}.
+\end{equation}
+\end{theorem}
+
+For example, at $Y_N\sim 2As/\sqrt{\log s}$ the root in
+\eqref{first} has fallen to $2/e$ of its initial value. Yet the
+decoder still halves the error on that tail. The logarithmic exponent
+only reaches $1/2$ at $Y_N\sim As\sqrt{\log s}/2$. Equation
+\eqref{second} does not determine the ratio to $K_s$ there.
+Equation \eqref{relative} retains relative accuracy there. The sufficient cutoff in \eqref{far} need not be optimal.
+
+\paragraph{A fixed starting point.}
+In particular, for every fixed $N$ (including $N=1$),
+\[
+ \mathcal E_b(N)\sim\tfrac12 H_s,\qquad
+ \mathcal E_b(N)^{1/s}\sim\frac{s}{e\sqrt{48\lambda\log s}} .
+\]
+This is where the distinction between the limits matters. Sending
+$N$ to infinity first at each budget leaves $K_s$, whose $s$th root
+grows only as $\sqrt s$.
+
+\paragraph{Why half?}
+Two facts from the corrected expansion and sharp remainder type in
+\cite{count} drive the argument. For a single nonnegative sequence $R_n$
+and a constant $C$, for $s,n\ge1$,
+\begin{equation}\label{input}
+ |Z_s(n)-Y_n^sR_n|\le G_s,\qquad
+ \norm{c_s}\le G_s,\qquad q_s H_s^{1/s}\longrightarrow L,
+ \qquad G_s=(C\sqrt s)^s.
+\end{equation}
+One may replace a negative correction at finitely many initial indices
+by zero, increasing $C$. Write $P_s(N)=\sup_{n\ge N}Y_n^sR_n$.
+The diameter in Theorem~\ref{tail} is at most $H_s(N)+G_s$, since
+$Z_s\ge-G_s$. For its reverse bound, every $n$ has arbitrarily late
+copies of its readings and of $c_s(n)$ along a common progression.
+There $Z_s$ tends to $c_s(n)$, giving diameter at least
+$|Z_s(n)|-G_s$. Consequently
+\begin{equation}\label{bridge}
+ |2\mathcal E_b(N)-H_s(N)|\le G_s,\qquad
+ |2\mathcal E_b(N)-P_s(N)|\le2G_s .
+\end{equation}
+In particular $P_s(1)\sim H_s$ because $q_s G_s^{1/s}\to0$ and
+$|P_s(1)-H_s|\le G_s$. It remains to recover the entire tail profile
+from the growth of the unrestricted supremum.
+
+\newpage
+\section{From full suprema to moving cutoffs}
+Here $Y_n$ is any nonnegative nondecreasing sequence and $R_n\ge0$.
+Keep $P_s(N)=\sup_{n\ge N}Y_n^sR_n$ and put $M_s=P_s(1)$.
+Assume only that $M_s$ is finite for all large $s$ and
+$q_sM_s^{1/s}\to L>0$. Define $A=eL$, $U,V$ as before and $z_s=s\log s$.
+
+\begin{theorem}[Transfer of suprema]\label{transfer}
+Uniformly in $N\ge1$,
+\[
+ q_sP_s(N)^{1/s}=L\Phi(U)+o(1),\qquad
+ P_s(N)^{1/z_s}=\exp(1-V)+o(1).
+\]
+For any fixed $0<u<1$, eventually $P_s(N)=M_s$ whenever $U\le u$.
+If $E_s(N)\ge0$ and $|2E_s(N)-P_s(N)|\le2B_s$ with
+$q_s B_s^{1/s}\to0$, the first formula holds for $E_s$ as well.
+If instead $E_s(N)\ge F_s\ge0$ and $B_s^{1/z_s},F_s^{1/z_s}\to h>0$
+under the same error bound, then uniformly
+\[
+ E_s(N)^{1/z_s}=\max\{h,\exp(1-V)\}+o(1).
+\]
+The transfer statements hold along any subsequence of orders on which
+the respective error and floor hypotheses hold.
+\end{theorem}
+\begin{proof}
+We use a discrete change of exponent, related to the max-plus
+large-deviation bounds in \cite{AGK}. For $a>0$ and $k=\lfloor as\rfloor$,
+\[
+ (q_s^kM_k)^{1/s}\longrightarrow (aL)^a.
+\]
+The supremum at order $k$ is unchanged for large $s$ if restricted to
+$r<q_sY_n<v$ whenever $0<r<aA<v$. Indeed, on $q_sY_n\le r$ compare
+with order $\lfloor ds\rfloor$ for $d<a$ close to $a$. The upper limit
+of the normalized root is at most $r^{a-d}(dL)^d<(aL)^a$, since
+$(a\log(aL))'=\log(aA)$. On $q_sY_n\ge v$ use $d>a$ and $v$ in
+place of $r$. This strict gap requires no maximizing index. In particular, the
+hypothesis on $M_s$ forces the grid to meet the required bands.
+
+Pass to a subsequence with $q_sY_N\to t\in[0,\infty]$. For $0<t<\infty$,
+$P_s(N)\le Y_N^{s-k}M_k$ gives the upper bound
+$t^{1-a}(aL)^a$ for $a\ge1$. It is minimized at $a_*=\max(1,t/A)$.
+For $a>a_*$ choose $t<r<aA<v$. The restricted supremum lies on the
+tail. Comparing the same two powers on this band gives
+\[
+  q_s^s P_s(N)\ge v^{s-k}q_s^kM_k,\qquad
+  \liminf q_s P_s(N)^{1/s}\ge v^{1-a}(aL)^a .
+\]
+Let $v\downarrow aA$ and
+$a\downarrow a_*$. For $t<A$ the band at $a=1$ gives equality with
+$M_s$ eventually, uniformly below a fixed margin. For $t=\infty$
+take $a=2$ in the upper bound.
+
+For the second limit take $Y_N/(s\sqrt{\log s})\to t$ and
+$k=\lfloor a z_s\rfloor$, $a>0$. Now $q_k s\sqrt{\log s}\to1/a$, so
+for each $v>0$, using $(v/q_k)^{s/z_s}\to e$ and
+$(q_k/v)M_k^{1/k}\to L/v$,
+\[
+ \left((v/q_k)^{s-k}M_k\right)^{1/z_s}\longrightarrow e(L/v)^a .
+\]
+If $av<t$ this is an upper bound in the limit. If $aA<t<\infty$
+let $v\uparrow A$ and then $a\uparrow t/A$. For $aA>t$ restrict
+the order-$k$ supremum to $r<q_kY_n<v$ with $t/a<r<A<v$.
+This gives the reverse bound as $v\downarrow A$ and $a\downarrow t/A$.
+At zero use $M_s$ above, and at infinity let $v\to\infty$ for fixed $a$.
+
+Every sequence of cutoffs has such a subsequence, proving uniformity.
+After either root, a sum lies between the larger rooted term and
+$2^{1/s}$ or $2^{1/z_s}$ times that term. Apply this to the two
+inequalities comparing $2E_s$ and $P_s$ up to $2B_s$. In the second
+case the lower bound $F_s$ supplies the limit wherever the positive
+term fails to exceed $h$.
+\end{proof}
+
+
+\newpage
+\section{The arithmetic lower bound}
+\begin{proof}[Proof of Theorem~\ref{joint}]
+For each fixed budget, the periodic extremes of $c_s$ recur on
+every tail, and $Z_s-c_s=Z_{s+1}/Y_n$. Apply Theorem~\ref{intrinsic}
+for the lower bound, and use its optimal coefficient for the upper bound. Together they give
+\begin{equation}\label{fixed}
+ K_s\le\mathcal E_b(N)\le K_s+H_{s+1}/Y_N .
+\end{equation}
+This also recovers the fixed-budget limit as $N\to\infty$.
+
+For $m=s+1$ the parenthesis in \eqref{application} lies between
+$m^{-2}$ and $1$. For a composite prime power it is $1/(m(p-1))$.
+Moreover $1\le N_m\le m a(m)$, by appending the negative of the
+sum and marking that entry. Indeed a proper zero-sum submultiset
+containing the mark would leave a nonempty zero-sum complement.
+A minimal zero-sum multiset has at most $m$ entries by distinctness
+of the partial sums before its last entry. Thus $\log N_m=O(\sqrt m)$
+by the leading asymptotic of Section~3. The diagonal coefficient gives
+\[
+ \log K_s=\tfrac m2\log m-\tfrac{s}{4}\log24+O(\sqrt m),
+ \qquad
+ \frac{K_s^{1/s}}{\sqrt s}\longrightarrow24^{-1/4}.
+\]
+In particular $K_s^{1/z_s}$ and $G_s^{1/z_s}$ both tend to $e^{1/2}$.
+
+Apply Theorem~\ref{transfer} to \eqref{bridge} with $F_s=K_s$ and
+$B_s=G_s$. This gives \eqref{first} and, on taking logarithms,
+\eqref{second}, since the limiting profile is bounded away from zero.
+The unchanged supremum below the first transition gives \eqref{early}.
+For $V\le1/2-\delta$, \eqref{second} gives
+$\mathcal E_b(N)\ge s^{(1/2+\delta/2)s}$ for all large $b$.
+Thus $G_s=o(\mathcal E_b(N))$ uniformly there, and the first inequality
+of \eqref{bridge} proves \eqref{half}.
+
+Finally, the corrected expansion at order $s+1$ gives
+\[
+ |Z_s(n)-c_s(n)|\le
+ Y_n^sR_n+\frac{G_{s+1}}{Y_n}
+ \le \frac{P_{2s}(1)}{Y_N^s}+\frac{G_{s+1}}{Y_N}\qquad(n\ge N).
+\]
+Here $P_{2s}(1)\le(C's)^{2s}$ for some $C'$, and
+$K_s\ge(\sqrt{s}/48)^s$ for large $s$. If $Y_N\ge D^{s/4}$,
+the first term divided by $K_s$ decays faster than any geometric
+sequence. The second ratio is bounded by
+$O(\sqrt s)(48C/D^{1/4})^s$. Choose $D$ so that $48C/D^{1/4}<1/2$.
+Using the optimal decoder for $c_s$ again proves \eqref{far}.
+More generally, for each $\rho>0$ increasing $D$ makes the pointwise
+bound $|Z_s(n)-c_s(n)|\le\rho^sK_s$ valid for $n\ge D^s$.
+\end{proof}
+
+\paragraph{Scope of the reduction.}
+Theorem~\ref{tail} has a general form. In \eqref{series} assume the
+lower coefficients carry exactly the information of $X_s$, assume
+$c_s$ periodic, and require $t_s$ nonzero on the tail. At budget
+$C(s)$ the same diameter formula holds with
+$Z_s=(F-\sum_{i<s}c_i t_i)/t_s$ and exact sums of the given scales
+as competitors. Indeed, the earlier coefficients are periodic functions
+of $X_s$. The progression argument again forces their recovery, and
+$Z_s=c_s+o(1)$ is bounded there. Design comparison and the midpoint
+complete the proof. No triangular representation is needed.
+
+The budget counts exact arithmetic readings. Neither the size of
+their indices nor the computational cost of a midpoint is charged.
+In particular, the diameter formula need not supply an efficient
+algorithm for computing the optimal coefficients. The next argument makes the dependence on the finite interval explicit.
+
+\newpage
+\section{Why the finite formula works}
+\begin{proof}[Proof of Theorem~\ref{master}]
+For a fixed observation map write $r(z)$ for half the largest
+within-state oscillation on $n\ge N$. The triangle inequality gives
+\[
+ |r(z)-r(z')|\le\sup_{n\ge N}|z(n)-z'(n)|.
+\]
+If $z'$ equals $f_s$ before $T_s$ and $c_s$ thereafter, then
+$r(z')=\mathcal R_s(f_s;N,T_s)$. Indeed, the observations and $c_s$
+are jointly periodic, so both endpoints in \eqref{ends} occur after
+every cutoff. The midpoint of \eqref{lists} attains this radius.
+It remains to bound $|Z_s-z'|$ in units of $\mathcal E_b(N)$.
+
+\emph{Before the cutoff.} If $N\le s^3$, \eqref{early} and \eqref{input}
+give $\mathcal E_b(N)^{1/s}\ge c s/\sqrt{\log s}$ for some $c>0$.
+Apply \eqref{mom} at $r=s$. Otherwise $Y_n\ge s^{3/4}$ on the entire
+tail. Apply the same bound at $r=3s$ to obtain
+\[
+ |Z_s(n)-f_s(n)|\le\frac{(C\sqrt{3s})^{3s}}{Y_n^{2s}}
+      \le (3^{3/2}C^3)^s .
+\]
+Now $\mathcal E_b(N)\ge K_s\ge(\sqrt{s}/48)^s$ suffices. In either
+case the discrepancy is at most $\eta_s\mathcal E_b(N)$.
+
+\emph{After the cutoff.} Here $Y_n\ge s^s$, and \eqref{input} implies
+$H_{s+1}\le(s/48)^s$ for all sufficiently large $s$. Consequently
+\[
+ |Z_s(n)-c_s(n)|\le H_{s+1}/Y_n\le 48^{-s}
+ \le s^{-s/2}K_s .
+\]
+Since $r(Z_s)=\mathcal E_b(N)$ this proves \eqref{relative}. The
+midpoint incurs at most one further copy of the discrepancy when
+applied to $Z_s$.
+\end{proof}
+
+\paragraph{A shorter coefficient expansion.}
+The same lists also work with just the secondary part $R_n$ of
+the positive model and $o(s)$ additional periodic coefficients. Put
+\[
+ k=\left\lceil s/\sqrt{\log s}\right\rceil,\qquad
+ g_s(n)=Y_n^s R_n+\sum_{j<k}c_{s+j}(n)Y_n^{-j},\qquad N'=\max(N,s^3).
+\]
+For every $\rho>0$ some $D_\rho>1$ gives, for all sufficiently large
+budgets, uniformly for $N\ge1$ and $T\ge D_\rho^s$,
+\begin{equation}\label{short}
+ \left|\mathcal E_b(N)-\mathcal R_s(g_s;N',T)\right|
+ \le \rho^s\mathcal E_b(N).
+\end{equation}
+Indeed, for $N\le s^3$ the positive supremum in Theorem~\ref{transfer}
+is unchanged on replacing $N$ by $s^3$. By \eqref{bridge} the radius
+changes by at most $2G_s$, negligible even relative to
+$(\rho/2)^s\mathcal E_b(N)$. On the remaining interval use
+\eqref{input} at order $s+k$. The pointwise discrepancy divided by
+$K_s$ is at most
+\[
+ \frac{(C\sqrt{s+k})^{s+k}}{Y_n^k K_s}
+ \le B^s s^{-k/4}\le \bigl(B\exp(-\sqrt{\log s}/4)\bigr)^s
+\]
+for a constant $B$. Beyond $T$ use the last estimate in the proof of
+Theorem~\ref{joint} with $\rho/2$. The same comparison of radii proves
+\eqref{short}.
+
+The two implementations serve different purposes. Formula
+\eqref{relative} uses one fixed model and yields the decoder on the
+original tail. Formula \eqref{short} concerns the value of the optimum,
+using a shorter interval and just $k$ more coefficients. Its deletion
+of the initial segment does not by itself give a decoder for those
+deleted inputs. Neither estimate asserts a practical runtime.
+
+\newpage
+\section{Why the lists retain the observed state}\label{sec:why}
+
+A tempting simplification of \eqref{finite} would use just the
+fixed-order error $K_s$ and the largest positive term $P_s(N)$, giving
+$\max\{K_s,P_s(N)/2\}$. The two quantities do determine the exponent
+in \eqref{second}. They can lose an exponential factor at relative
+precision in the class of expansions considered here.
+
+\begin{theorem}[An obstruction to scalar recovery]\label{counter}
+There is a fixed perturbation of $F$ that shifts every periodic
+coefficient by a constant and satisfies \eqref{input} with the same
+$R_n$ and the same $L$, allowing a larger $C$. It leaves the optimal
+designs for prefix recovery and all the $K_s$ unchanged. Yet at
+$N=16^s$, for all sufficiently large budgets, its optimum satisfies
+\[
+ \widetilde{\mathcal E}_b(N)\ \ge\
+ 2^s\max\{\mathcal E_b(N),P_s(N)/2\}.
+\]
+\end{theorem}
+\begin{proof}
+Fix $t\ge1$, to be chosen once. Add to $F(n)$ the function
+\[
+ J_t(n)=\sum_{j\ge0}\frac{e^{-2j}}{1+t\sqrt j/Y_n}.
+\]
+The finite geometric identity shows that its coefficient at degree
+$s$ and its scaled residual after $s$ terms are, respectively,
+\[
+ d_s=(-1)^s\sum_{j\ge0} e^{-2j}(t\sqrt j)^s,\qquad
+ Q_s(n)=(-1)^s\sum_{j\ge0}\frac{e^{-2j}(t\sqrt j)^s}{1+t\sqrt j/Y_n}.
+\]
+For fixed $s$, $Q_s(n)\to d_s$ by dominated convergence. For $s\ge1$,
+$|Q_s(n)|\le |d_s|\le(C_t\sqrt s)^s$ by maximizing
+$e^{-j}j^{s/2}$ and summing the other $e^{-j}$. Hence the coefficient
+partitions and conditional diameters are unchanged. The extra term
+is negligible compared with $H_s$ on the full domain, so the
+unrestricted type and the positive approximation in \eqref{input} persist.
+
+At $N=16^s$ we have $Y_N=2^s$. All summands of $d_s-Q_s(N)$ have
+the same sign. Keeping $j=s$ gives
+\[
+ |d_s-Q_s(N)|\ge e^{-2s}(t\sqrt s)^s\,
+       \frac{t\sqrt s}{2^s+t\sqrt s}
+ \ge 2\left(\frac{t\sqrt s}{8e^2}\right)^s .
+\]
+The observation at $N$ recurs arbitrarily late. On that state the
+diameter of $Q_s$ is therefore at least this difference.
+By the triangle inequality, the sum of the radii of $Z_s$ and
+$Z_s+Q_s$ is at least $(t\sqrt s/(8e^2))^s$.
+
+Finally $P_s(N)\le P_{2s}(1)/Y_N^s\le (2A_0s)^{2s}2^{-s^2}\le1$
+eventually, with a suitable fixed constant $A_0$. By \eqref{bridge}
+and \eqref{fixed}, both $\mathcal E_b(N)$ and $P_s(N)/2$ are at most $(B\sqrt s)^s$ for some $B\ge1$ independent of $t$.
+Taking $t\ge 64e^2 B$ proves the assertion.
+\end{proof}
+
+This example concerns a perturbed target. Whether the two scalars
+alone give a relative equivalent for the unperturbed count remains
+open. Theorem~\ref{master} applies to that count without this assumption.
 
 \newpage
 \section{When one fiber suffices}
@@ -342,42 +838,7 @@ For $m=1$ the empty tensor means evaluation at $1$.
 \end{proof}
 
 \newpage
-\section{Minimal zero-sum multisets}
-Let $a(n)$ count nonempty multisets in $\mathbb Z/n\mathbb Z$ with
-sum zero and no proper nonempty zero-sum submultiset (OEIS A002956).
-We need only the fixed-order coefficients from \cite{count}.
-Its correction is smaller than every fixed power, so it disappears
-at each scale used here.
-With $x=n^{-1/4}$ and the Euler weights,
-\begin{align*}
- M(n)&=\frac{\ph(n)}{4\sqrt3\,n}\exp(\pi\sqrt{2n/3}),&
- \frac{a(n)}{M(n)}&=\sum_{i=0}^s c_i(n)x^i+O_s(x^{s+1}),\\
- c_i(n)&=\sum_{g-1+2j=i}b_{g,j}w_g(n),&
- b_{g,0}&=g^{g/2}24^{-(g-1)/4}N_g>0,
-\end{align*}
-where $N_g$ counts zero-sum-free multisets modulo $g$, including the
-empty one. Thus $c_0=1$ and each new weight has positive coefficient.
-No other nonvanishing assumption enters. Fix $i\ge1$ and positive even
-spacings. At cutoff $i-1$ the degree-$i$ error profiles of both formulas
-in \cite[\S4, Even spacings]{count} have the same level sets as $c_i$.
-Hence a set of readings recovers one of the three functions exactly
-if and only if it recovers all three.
-
-Let $m$ be the $(b+1)$st prime or positive even power of a prime in
-increasing order. Since $a/M\to1$, Theorem~\ref{intrinsic} and
-\eqref{gap} give, for the competitors of \eqref{series} through $s=m-1$,
-\begin{equation}\label{application}
- \min_{|S|\le b,\,U}\limsup_{n\to\infty}
- n^{(m-1)/4}\frac{|a(n)-M(n)U(n)|}{a(n)}
- =\frac{b_{m,0}}2
- \left(\frac1{\ph(m)}-\frac{\ind_{m\ \mathrm{composite}}}{m}\right).
-\end{equation}
-The list begins $2,3,4,5,7,9,11$. At budget six the opening design
-recovers $c_0,\ldots,c_9$. The first missing weight is $w_{11}$.
-Its extreme values $0$ and $1/10$ occur at $1$ and $11$, which agree
-on all six readings. Replacing it by $1/20$ in $c_{10}$ attains
-the sharp relative error constant $b_{11,0}/20$ at scale $n^{-5/2}$.
-
+\paragraph{Application to the count.}
 For linear recovery the functional $\dual_m$ from Theorem~\ref{lin}
 extracts the newest row. For every $m\notin S$ and $v\in V_S$,
 \[
@@ -393,17 +854,17 @@ For $S=\{1,\ldots,L\}$ take the first prime power $m>L$ in
 All earlier rows are then available, so $b_{m,0}r_m$ from
 Theorem~\ref{lin} is an optimal residual. For $L=9$ the
 respective orders are $n^{-5/2}$ and $n^{-9/4}$.
-The budget measures exact arithmetic readings at fixed order.
-It gives no finite-input error or runtime bound.
-
 \paragraph{Verification.}
-The accompanying Lean~4 sources prove the general results independently
-of the counting argument. They derive \eqref{application} from the
-formalized count, including the closed form of $b_{g,0}$ and optimality
-of the six specified readings. AI assisted with research, writing,
-formalization and literature searches.
+The Lean~4 development derives the recovery laws from the formalized
+count. The main declarations are in \texttt{Rigidity},
+\texttt{UnifiedResult}, \texttt{CompactModel} \texttt{Transition} and \texttt{ScalarPair}.
+The accompanying guide maps each statement to its source.
+AI assisted with research, writing, formalization and literature searches.
 
 \begin{thebibliography}{9}\small\setlength{\itemsep}{1pt}
+\bibitem{AGK} M. Akian, S. Gaubert and V. Kolokoltsov,
+\emph{Solutions of max-plus linear equations and large deviations},
+\href{https://arxiv.org/abs/math/0509279}{arXiv:math/0509279}, Thm.~5.2 and Cor.~5.4.
 \bibitem{CD} P. Constantinou and A. P. Dawid,
 \emph{Extended conditional independence and applications in causal inference},
 \href{https://arxiv.org/abs/1512.00245}{arXiv:1512.00245}, Def.~2.5.
@@ -413,6 +874,9 @@ formalization and literature searches.
 \bibitem{KK} D. Krieg and P. Kritzer,
 \emph{Homogeneous algorithms and solvable problems on cones},
 \href{https://arxiv.org/abs/2311.15767}{arXiv:2311.15767}, eq.~(6).
+\bibitem{NW} E. Novak and H. Wo\'zniakowski,
+\emph{Tractability of Multivariate Problems. Vol.~I. Linear Information},
+EMS, 2008, \S4.1, (4.6)--(4.7).
 \bibitem{count} M. Sokolovsky,
 \emph{Counting minimal zero-sum multisets in cyclic groups},
 \href{https://matan-omko.github.io/a002956/}{A002956 project} (2026).

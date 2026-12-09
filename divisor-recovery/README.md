@@ -1,70 +1,97 @@
 # Optimal recovery from divisor weights
 
-Matan Sokolovsky · Paper II · 8 December 2026
+Matan Sokolovsky · Paper II · 9 December 2026
 
-Read **paper/Divisor-recovery.pdf** for the five-page argument. The [counting paper](../paper/A002956-preprint.pdf) supplies the asymptotic expansion used in §5. **Novelty-review.md** explains the literature, competing derivations, and uncertainty about priority.
+[Read the preprint](paper/Divisor-recovery.pdf). Theorem 4 on page 4 is the main result. Page 3 defines the optimization problem. Pages 5–7 explain its two asymptotic scales. Page 8 proves the relative estimate and gives a shorter alternative. Page 9 shows why a reduction to two independent scalars fails in general. The final three pages retain the earlier results on composite targets and linear recovery.
 
-## What the paper proves
+## The question
 
-We have a family of real weights \(w_d(n)\), multiplicative in the index across coprime factors. The weight at \(p^e\) takes three values according as the valuation of the input is below, equal to, or above \(e\). These values are zero, a positive peak and a strictly smaller positive tail.
+Given only $b$ exact divisor readings, how well can one approximate the normalized count $F(n)=a(n)/M(n)$ simultaneously for every $n\ge N$? Here $a(n)$ counts minimal zero-sum multisets in the cyclic group of order $n$. Choose all indices before seeing $n$. The evaluator may use $Y_n=n^{1/4}$ in the prescribed polynomial. Only the readings are available to the coefficient maps. They may be designed for the chosen budget and starting index.
 
-1. **Optimal observations.** A prime-power reading settles two consecutive divisibility tests. The minimum cost to recover the first \(N\) weights is the number of primes and positive even prime powers up to \(N\). The unique nested optimum queries \(p\) at \(p\) and \(p^{2k+1}\) at \(p^{2k}\). At each cost increase every minimum design leaves exactly the same set of possible next profiles, even conditional on its full readings.
-2. **Minimax errors.** The sharp error for a separated asymptotic expansion is half the largest oscillation of the next coefficient over the preceding profile. The lower block only has to carry the same information as the preceding profile. The last coefficient can be any function of the next profile. For separate prime-power targets a finite packing formula solves both the common-error and individual-tolerance problems.
-3. **One fiber.** For decreasing profiles supported on multiples of an index, the worst oscillation is on the peak fiber for every gcd-compatible observation if and only if the loss from the peak is subadditive. The search reduces to a finite divisor set.
-4. **Linear recovery.** A diagonal multiplier fixing constants is contractive exactly when the kernel \(K(i,j)=u_{\operatorname{lcm}(i,j)}\) is positive semidefinite. Equivalently, on each divisor set it is a unique convex combination of divisor projections. The deletion theorem follows by taking zero-one multipliers. For a missing weight \(w_m\), the uniform error floor \(2^{-\omega(m)}w_m(m)\) is attained precisely when every proper unitary divisor is available.
-5. **Counting application.** For A002956 the six readings at \(2,3,5,7,8,27\) recover degrees zero through nine. At degree ten the sharp relative error constant is \(b_{11,0}/20\) on the \(n^{-5/2}\) scale. This follows from the original positive diagonal. It requires no conjecture about the other coefficients.
+Sort the primes and positive even powers of primes. If $m$ is item $b+1$, the highest degree with finite scaled error is $s=m-1$. Read every prime through $s$ and $p^{2j+1}$ whenever $p^{2j}\le s$, $j\ge1$. This design determines the lower coefficients $c_0,\ldots,c_{s-1}$ and can simulate every cheapest rival recovering that prefix. The unknown final coefficient is determined by the list construction below.
 
-All observation sets here are fixed before seeing the input. Each exact weight costs one query, regardless of the index size. The asymptotic model allows the prescribed scale functions outside the coefficient decoders. It gives no runtime guarantee, finite-input estimate or result about adaptive sampling. The sparse-target theorem concerns prime-power targets. The single-row theorem also handles composite indices under the stated observation hypothesis.
+## The uniform formula
 
-The two fixed even-step formulas have first omitted profiles with the same level sets as the corresponding periodic coefficient. Exact recovery transfers to both profiles, while numerical minimax errors depend on the values being recovered. Section 5 also tests every linear design omitting the newest index on the divisors of that index, even when larger indices are observed.
+Use Paper I’s full positive Bessel sum $G$ at any sufficiently small fixed proportional depth $\lfloor\delta\sqrt n\rfloor$. The same $G$ works at all budgets. Form
 
-## Verification
+$$
+ f_s(n)=Y_n^s\left(G(n)-\sum_{i<s}c_i(n)Y_n^{-i}\right).
+$$
 
-This project uses the link `lean/A002956` to [the core counting proofs](../lean/A002956). Keep that link when checking out or unpacking the repository. The [joint verification guide](../FORMALIZATION.md) covers the shared deductions in §5 under a separate build at `../extensions/lean/`.
+1. Start the answer at the fixed-order lower bound $K_s$ in equation (8).
+2. Group the finite samples $N\le n<s^{4s}$ by their reading vectors. Include the two explicit endpoints from equation (10) in each group. Keep just the minimum and maximum of each augmented group.
+3. Take the larger of $K_s$ and the largest half-width. This is $\widehat E$. The last coefficient for each group is the midpoint of its extremes. States absent from the interval use the midpoint of their two endpoints.
 
-Install elan, Git and Python 3.9 or newer. Initial fetching of Lean 4.19.0 and the mathlib v4.19.0 cache requires network access.
+The exact optimum $E=\mathcal E_b(N)$ and the decoder supplied by these lists satisfy, for some $D>0$, all sufficiently large budgets and **all positive cutoffs**,
 
-From `divisor-recovery/` run
+$$
+ \left|\widehat E/E-1\right|\le\eta_s,
+ \qquad \text{decoder error}\le(1+2\eta_s)E,
+ \qquad \eta_s=\left(D\sqrt{\log s/s}\right)^s.
+$$
+
+The guarantee survives the transition where the analytic error and the first unread coefficient have comparable size. The relative tolerance decays faster than every fixed geometric sequence. The theorem also applies to any $G$ satisfying equation (13).
+
+A second implementation needs only the positive secondary term and $k=\lceil s/\sqrt{\log s}\rceil=o(s)$ additional coefficients. It starts at $\max(N,s^3)$. For every fixed $\rho>0$, a sufficiently large $D_\rho$ and any integer endpoint $T\ge D_\rho^s$ give relative error at most $\rho^s$. This version estimates the optimum. Removing the early inputs requires care if one also wants a decoder for them.
+
+The cutoff bounds are sufficient and very large. The theorem charges readings, with no bound on computation or preprocessing. The constants and onset are existential. Lean uses noncomputable definitions for the coefficients and extrema. This is a mathematical formula, with no claim of a practical enumeration algorithm.
+
+## Why keep the reading vectors?
+
+The canonical answer is a maximum of ranges within states. Replacing those ranges by just the largest positive correction and the fixed-order floor can discard essential information. In Theorem 7 one fixed perturbation preserves both scalar data and all coefficient partitions. At $N=16^s$, the perturbed optimum is at least $2^s$ times the original optimum and at least $2^s$ times the suggested two-scalar answer, for all sufficiently large budgets. The validity of that simpler conjecture for A002956 itself remains open.
+
+## Reading the two scales
+
+Write $H_s(N)=\sup_{n\ge N}|Z_s(n)|$, $A=(48\pi/\sqrt6)^{-1/2}$, $q_s=\sqrt{\log s}/s$, $U=q_sN^{1/4}/A$ and $V=U/\log s$. As $b\to\infty$ both estimates are uniform over every positive starting index.
+
+$$
+q_s\,\mathcal E_b(N)^{1/s}=\frac{A}{e}\Phi(U)+o(1),
+\qquad
+\frac{\log\mathcal E_b(N)}{s\log s}=\max\{1/2,1-V\}+o(1).
+$$
+
+Here $\Phi(u)=1$ through $u=1$ and $\Phi(u)=u e^{1-u}$ afterwards. Before $U=1$ with a fixed positive margin, $\mathcal E_b(N)\sim H_s(1)/2$. Before $V=1/2$ with a fixed positive margin, $\mathcal E_b(N)\sim H_s(N)/2$. The distinction matters when the tail has already lost the largest errors.
+
+The exact fixed-budget limit $K_s$ is equation (8) in the preprint. Its root satisfies $K_s^{1/s}\sim24^{-1/4}\sqrt s$. For some $D>1$, all sufficiently large budgets and every $N\ge D^s$, the ratio $\mathcal E_b(N)/K_s$ is between $1$ and $1+2^{-s}$. The finite formula now gives a relative approximation throughout the second transition. The exact onset of relative agreement with the floor alone remains open.
+
+## Check the proof
+
+Install Python 3.9 or later, Git and Lean via elan. From the repository root run
 
 ~~~sh
-cd lean
+cd extensions/lean
 lake exe cache get
 lake env python3 verify.py -j 4
 ~~~
 
-The verification script builds every local module into a fresh temporary directory. It then runs **Audit.lean** and prints the main theorem statements. Reduce the job count if necessary. For the general theory alone, after the cache step, run the following.
+This fetches the pinned external dependencies and uses a fresh temporary directory for project objects. An initial network connection is required. Reduce the worker count on a small machine. For the PDF use `cd divisor-recovery/paper && tectonic Divisor-recovery.tex` from the repository root. The source project uses Lean 4.19.0 and mathlib v4.19.0. The project and the vendored Lindemann development retain their respective license files.
 
-~~~sh
-lake env python3 verify.py --general -j 4
-~~~
+## Where to look in Lean
 
-The shorter run compiles 34 modules independently of Paper I. The full run compiles 257 modules plus the audit entry point. For a persistent development build, the package also defines the Lake target **DivisorMinimax**.
+The main application namespace below is `A002956.Joint`. The Lean variables called $m$ in some analytic lemmas denote the order $s$, whereas the paper uses $m=s+1$. The definition of $E$ takes an order and a cutoff. The budget enters through `degree b`.
 
-The clean full replay audited 549 theorem declarations in 38 Paper II modules and 3,020 in 219 Paper I modules. These figures include private lemmas and compiler-generated declarations and can vary with elaboration settings. The only axiom dependencies in both groups were propext, Classical.choice and Quot.sound. The audit rejects unexpected axioms. Both clean runs used local copies of the pinned dependencies. The online bootstrap on an empty machine was not tested. See **verification/audit.txt** and **verification/BUILD.md**.
+| Result | Source and declarations |
+| --- | --- |
+| All application results | [PaperII](../extensions/lean/PaperII.lean) imports the full uniform recovery theorem and the scalar counterexample |
+| Theorem 4, value and decoder | [UnifiedResult](../extensions/lean/UnifiedResult.lean) · recovery_of, uniform_recovery, rate_root |
+| Model error measured against the optimum | [StableModel](../extensions/lean/StableModel.lean) · stable_profile, stable_formula, bessel_formula |
+| Finite formula and two endpoints | [FiniteOptimum](../extensions/lean/FiniteOptimum.lean), [Unread](../extensions/lean/Unread.lean) · formula_eq, unread_endpoints, unread_width |
+| General recovery from finite samples | [TwoEnds](../extensions/lean/TwoEnds.lean), [Midrange](../extensions/lean/Midrange.lean) · Joint.anchored_two, Joint.midrange_transfer |
+| Short coefficient formula | [CompactModel](../extensions/lean/CompactModel.lean), [ShortDepth](../extensions/lean/ShortDepth.lean) · short_formula, shortDepth_small |
+| Theorem 7, perturbed optimum | [PaperII](../extensions/lean/PaperII.lean) · obstruction_for_reference, with [ShiftInvariant](../extensions/lean/ShiftInvariant.lean) and [ScalarPair](../extensions/lean/ScalarPair.lean) |
+| Canonical design and strict comparison | [DesignTail](../extensions/lean/DesignTail.lean) and [DesignStrict](../extensions/lean/DesignStrict.lean) · Minimax.Design.refines, refines_canonical_iff |
+| Separated scales and general tail optimum | [TailDesign](../extensions/lean/TailDesign.lean) · Minimax.SameInfo.exact_design, finite_budget_iff |
+| Actual scaled objective, optimal design and maximal degree | [Rigidity](../extensions/lean/Rigidity.lean) · tail, E, budget_minimax, feasible_degree_iff |
+| Growth of the unrestricted remainder | [Unconditional](../extensions/lean/Unconditional.lean) · A002956.ArithmeticLaw.sharp_uniform_type |
+| Comparison with the raw remainder and a positive supremum | [Recovery](../extensions/lean/Recovery.lean) · raw_estimate, representation |
+| General theorem for weighted powers | [Window](../extensions/lean/Window.lean), [UniformTail](../extensions/lean/UniformTail.lean), [UniversalRoot](../extensions/lean/UniversalRoot.lean), [UniversalLog](../extensions/lean/UniversalLog.lean) · Tilt.Law.uniform_moving, uniform_late, uniform_root, uniform_transfer |
+| Both uniform limits in one statement | [Transition](../extensions/lean/Transition.lean) · joint_uniform |
+| Multiplicative equivalents | [JointResult](../extensions/lean/JointResult.lean) · budget_endpoint, half_uniform, relative_uniform |
+| Arithmetic floor and far tail | [Floor](../extensions/lean/Floor.lean), [SharpFloor](../extensions/lean/SharpFloor.lean), [FarFloor](../extensions/lean/FarFloor.lean) · floor_bound, sharp_budget_root, far_floor |
+| Earlier fixed-budget, sparse and linear results | [DivisorMinimax](../extensions/lean/DivisorMinimax.lean) imports General, Six and Closed |
 
-## Theorem map
+The [verification record](../extensions/verification/README.md) gives the audit scope.
 
-Names below omit the enclosing namespace where it is clear from the file. The audit prints fully qualified signatures.
+## Earlier standalone project
 
-| Paper | Lean entry points in lean/ |
-|---|---|
-| §1, costs and nesting | Budget.lean · cost_le, design_covers, card_design. Schedule.lean · cost_card, threshold_at. Nested.lean · nested_unique |
-| Theorem 1, conditional range | Information.lean · Dictionary.lift, Dictionary.fiber_image |
-| §2, tolerances and maximum packing | Sparse.lean · minmax, run_card, queries_prefix. SparseAccuracy.lean · accurate_iff, accuracy_minmax. Bottleneck.lean · budget_radius |
-| Theorem 2 | Triangular.lean · SameInfo, Triangular.sameInfo. Information.lean · SameInfo.attainable, minimax, next_pos |
-| Fixed-design constant and transfer | ArithmeticInfo.lean · info_bound, info_witness. Triangular.lean · minimax, budget_iff. AsymptoticMinimax.lean · approximation_iff. WindowRecovery.lean · pair_recovery |
-| Theorem 3 | Hull.lean · compatible_iff. RowDiameter.lean · Profile.subLoss_iff. SingleRow.lean · Profile.minimax_all_iff, dictionary_minimax, single_row_minimax |
-| Euler information | WeightHull.lean · weight_projection_iff, recover_weight_iff |
-| Theorem 4 | Projection.lean · project_gcd, project_nonneg. Multipliers.lean · survival_unique, contractive_multiplier_iff. Positivity.lean · contractive_iff_lcmPSD. Mask.lean · contractive_deletion_iff |
-| Theorem 5 | LinearMinimax.lean · linear_sharp_iff. LinearBest.lean · linear_minimum, linear_strict. LinearTransfer.lean · linear_transfer_iff |
-| §5, including both consecutive cases | Application.lean · relative_actual, scheduled, linear, prefix_result, classification. Closed.lean · sharp_closed. Six.lean · six, six_attained |
-
-For the revised §5 application, [EvenAll.lean](../extensions/lean/EvenAll.lean) gives `EvenStep.all_three`, and [GevreyLower.lean](../extensions/lean/GevreyLower.lean) gives `GevreyLower.linear_witness`. These two entries are audited in the joint project.
-
-The Lean rows use a periodic continuation to input zero. The analytic limit is over positive integers tending to infinity. The Lean formulation of a limsup bound uses eventual bounds for every strictly larger constant, so a competitor with unbounded scaled errors is handled explicitly.
-
-To rebuild the PDF run Tectonic on **paper/Divisor-recovery.tex**. To check the archive's integrity run the following from `divisor-recovery/`.
-
-~~~sh
-sha256sum -c verification/SHA256SUMS
-~~~
+The five-page version's 38-module project remains in [lean/](lean/) with its [build record](verification/BUILD.md). It links to the core counting sources in [../lean/A002956](../lean/A002956). The combined project under [extensions/lean](../extensions/lean/) contains all of its results and is the one to use for reproduction.

@@ -1,0 +1,631 @@
+Integrated revision: audited 2218 theorem declarations in 255 modules.
+Axiom dependencies: [propext, Classical.choice, Quot.sound]
+Dependencies: audited 3613 theorem declarations in 258 modules.
+Axiom dependencies: [propext, Classical.choice, Quot.sound]
+A002956.EvenStep.odd_iff_even {g : ℕ} (hg : 0 < g) (h : ℕ) :
+  (∀ (j : ℕ), 0 < j → ∃ z, EvenStep.scaled h (Deep.coeff g) j = 2 * ↑z + 1) ↔ Even h
+A002956.EvenStep.actual_ne_zero_all {h g : ℕ} (he : Even h) (hg : 0 < g) (j : ℕ) : EvenStep.coeff h (Deep.coeff g) j ≠ 0
+A002956.EvenStep.transfer {h : ℕ} (hh : 0 < h) (c : ℕ → ℚ) (d : ℕ) :
+  Polynomial.X ^ (d + 1) ∣ EvenStep.trunc c d - (EvenStep.trunc (EvenStep.coeff h c) d).comp (EvenStep.W h)
+A002956.EvenStep.act_W (h : ℕ) (f : ℕ → ℝ) (q : ℕ) : (EvenStep.act (EvenStep.W h)) f q = (f (q + h) - f q) / ↑h
+A002956.EvenStep.act_stencil (h : ℕ) (c : ℕ → ℚ) (d : ℕ) (f : ℕ → ℝ) (q : ℕ) :
+  (EvenStep.act (EvenStep.stencil h c d)) f q =
+    ∑ j ∈ Finset.range (d + 1), ↑(EvenStep.coeff h c j) * (EvenStep.act (EvenStep.W h) ^ j) f q
+A002956.EvenStep.expansion {L : ℕ} {h : ℕ → ℕ} (hh : ∀ (g : ℕ), 0 < g → 0 < h g) (hL : 0 < L) :
+  (fun n => actual n - EvenStep.series h L partitionPart n) =O[Filter.atTop] Deep.err L ∧
+    (fun n => actual n - EvenStep.series h L (Deep.elementary L) n) =O[Filter.atTop] Deep.err L
+A002956.EvenStep.profile_law {h : ℕ → ℕ} (hh : ∀ (g : ℕ), 0 < g → 0 < h g) (b : Bool) (K : ℕ) :
+  EvenStep.ProfileLaw h b K
+A002956.EvenStep.all_three :
+  ∃ a,
+    Power.Local a ∧
+      ∀ (K : ℕ),
+        ((relError fun n => Leading.main n * Power.trunc (Power.C a) K n) =Θ[Filter.atTop] fun n =>
+            Power.x n ^ EvenStep.order K n) ∧
+          ∀ (h : ℕ → ℕ),
+            (∀ (g : ℕ), 0 < g → 0 < h g) →
+              (∀ (g : ℕ), 0 < g → Even (h g)) →
+                ∀ (b : Bool),
+                  (relError (EvenStep.approx h b K) =Θ[Filter.atTop] fun n => Power.x n ^ EvenStep.order K n) ∧
+                    ∀ (n m : ℕ),
+                      Power.C a (K + 1) n = Power.C a (K + 1) m ↔ EvenStep.profile h b K n = EvenStep.profile h b K m
+A002956.GevreyLower.linear_witness (k : ℕ) {S : Set ℕ} (hS : k + 1 ∉ S) {f : ℕ → ℝ}
+  (hf : Minimax.Arithmetic.dict.Linear S f) :
+  ∃ d,
+    d ∣ k + 1 ∧
+      Minimax.A002956Result.diag k * (1 / ↑(k + 1).totient / 2 ^ (k + 1).primeFactors.card) ≤
+        |Power.C Minimax.A002956Result.rows k d - f d|
+A002956.GevreyLower.coefficient_witness (k : ℕ) :
+  ∃ d,
+    d ∣ k + 1 ∧
+      ↑(k + 1) ^ (↑(k + 1) / 2) * 24 ^ (-colorOrder (k + 1)) * ↑(Nat.card { v // ZeroFree v }) *
+          (1 / ↑(k + 1).totient / 2 ^ (k + 1).primeFactors.card) ≤
+        |Power.C Minimax.A002956Result.rows k d|
+A002956.GevreyLower.coefficient_obstruction {σ A B : ℝ} (hs : 0 ≤ σ) (hs' : σ < 1 / 2) (ha : 0 < A) (hb : 0 < B) :
+  ∀ᶠ (k : ℕ) in Filter.atTop, ∃ d, d ∣ k + 1 ∧ A * B ^ k * ↑k.factorial ^ σ < |Power.C Minimax.A002956Result.rows k d|
+A002956.GevreyLower.polynomial_obstruction {σ A B : ℝ} (hs : 0 ≤ σ) (hs' : σ < 1 / 2) (ha : 0 < A) (hb : 0 < B) :
+  ∀ᶠ (K : ℕ) in Filter.atTop,
+    ∃ᶠ (n : ℕ) in Filter.atTop,
+      A * B ^ (K + 1) * ↑(K + 1).factorial ^ σ <
+        |(Power.normalized n - Power.trunc (Power.C Minimax.A002956Result.rows) K n) / Power.x n ^ (K + 1) /
+            Power.normalized n|
+A002956.GevreyLower.sums_obstruction {σ A B : ℝ} (hs : 0 ≤ σ) (hs' : σ < 1 / 2) (ha : 0 < A) (hb : 0 < B) :
+  ∀ᶠ (K : ℕ) in Filter.atTop,
+    ∀ (P : ℕ → ℕ → ℝ),
+      P = partitionPart ∨ P = Deep.elementary (K + 1) →
+        ∃ᶠ (n : ℕ) in Filter.atTop,
+          A * B ^ (K + 1) * ↑(K + 1).factorial ^ σ <
+            |(Power.normalized n - Deep.series (K + 1) P n / Leading.main n) / Power.x n ^ (K + 1) / Power.normalized n|
+A002956.PopularPairs.cylinder {h L : ℕ} [NeZero h] {A : Finset (ℤ × ZMod h)} (hs : 4 ≤ A.card)
+  (hbox : ∀ x ∈ A, 1 ≤ x.1 ∧ x.1 ≤ ↑L) :
+  ∃ P,
+    A.card ≤ 2 * P.card ∧
+      ∀ z ∈ P,
+        ∀ (E : Finset (ℤ × ZMod h)),
+          16 * h * L * E.card ≤ A.card * A.card → ∃ x ∈ A, ∃ y ∈ A, x ≠ y ∧ x ∉ E ∧ y ∉ E ∧ x + y = z
+A002956.PopularPairs.popular_wrap {h : ℕ} [NeZero h] {L : ℕ} {A : Finset (PopularPairs.Cylinder h)} (hs : 4 ≤ A.card)
+  (hbox : ∀ x ∈ A, 1 ≤ x.1 ∧ x.1 ≤ ↑L) :
+  ∃ P,
+    ∃ w ∈ P,
+      0 < w.1 ∧
+        w.1 ≤ 2 * ↑L ∧
+          A.card ≤ 2 * P.card ∧
+            Set.InjOn ⇑(PopularPairs.wrap w) ↑P ∧
+              ∀ z ∈ P,
+                ∀ (E : Finset (PopularPairs.Cylinder h)),
+                  16 * h * L * E.card ≤ A.card * A.card → ∃ x ∈ A, ∃ y ∈ A, x ≠ y ∧ x ∉ E ∧ y ∉ E ∧ x + y = z
+A002956.PopularPairs.wrap_card {h : ℕ} [NeZero h] {w : PopularPairs.Cylinder h} (hw : 0 < w.1) :
+  Nat.card (PopularPairs.Cylinder h ⧸ AddSubgroup.zmultiples w) = w.1.toNat * h
+A002956.PopularPairs.lift_strip {h : ℕ} {w : PopularPairs.Cylinder h} (hw : 0 < w.1)
+  {R Γ : Set (PopularPairs.Cylinder h)} {M : ℤ} {k : ℕ}
+  (hrep : ∀ y ∈ Γ, ∃ x ∈ R, (PopularPairs.wrap w) y = (PopularPairs.wrap w) x ∧ |x.1| ≤ M) {y : PopularPairs.Cylinder h}
+  (hy : y ∈ Γ) (hl : M ≤ y.1) (hr : y.1 ≤ ↑k * w.1 - M) : ∃ x ∈ R, ∃ i ≤ k, y = x + i • w
+A002956.PolarEnvelope.optimum {d : ℝ} (A : ℝ) (hd : 0 < d) :
+  A ≤ PolarEnvelope.rate A d ∧ (PolarEnvelope.rate A d = A ↔ d = 2 * A)
+A002956.PolarEnvelope.divisor_cost {U V d : ℝ} (A : ℝ) (hU : 0 < U) (hV : 0 < V) (hd : 0 < d)
+  (h : 2 * Real.log V * U = V) :
+  d * U / 2 * Real.log (U * V / (d * U)) + A ^ 2 * (U * V) / (d * U) =
+    PolarEnvelope.rate A d * V - d / 2 * Real.log d * U
+A002956.PolarEnvelope.envelope_le {a m V : ℝ} (ha : 0 < a) (hm : 0 < m) (hV : 1 < V) :
+  PolarEnvelope.envelope a m V ≤ PolarEnvelope.typeSq a + Real.exp (-1) / (4 * a * Real.log V)
+A002956.PolarEnvelope.attained.{u_1} {α : Type u_1} {F : Filter α} {a : ℝ} (ha : 0 < a) {B m V : α → ℝ}
+  (hB : Filter.Tendsto B F (nhds a)) (hm : Filter.Tendsto m F Filter.atTop) (hV : Filter.Tendsto V F Filter.atTop)
+  (hx : Filter.Tendsto (fun i => V i / m i) F (nhds (1 / a))) :
+  Filter.Tendsto (fun i => PolarEnvelope.envelope (B i) (m i) (V i)) F (nhds (PolarEnvelope.typeSq a))
+A002956.Power.Gevrey.exact_order {k : ℕ} (hk : 0 < k) :
+  (∃ d, d ∣ k + 1 ∧ √↑k.factorial ≤ 12 ^ k * |Power.C Minimax.A002956Result.rows k d|) ∧
+    ∀ (n : ℕ), |Power.C Minimax.A002956Result.rows k n| ≤ (2 * (24 * 72000 ^ 2 * 16 * 9)) ^ k * √↑k.factorial
+A002956.Power.Gevrey.row_coeff {a : ℕ → ℕ → ℝ} (ha : Power.Local a) {g d L : ℕ} (hg : 0 < g) (hL : g + 2 * d ≤ L) :
+  |a g d| ≤ |Elementary.lead g| * 72000 ^ L * (16 * ↑L / √↑g) ^ d
+A002956.Power.Gevrey.elementary_tail {a : ℕ → ℕ → ℝ} (ha : Power.Local a) {g q L : ℕ} (hg : 0 < g) (hL : g ≤ L)
+  (hq : g ≤ q) (hx : 2 * (1 / √↑q) ≤ Power.Gevrey.radius g L) :
+  |Power.frozen (Deep.elementary L) L g q - ∑ i ∈ Finset.range ((L - g) / 2 + 1), a g i * (1 / √↑q) ^ i| ≤
+    2 * (|Elementary.lead g| * 72000 ^ L) * (1 / √↑q / Power.Gevrey.radius g L) ^ ((L - g) / 2 + 1)
+A002956.Power.Gevrey.adaptive_tail {a : ℕ → ℕ → ℝ} (ha : Power.Local a) {g q m d h : ℕ} (hg : 0 < g)
+  (hd : g + 2 * d ≤ m) (hq : g ≤ q) (hl : m ≤ g * h) (hh : g * h ≤ 3 * m)
+  (hx : 2 * (1 / √↑q) ≤ Power.Gevrey.radius g m) :
+  |Power.Gevrey.meshLocal g d h q - ∑ i ∈ Finset.range (d + 1), a g i * (1 / √↑q) ^ i| ≤
+    2 * (Real.exp (13 * ↑m) * (|Elementary.lead g| * 18 ^ m)) * (1 / √↑q / Power.Gevrey.radius g m) ^ (d + 1)
+A002956.Power.Gevrey.rounded_tail {a : ℕ → ℕ → ℝ} (ha : Power.Local a) {g q m : ℕ} (hg : 0 < g) (hm : g ≤ m)
+  (hq : g ≤ q) (hx : 2 * (1 / √↑q) ≤ Power.Gevrey.radius g m) :
+  |Power.Gevrey.meshLocal g ((m - g) / 2) (EvenStep.rounded m g) q -
+        ∑ i ∈ Finset.range ((m - g) / 2 + 1), a g i * (1 / √↑q) ^ i| ≤
+    2 * (Real.exp (13 * ↑m) * (|Elementary.lead g| * 18 ^ m)) * (1 / √↑q / Power.Gevrey.radius g m) ^ ((m - g) / 2 + 1)
+A002956.PopularPairs.wrapped_geometry {n t : ℕ} [NeZero n] (hn : Shape.Numerics n t) : Shape.Geometry n
+A002956.PolarEnvelope.sharp_A002956 {V : ℕ → ℝ} {C K c : ℝ} (hC : 0 ≤ C) (hc : 0 < c)
+  (hv : Filter.Tendsto V Filter.atTop Filter.atTop)
+  (hs : ∀ᶠ (n : ℕ) in Filter.atTop, PolarEnvelope.Balanced.U (V n) * V n = √↑n)
+  (h : PolarEnvelope.Estimates PolarEnvelope.scaledResidual V (√(24 * PolarEnvelope.saddle)) C K c) :
+  (∀ᶠ (m : ℕ) in Filter.atTop, BddAbove (Set.range (PolarEnvelope.scaledResidual m))) ∧
+    Filter.Tendsto (fun m => √(Real.log ↑m) / ↑m * PolarEnvelope.maxError PolarEnvelope.scaledResidual m ^ (↑m)⁻¹)
+      Filter.atTop (nhds (1 / (Real.exp 1 * √(48 * PolarEnvelope.saddle))))
+A002956.PolarEnvelope.sharp_canonical {C K c : ℝ} (hC : 0 ≤ C) (hc : 0 < c)
+  (h :
+    PolarEnvelope.Estimates PolarEnvelope.scaledResidual PolarEnvelope.canonicalV (√(24 * PolarEnvelope.saddle)) C K
+      c) :
+  (∀ᶠ (m : ℕ) in Filter.atTop, BddAbove (Set.range (PolarEnvelope.scaledResidual m))) ∧
+    Filter.Tendsto (fun m => √(Real.log ↑m) / ↑m * PolarEnvelope.maxError PolarEnvelope.scaledResidual m ^ (↑m)⁻¹)
+      Filter.atTop (nhds (1 / (Real.exp 1 * √(48 * PolarEnvelope.saddle))))
+A002956.EvenStep.mesh_norm {m n u : ℕ} (hn : 0 < n) {t : ℕ → ℕ} (ht : ∀ (g : ℕ), 0 < g → g ≤ m → m ≤ g * (t g * u))
+  {D : ℝ} (hD : 0 ≤ D) {P Q : ℕ → ℕ → ℝ}
+  (hp :
+    ∀ (g : ℕ), 0 < g → g ≤ m → g ∣ n → ∀ (i : ℕ), g + 2 * i ≤ m → |P g (n / g + i * t g) - Q g (n / g + i * t g)| ≤ D) :
+  |EvenStep.series t m P n - EvenStep.series t m Q n| ≤ ↑n.totient * Real.exp (14 * ↑m) * (↑u ^ (m / 2) * D)
+A002956.EvenStep.rounded_savings {m n : ℕ} (hn : 0 < n) {H B R ξ : ℝ} (hH : 0 ≤ H) (hR : (B + 14) * ↑m ≤ ξ * R / 2)
+  {P Q : ℕ → ℕ → ℝ}
+  (hp :
+    ∀ (g : ℕ),
+      0 < g →
+        g ≤ m →
+          g ∣ n →
+            ∀ (i : ℕ),
+              g + 2 * i ≤ m →
+                |P g (n / g + i * EvenStep.rounded m g) - Q g (n / g + i * EvenStep.rounded m g)| ≤
+                  H * Real.exp (-ξ * R + B * ↑m)) :
+  |EvenStep.series (EvenStep.rounded m) m P n - EvenStep.series (EvenStep.rounded m) m Q n| ≤
+    ↑n.totient * H * Real.exp (-ξ * R / 2)
+A002956.EvenStep.fixed_savings {m h n : ℕ} (hn : 0 < n) (hm : 0 < m) (hh : 0 < h) {H B R ξ : ℝ} (hH : 0 ≤ H)
+  (hR : (B + 14) * ↑m + ↑m * Real.log ↑m / 2 ≤ ξ * R / 2) {P Q : ℕ → ℕ → ℝ}
+  (hp :
+    ∀ (g : ℕ),
+      0 < g →
+        g ≤ m →
+          g ∣ n →
+            ∀ (i : ℕ), g + 2 * i ≤ m → |P g (n / g + i * h) - Q g (n / g + i * h)| ≤ H * Real.exp (-ξ * R + B * ↑m)) :
+  |EvenStep.series (fun x => h) m P n - EvenStep.series (fun x => h) m Q n| ≤ ↑n.totient * H * Real.exp (-ξ * R / 2)
+A002956.Circle.all_polar_arcs {g m : ℕ} (hg : 0 < g) (hm : g ≤ m) (hx : 2 * Circle.c g ≤ Elementary.X g m) :
+  let x := Elementary.X g m;
+  let t := Circle.c g / x;
+  |Real.pi * partitionPart g m - Circle.amp g t * t * Circle.polarArcs g (Circle.polarDepth g) x| ≤
+    (Real.pi + 6) * Circle.amp g t * 6 ^ g * Real.exp (↑(Circle.polarDepth g) + x - x / (35 * Real.pi ^ 2))
+A002956.CircleArc.normalized_uniform (g : ℕ) {x : ℝ} (hx : 0 < x) :
+  |CircleArc.normalized g x - 1| ≤ (↑g + 2) ^ 2 / (2 * x)
+A002956.Power.Gevrey.elementary_aggregate {a : ℕ → ℕ → ℝ} (ha : Power.Local a) {m n : ℕ} (hm : 0 < m)
+  (hn : 32 * ↑m ≤ √↑n) :
+  |Deep.series m (Deep.elementary m) n / Leading.main n - Power.trunc (Power.C a) (m - 1) n| ≤
+    (6144 * 72000 * (√↑m * Power.x n)) ^ m
+A002956.Power.Gevrey.adaptive_elementary {a : ℕ → ℕ → ℝ} (ha : Power.Local a) {m n : ℕ} (hm : 0 < m)
+  (hn : 32 * ↑m ≤ √↑n) {h : ℕ → ℕ} (hh : ∀ (g : ℕ), 0 < g → g ≤ m → m ≤ g * h g ∧ g * h g ≤ 3 * m) :
+  |EvenStep.series h m (Deep.elementary m) n / Leading.main n - Power.trunc (Power.C a) (m - 1) n| ≤
+    (6144 * (Real.exp 13 * 18) * (√↑m * Power.x n)) ^ m
+A002956.Power.Gevrey.rounded_elementary {a : ℕ → ℕ → ℝ} (ha : Power.Local a) {m n : ℕ} (hm : 0 < m)
+  (hn : 32 * ↑m ≤ √↑n) :
+  |EvenStep.series (EvenStep.rounded m) m (Deep.elementary m) n / Leading.main n - Power.trunc (Power.C a) (m - 1) n| ≤
+    (6144 * (Real.exp 13 * 18) * (√↑m * Power.x n)) ^ m
+A002956.Power.Gevrey.bounded_elementary {a : ℕ → ℕ → ℝ} (ha : Power.Local a) {m n B : ℕ} (hm : 0 < m) (hB : 0 < B)
+  (hn : 32 * ↑(B * m) ≤ √↑n) {h : ℕ → ℕ} (hh : ∀ (g : ℕ), 0 < g → g ≤ m → 0 < h g ∧ g * h g ≤ 3 * (B * m)) :
+  |EvenStep.series h m (Deep.elementary m) n / Leading.main n - Power.trunc (Power.C a) (m - 1) n| ≤
+    (6144 * ((Real.exp 13 * 18) ^ B * ↑B) * (√↑m * Power.x n)) ^ m
+A002956.Circle.uniform_normalized_arc {g m : ℕ} (hg : 0 < g) (hm : g ≤ m) (hx : 2 * Circle.c g ≤ Elementary.X g m) :
+  |partitionPart g m / Polar.scale g m - CircleArc.normalized g (Elementary.X g m)| ≤
+    2 * Circle.arcConstant g / Circle.c g * Elementary.X g m ^ 2 * Real.exp (-(Circle.polarRate g 1 * Elementary.X g m))
+A002956.Correction.cap_endpoint {m n g b j r : ℕ} (hn : 2 * m ^ 2 ≤ n) (hg : g ∈ Correction.rows m n)
+  (hb : b ∈ Correction.defects m g) (hj : 24 * j < g) (x : Shear.Pos g b) (hr : 48 * (g * b * r) ^ 2 ≤ n) :
+  0 ≤ Correction.cap n j x ∧
+    ↑r ^ (Correction.steps x).length * Correction.cap n j x ≤
+      2 ^ (Correction.steps x).length * PositiveStencil.bessel g j (partitions g j) (Correction.center n g 0 0)
+A002956.Correction.secondaryRow_pos_iff {m n g : ℕ} (hn : 2 * m ^ 2 ≤ n) (hg : g ∈ Correction.rows m n) :
+  0 < Correction.secondaryRow m n g ↔ 24 < g
+A002956.Correction.secondary_pos_iff {m n : ℕ} (hn : 2 * m ^ 2 ≤ n) :
+  0 < Correction.secondary m n ↔ ∃ g ∈ Correction.rows m n, 24 < g
+A002956.Correction.corrected_exp {p : ℕ → ℕ → ℝ} {m n : ℕ} {ξ : ℝ} (hlog : Real.log 2 ≤ ξ * √↑n / 2)
+  (hfull : |Power.normalized n - Correction.full m n| ≤ Real.exp (-ξ * √↑n))
+  (hmain : |Correction.principal m n - Power.trunc (Power.C p) (m - 1) n| ≤ Real.exp (-ξ * √↑n)) :
+  |Power.normalized n - Power.trunc (Power.C p) (m - 1) n - Correction.secondary m n| ≤ Real.exp (-(ξ / 2) * √↑n)
+A002956.ArithmeticLaw.gap_iff_factor {B n : ℕ} (hB : 0 < B) (hn : B ^ 6 < n) :
+  ArithmeticLaw.Gap B n ↔
+    (∃ b p, b ≤ B ∧ Nat.Prime p ∧ n = b * p) ∨
+      ∃ b p q, b ≤ B ∧ Nat.Prime p ∧ Nat.Prime q ∧ p ≤ q ∧ b * q ≤ B ^ 2 * p ∧ n = b * p * q
+A002956.ArithmeticLaw.gap_cost_iff.{u_1} {α : Type u_1} {l : Filter α} {n : α → ℕ} (hn : ∀ᶠ (i : α) in l, 0 < n i) :
+  (∃ B, 0 < B ∧ ∀ᶠ (i : α) in l, ArithmeticLaw.Gap B (n i)) ↔
+    ∃ c, 0 < c ∧ ∀ᶠ (i : α) in l, c * √↑(n i) ≤ ArithmeticLaw.D (n i)
+A002956.ArithmeticLaw.floor_depth {C ε : ℝ} (he : 0 < ε) (he' : 4 * C ^ 2 * ε ≤ 1) :
+  ArithmeticLaw.DeepEnough C fun n => ⌊ε * ArithmeticLaw.R n⌋₊
+A002956.ArithmeticLaw.families {r : ℕ → ℝ} (h : ArithmeticLaw.Envelope Filter.atTop ArithmeticLaw.R ArithmeticLaw.D r) :
+  ArithmeticLaw.FamilyLaw r
+A002956.ArithmeticLaw.sharp_from_rows {a : ℕ → ℕ → ℝ} {C : ℝ} (h : ArithmeticLaw.Corrected ArithmeticLaw.residual a C) :
+  (∀ᶠ (m : ℕ) in Filter.atTop, BddAbove (Set.range (PolarEnvelope.scaledResidual m))) ∧
+    Filter.Tendsto (fun m => √(Real.log ↑m) / ↑m * PolarEnvelope.maxError PolarEnvelope.scaledResidual m ^ (↑m)⁻¹)
+      Filter.atTop (nhds (1 / (Real.exp 1 * √(48 * PolarEnvelope.saddle))))
+A002956.ArithmeticLaw.application {a : ℕ → ℕ → ℝ} {C K : ℝ} {m : ℕ → ℕ}
+  (h : ArithmeticLaw.Corrected ArithmeticLaw.residual a C) (ha : ArithmeticLaw.FineRows a K)
+  (hm : ArithmeticLaw.DeepEnough C m) :
+  (ArithmeticLaw.FamilyLaw fun n => ArithmeticLaw.residual (m n) n) ∧
+    ArithmeticLaw.Effective (fun n => ArithmeticLaw.residual (m n) n) K
+A002956.ArithmeticLaw.elementary_application {a : ℕ → ℕ → ℝ} {C K : ℝ} {m : ℕ → ℕ} {h : ℕ → ℕ → ℕ} {B : ℕ}
+  (hc : ArithmeticLaw.Corrected ArithmeticLaw.residual a C) (ha : ArithmeticLaw.FineRows a K)
+  (hm : ArithmeticLaw.DeepEnough C m) (hB : 0 < B)
+  (hu : ArithmeticLaw.DeepEnough (6144 * ((Real.exp 13 * 18) ^ B * ↑B)) m)
+  (hn :
+    ∀ᶠ (n : ℕ) in Filter.atTop,
+      32 * ↑(B * m n) ≤ ArithmeticLaw.R n ∧ ∀ (g : ℕ), 0 < g → g ≤ m n → 0 < h n g ∧ g * h n g ≤ 3 * (B * m n)) :
+  ArithmeticLaw.FamilyLaw (ArithmeticLaw.elementResidual m h) ∧
+    ArithmeticLaw.Effective (ArithmeticLaw.elementResidual m h) K
+A002956.ArithmeticLaw.AnalyticInputs.fine {t : ℕ → ℕ} {K : ℝ} (h : ArithmeticLaw.AnalyticInputs t K) :
+  ArithmeticLaw.FineRows (ArithmeticLaw.rowsAt t) K
+A002956.ArithmeticLaw.AnalyticInputs.corrected {t : ℕ → ℕ} {K : ℝ} (h : ArithmeticLaw.AnalyticInputs t K) :
+  ∃ C, 0 < C ∧ ArithmeticLaw.Corrected ArithmeticLaw.residual (ArithmeticLaw.rowsAt t) C
+A002956.ArithmeticLaw.from_anchor {t : ℕ → ℕ} {K : ℝ} (h : ArithmeticLaw.AnalyticInputs t K) :
+  (∃ C,
+      0 < C ∧
+        ArithmeticLaw.Corrected ArithmeticLaw.residual (ArithmeticLaw.rowsAt t) C ∧
+          ∀ (m : ℕ → ℕ),
+            ArithmeticLaw.DeepEnough C m →
+              (ArithmeticLaw.FamilyLaw fun n => ArithmeticLaw.residual (m n) n) ∧
+                ArithmeticLaw.Effective (fun n => ArithmeticLaw.residual (m n) n) K) ∧
+    (∀ᶠ (m : ℕ) in Filter.atTop, BddAbove (Set.range (PolarEnvelope.scaledResidual m))) ∧
+      Filter.Tendsto (fun m => √(Real.log ↑m) / ↑m * PolarEnvelope.maxError PolarEnvelope.scaledResidual m ^ (↑m)⁻¹)
+        Filter.atTop (nhds (1 / (Real.exp 1 * √(48 * PolarEnvelope.saddle))))
+A002956.GeometricSieve.exponential_localization :
+  ∃ δ₀,
+    0 < δ₀ ∧
+      ∀ (δ : ℝ),
+        0 < δ →
+          δ ≤ δ₀ →
+            ∃ η,
+              0 < η ∧
+                (fun n => actual n - ↑(GeometricSieve.windowCount δ n)) =O[Filter.atTop] fun n =>
+                  Descent.Z n * Real.exp (-(η * √↑n))
+A002956.GeometricSieve.retained_estimate :
+  ∃ δ₀,
+    0 < δ₀ ∧
+      ∀ (δ : ℝ),
+        0 < δ →
+          δ ≤ δ₀ →
+            ∃ η,
+              0 < η ∧
+                (fun n => actual n - ↑(GeometricSieve.retained ⌊δ * √↑n⌋₊ n)) =O[Filter.atTop] fun n =>
+                  Descent.Z n * Real.exp (-(η * √↑n))
+A002956.GeometricSieve.congruence_estimate : GeometricSieve.CongruenceEstimate
+A002956.GeometricSieve.retained_to_W :
+  ∃ δ₀,
+    0 < δ₀ ∧
+      ∀ (δ : ℝ),
+        0 < δ →
+          δ ≤ δ₀ →
+            ∃ η,
+              0 < η ∧
+                (fun n =>
+                    ↑(GeometricSieve.retained ⌊δ * √↑n⌋₊ n) -
+                      Leading.main n * Correction.W ⌊δ * √↑n⌋₊ n) =O[Filter.atTop]
+                  fun n => Descent.Z n * Real.exp (-(η * √↑n))
+A002956.Correction.W_full :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀ (m : ℕ), 10000000 * ↑m ≤ √↑n → |Correction.W m n - Correction.full m n| ≤ Real.exp (-(1 / 20000) * √↑n)
+A002956.Correction.full_exponential :
+  ∃ δ₀,
+    0 < δ₀ ∧
+      ∀ (δ : ℝ),
+        0 < δ →
+          δ ≤ δ₀ →
+            ∃ ξ,
+              0 < ξ ∧
+                ∀ᶠ (n : ℕ) in Filter.atTop, |Power.normalized n - Correction.full ⌊δ * √↑n⌋₊ n| ≤ Real.exp (-ξ * √↑n)
+A002956.Correction.principal_row {m g q : ℕ} (hg : 0 < g) (hgm : g ≤ m) (hgq : g ≤ q)
+  (hx : 2 * (1 / √↑q) ≤ Power.Gevrey.radius g m) :
+  |Correction.frozenRow Correction.mainTerm m g q -
+        ∑ i ∈ Finset.range ((m - g) / 2 + 1), Minimax.A002956Result.rows g i * (1 / √↑q) ^ i| ≤
+    2 * (|Elementary.lead g| * (2 * 64 * 972) ^ m) * (1 / √↑q / Power.Gevrey.radius g m) ^ ((m - g) / 2 + 1)
+A002956.Correction.principal_exponential :
+  ∃ δ₀,
+    0 < δ₀ ∧
+      ∀ (δ : ℝ),
+        0 < δ →
+          δ ≤ δ₀ →
+            ∃ ξ,
+              0 < ξ ∧
+                ∀ᶠ (n : ℕ) in Filter.atTop,
+                  |Correction.principal ⌊δ * √↑n⌋₊ n -
+                        Power.trunc (Power.C Minimax.A002956Result.rows) (⌊δ * √↑n⌋₊ - 1) n| ≤
+                    Real.exp (-ξ * √↑n)
+A002956.Correction.secondary_estimates :
+  ∃ δ K,
+    0 < δ ∧
+      0 < K ∧
+        ∀ᶠ (n : ℕ) in Filter.atTop,
+          ∀ (m : ℕ),
+            ↑m ≤ δ * √↑n →
+              2 * m ^ 2 ≤ n ∧
+                ∀ g ∈ Correction.rows m n,
+                  Correction.secondaryRow m n g ≤ Real.exp (-ArithmeticLaw.cost n g / 2) ∧
+                    (24 < g →
+                      |Real.log (Correction.secondaryRow m n g) + ArithmeticLaw.cost n g| ≤
+                        K * ArithmeticLaw.rowLoss n g)
+A002956.ArithmeticLaw.analytic_inputs_uniform :
+  ∃ δ₀ K,
+    0 < δ₀ ∧ 0 < K ∧ ∀ (δ : ℝ), 0 < δ → δ ≤ δ₀ → ArithmeticLaw.AnalyticInputs (fun n => ⌊δ * ArithmeticLaw.R n⌋₊) K
+A002956.ArithmeticLaw.analytic_inputs_exist : ∃ t K, ArithmeticLaw.AnalyticInputs t K
+A002956.ArithmeticLaw.corrected_expansion :
+  ∃ δ K C,
+    0 < δ ∧
+      0 < K ∧
+        0 < C ∧
+          ArithmeticLaw.FineRows (ArithmeticLaw.rowsAt fun n => ⌊δ * ArithmeticLaw.R n⌋₊) K ∧
+            ArithmeticLaw.Corrected ArithmeticLaw.residual (ArithmeticLaw.rowsAt fun n => ⌊δ * ArithmeticLaw.R n⌋₊) C
+A002956.ArithmeticLaw.fixed_correction :
+  ∃ δ C η,
+    0 < δ ∧
+      0 < C ∧
+        0 < η ∧
+          ∀ᶠ (n : ℕ) in Filter.atTop,
+            Correction.secondary ⌊δ * ArithmeticLaw.R n⌋₊ n ≤ Real.exp (-η * ArithmeticLaw.D n) ∧
+              0 ≤ Correction.secondary ⌊δ * ArithmeticLaw.R n⌋₊ n ∧
+                (0 < Correction.secondary ⌊δ * ArithmeticLaw.R n⌋₊ n ↔
+                    ∃ g ∈ Correction.rows ⌊δ * ArithmeticLaw.R n⌋₊ n, 24 < g) ∧
+                  ∀ (m : ℕ),
+                    0 < m →
+                      |ArithmeticLaw.residual m n - Correction.secondary ⌊δ * ArithmeticLaw.R n⌋₊ n| ≤
+                        (C * √(↑m / ArithmeticLaw.R n)) ^ m
+A002956.ArithmeticLaw.signed_error :
+  ∃ u K,
+    0 < u ∧
+      0 < K ∧
+        ∀ (m : ℕ → ℕ),
+          ArithmeticLaw.Proportional u m →
+            (ArithmeticLaw.FamilyLaw fun n => ArithmeticLaw.residual (m n) n) ∧
+              ∃ η,
+                0 < η ∧
+                  ∀ᶠ (n : ℕ) in Filter.atTop,
+                    |ArithmeticLaw.residual (m n) n| ≤ Real.exp (-η * ArithmeticLaw.D n) ∧
+                      (ArithmeticLaw.D n ≤ η * √↑n →
+                        0 < ArithmeticLaw.residual (m n) n ∧
+                          |Real.log (ArithmeticLaw.residual (m n) n) + ArithmeticLaw.D n| ≤
+                            K *
+                              (√(ArithmeticLaw.D n) * Real.log (2 * ArithmeticLaw.D n) ^ 5 +
+                                ArithmeticLaw.D n ^ 2 / √↑n))
+A002956.ArithmeticLaw.exponential_criterion :
+  ∃ u,
+    0 < u ∧
+      ∀ (ε : ℝ),
+        0 < ε →
+          ε ≤ u →
+            ∀ (v : ℕ → ℕ),
+              Filter.Tendsto v Filter.atTop Filter.atTop →
+                ((∃ c M,
+                    0 < c ∧
+                      0 < M ∧
+                        ∀ᶠ (i : ℕ) in Filter.atTop,
+                          |ArithmeticLaw.residual ⌊ε * √↑(v i)⌋₊ (v i)| ≤ M * Real.exp (-c * √↑(v i))) ↔
+                  ∃ B,
+                    0 < B ∧
+                      ∀ᶠ (i : ℕ) in Filter.atTop,
+                        (∃ b p, b ≤ B ∧ Nat.Prime p ∧ v i = b * p) ∨
+                          ∃ b p q, b ≤ B ∧ Nat.Prime p ∧ Nat.Prime q ∧ p ≤ q ∧ b * q ≤ B ^ 2 * p ∧ v i = b * p * q)
+A002956.ArithmeticLaw.arithmetic_error_law :
+  ∃ u K,
+    0 < u ∧
+      0 < K ∧
+        ∀ (m : ℕ → ℕ),
+          ArithmeticLaw.Proportional u m →
+            (ArithmeticLaw.FamilyLaw fun n => ArithmeticLaw.residual (m n) n) ∧
+              ArithmeticLaw.Effective (fun n => ArithmeticLaw.residual (m n) n) K
+A002956.ArithmeticLaw.elementary_error_law {B : ℕ} (hB : 0 < B) :
+  ∃ u K,
+    0 < u ∧
+      0 < K ∧
+        ∀ (m : ℕ → ℕ) (h : ℕ → ℕ → ℕ),
+          ArithmeticLaw.Proportional u m →
+            (∀ᶠ (n : ℕ) in Filter.atTop, ∀ (g : ℕ), 0 < g → g ≤ m n → 0 < h n g ∧ g * h n g ≤ 3 * (B * m n)) →
+              ArithmeticLaw.FamilyLaw (ArithmeticLaw.elementResidual m h) ∧
+                ArithmeticLaw.Effective (ArithmeticLaw.elementResidual m h) K
+A002956.ArithmeticLaw.sharp_uniform_type :
+  (∀ᶠ (m : ℕ) in Filter.atTop, BddAbove (Set.range (PolarEnvelope.scaledResidual m))) ∧
+    Filter.Tendsto (fun m => √(Real.log ↑m) / ↑m * PolarEnvelope.maxError PolarEnvelope.scaledResidual m ^ (↑m)⁻¹)
+      Filter.atTop (nhds (1 / (Real.exp 1 * √(48 * (Real.pi / √6)))))
+Minimax.Design.refines (D : Minimax.Dictionary) {N : ℕ} {S : Finset ℕ} (hS : Minimax.Design.Covers N ↑S)
+  (hc : S.card ≤ Minimax.Design.cost N) {i j : ℕ}
+  (he : D.observe (↑(Minimax.Design.design N)) i = D.observe (↑(Minimax.Design.design N)) j) :
+  D.observe (↑S) i = D.observe (↑S) j
+Minimax.Design.refines_canonical_iff {N : ℕ} {S : Finset ℕ} (D : Minimax.Dictionary) (hS : Minimax.Design.Covers N ↑S)
+  (hc : S.card ≤ Minimax.Design.cost N) :
+  Function.FactorsThrough (D.observe ↑(Minimax.Design.design N)) (D.observe ↑S) ↔ S = Minimax.Design.design N
+Minimax.SameInfo.exact_design {D : Minimax.Dictionary} {p c : ℕ → ℕ → ℝ} {f : ℕ → ℝ} {s N : ℕ}
+  (h : Minimax.SameInfo D c s) (hp : AsymptoticMinimax.Scale Filter.atTop p s)
+  (hf : AsymptoticMinimax.Fits Filter.atTop p s f c) (hc : ∃ q, 0 < q ∧ Function.Periodic (c s) q)
+  (hn : ∀ n ≥ N, p s n ≠ 0) :
+  IsLeast (Minimax.tailBudget D p s f N (Minimax.Design.cost s))
+    (Joint.radius (D.observe ↑(Minimax.Design.design s)) (FiberMinimax.topResidual p c s f) N)
+Minimax.SameInfo.finite_budget_iff {D : Minimax.Dictionary} {p c : ℕ → ℕ → ℝ} {f : ℕ → ℝ} {s N b : ℕ}
+  (h : Minimax.SameInfo D c s) (hp : AsymptoticMinimax.Scale Filter.atTop p s)
+  (hf : AsymptoticMinimax.Fits Filter.atTop p s f c) (hc : ∃ q, 0 < q ∧ Function.Periodic (c s) q)
+  (hn : ∀ n ≥ N, p s n ≠ 0) : (Minimax.tailBudget D p s f N b).Nonempty ↔ Minimax.Design.cost s ≤ b
+Tilt.Law.uniform_moving {x S : ℕ → ℝ} {L : ℝ} (h : Tilt.Law x S L) (ε : ℝ) (hε : 0 < ε) :
+  ∀ᶠ (m : ℕ) in Filter.atTop,
+    ∀ (N : ℕ), 0 < N → |Tilt.scale m * Tilt.tail (Tilt.mass x S m) N ^ (↑m)⁻¹ - Tilt.curve L (Tilt.scale m * x N)| < ε
+Tilt.Law.uniform_late {x S : ℕ → ℝ} {L : ℝ} (h : Tilt.Law x S L) (ε : ℝ) (hε : 0 < ε) :
+  ∀ᶠ (m : ℕ) in Filter.atTop,
+    ∀ (N : ℕ),
+      0 < N → |Tilt.tail (Tilt.mass x S m) N ^ (Tilt.z m)⁻¹ - Real.exp (1 - x N / Tilt.w m / (Real.exp 1 * L))| < ε
+Tilt.Law.uniform_root {x S : ℕ → ℝ} {L : ℝ} {l : Filter ℕ} {E : ℕ → ℕ → ℝ} {B : ℕ → ℝ} (h : Tilt.Law x S L)
+  (hl : l ≤ Filter.atTop) (hB : ∀ᶠ (m : ℕ) in l, 0 ≤ B m)
+  (hb : Filter.Tendsto (fun m => Tilt.scale m * B m ^ (↑m)⁻¹) l (nhds 0))
+  (he : ∀ᶠ (m : ℕ) in l, ∀ (N : ℕ), 0 < N → 0 ≤ E m N ∧ |2 * E m N - Tilt.tail (Tilt.mass x S m) N| ≤ 2 * B m) (ε : ℝ)
+  (hε : 0 < ε) :
+  ∀ᶠ (m : ℕ) in l, ∀ (N : ℕ), 0 < N → |Tilt.scale m * E m N ^ (↑m)⁻¹ - Tilt.curve L (Tilt.scale m * x N)| < ε
+Tilt.Law.uniform_transfer {x S B F : ℕ → ℝ} {E : ℕ → ℕ → ℝ} {L a : ℝ} {l : Filter ℕ} (h : Tilt.Law x S L)
+  (hl : l ≤ Filter.atTop) (ha : 0 < a) (hnn : ∀ᶠ (m : ℕ) in l, 0 ≤ B m ∧ 0 ≤ F m)
+  (hb : Filter.Tendsto (fun m => B m ^ (Tilt.z m)⁻¹) l (nhds a))
+  (hf : Filter.Tendsto (fun m => F m ^ (Tilt.z m)⁻¹) l (nhds a))
+  (he : ∀ᶠ (m : ℕ) in l, ∀ (N : ℕ), 0 < N → F m ≤ E m N ∧ |2 * E m N - Tilt.tail (Tilt.mass x S m) N| ≤ 2 * B m) (ε : ℝ)
+  (hε : 0 < ε) :
+  ∀ᶠ (m : ℕ) in l,
+    ∀ (N : ℕ), 0 < N → |E m N ^ (Tilt.z m)⁻¹ - max a (Real.exp (1 - x N / Tilt.w m / (Real.exp 1 * L)))| < ε
+A002956.Joint.budget_minimax (b : ℕ) {N : ℕ} (hN : 0 < N) :
+  IsLeast {r | ∃ S, 0 ∉ S ∧ S.card ≤ b ∧ Joint.tail S (Joint.degree b) N r} (Joint.E (Joint.degree b) N)
+A002956.Joint.feasible_degree_iff (s b : ℕ) {N : ℕ} (hN : 0 < N) :
+  (∃ r S, 0 ∉ S ∧ S.card ≤ b ∧ Joint.tail S s N r) ↔ s ≤ Joint.degree b
+A002956.Joint.raw_estimate :
+  ∃ C, 0 < C ∧ ∀ (m : ℕ), 0 < m → ∀ (N : ℕ), |2 * Joint.E m N - Joint.raw m N| ≤ (C * √↑m) ^ m
+A002956.Joint.budget_endpoint (N : ℕ) :
+  Filter.Tendsto (fun b => Joint.E (Joint.degree b) N / Joint.H (Joint.degree b)) Filter.atTop (nhds (1 / 2))
+A002956.Joint.half_uniform {u : ℝ} (hu : 0 < u) (hu' : u < Real.exp 1 * Joint.L) (ε : ℝ) (hε : 0 < ε) :
+  ∀ᶠ (s : ℕ) in Filter.atTop, ∀ (N : ℕ), Tilt.scale s * PolarEnvelope.X N ≤ u → |Joint.E s N / Joint.H s - 1 / 2| < ε
+A002956.Joint.relative_uniform {d : ℝ} (hd : d < 1 / 2) (ε : ℝ) (hε : 0 < ε) :
+  ∀ᶠ (b : ℕ) in Filter.atTop,
+    ∀ (N : ℕ),
+      0 < N →
+        Joint.loss (Joint.degree b) N ≤ d → |Joint.E (Joint.degree b) N / Joint.raw (Joint.degree b) N - 1 / 2| < ε
+A002956.Joint.sharp_budget_root :
+  Filter.Tendsto
+    (fun b => Minimax.A002956Result.sharp (Joint.degree b + 1) ^ (↑(Joint.degree b))⁻¹ / √↑(Joint.degree b))
+    Filter.atTop (nhds (24 ^ (-1 / 4)))
+A002956.Joint.floor_bound {s N : ℕ} (hc : Minimax.Design.cost s < Minimax.Design.cost (s + 1)) (hN : 0 < N) :
+  Minimax.A002956Result.sharp (s + 1) ≤ Joint.E s N ∧
+    Joint.E s N ≤
+      Minimax.A002956Result.sharp (s + 1) +
+        PolarEnvelope.maxError PolarEnvelope.scaledResidual (s + 1) / PolarEnvelope.X N
+A002956.Joint.far_floor :
+  ∃ D,
+    1 < D ∧
+      ∀ᶠ (b : ℕ) in Filter.atTop,
+        ∀ (N : ℕ),
+          D ^ Joint.degree b ≤ ↑N →
+            1 ≤ Joint.E (Joint.degree b) N / Minimax.A002956Result.sharp (Joint.degree b + 1) ∧
+              Joint.E (Joint.degree b) N / Minimax.A002956Result.sharp (Joint.degree b + 1) ≤
+                1 + (1 / 2) ^ Joint.degree b
+A002956.Joint.joint_uniform (ε : ℝ) (hε : 0 < ε) :
+  ∀ᶠ (b : ℕ) in Filter.atTop,
+    ∀ (N : ℕ),
+      0 < N →
+        |Tilt.scale (Joint.degree b) * Joint.E (Joint.degree b) N ^ (↑(Joint.degree b))⁻¹ -
+                Joint.leadingCurve (Joint.degree b) N| <
+            ε ∧
+          |Real.log (Joint.E (Joint.degree b) N) / Tilt.z (Joint.degree b) - Joint.exponent (Joint.degree b) N| < ε
+Joint.anchored_two.{u_1} {α : Type u_1} {W : ℕ → α} {f c lo hi : ℕ → ℝ} {N T : ℕ} {B : ℝ} (hr : Joint.Returns W c)
+  (hc : ∀ (n : ℕ), |c n| ≤ B)
+  (he : ∀ (n : ℕ) (v r : ℝ), (∀ (j : ℕ), W j = W n → |v - c j| ≤ 2 * r) ↔ v - lo n ≤ 2 * r ∧ hi n - v ≤ 2 * r) :
+  Joint.radius W (Joint.cap f c T) N = max (Joint.radius W c N) (sSup (Joint.liveGaps W f lo hi N T) / 2)
+Joint.liveGaps_finite.{u_1} {α : Type u_1} {W : ℕ → α} {f lo hi : ℕ → ℝ} {N T : ℕ} :
+  (Joint.liveGaps W f lo hi N T).Finite
+Joint.midrange_transfer.{u_1} {α : Type u_1} {W : ℕ → α} {z f c lo hi : ℕ → ℝ} {N T : ℕ} {A B δ : ℝ}
+  (hr : Joint.Returns W c) (hc : ∀ (n : ℕ), |c n| ≤ B)
+  (he : ∀ (n : ℕ) (v r : ℝ), (∀ (j : ℕ), W j = W n → |v - c j| ≤ 2 * r) ↔ v - lo n ≤ 2 * r ∧ hi n - v ≤ 2 * r)
+  (hz : ∀ (n : ℕ), N ≤ n → |z n| ≤ A) (hd : ∀ (n : ℕ), N ≤ n → |z n - Joint.cap f c T n| ≤ δ) (n : ℕ) (hn : N ≤ n) :
+  |z n - Joint.midrange W f lo hi N T (W n)| ≤ Joint.radius W z N + 2 * δ
+A002956.Joint.unread_endpoints {s : ℕ} (hc : Minimax.Design.cost s < Minimax.Design.cost (s + 1)) (n : ℕ) :
+  Minimax.Dictionary.Extrema (Minimax.Arithmetic.dict.observe ↑(Minimax.Design.design s))
+    (Power.C Minimax.A002956Result.rows s) n (Joint.lowerC s n) (Joint.upperC s n)
+A002956.Joint.unread_width (s n : ℕ) :
+  Joint.upperC s n - Joint.lowerC s n =
+    if Nat.Prime (s + 1) ∨ s + 1 ∣ n then 2 * Minimax.A002956Result.sharp (s + 1) else 0
+A002956.Joint.formula_eq {s : ℕ} (hj : Minimax.Design.cost s < Minimax.Design.cost (s + 1)) (N T : ℕ) (f : ℕ → ℝ) :
+  Joint.formula s N T f = Joint.radius (Joint.observe (Minimax.Design.design s)) (Joint.cap f (Joint.coeff s) T) N
+A002956.Joint.formula_empty {s N T : ℕ} (hj : Minimax.Design.cost s < Minimax.Design.cost (s + 1)) (ht : T ≤ N)
+  (f : ℕ → ℝ) : Joint.formula s N T f = Minimax.A002956Result.sharp (s + 1)
+A002956.Joint.late_deviation_rate {ρ : ℝ} (hρ : 0 < ρ) :
+  ∃ D,
+    1 < D ∧
+      ∀ᶠ (s : ℕ) in Filter.atTop,
+        ∀ (n : ℕ),
+          D ^ s ≤ ↑n →
+            |Joint.Z s n - Power.C Minimax.A002956Result.rows s n| ≤ ρ ^ s * Minimax.A002956Result.sharp (s + 1)
+A002956.Joint.explicit_late :
+  ∀ᶠ (s : ℕ) in Filter.atTop,
+    ∀ (n : ℕ),
+      s ^ (4 * s) ≤ n →
+        |Joint.Z s n - Power.C Minimax.A002956Result.rows s n| ≤ (√↑s)⁻¹ ^ s * Minimax.A002956Result.sharp (s + 1)
+A002956.Joint.stable_profile {G : ℕ → ℝ} {C : ℝ} (hc : 0 < C)
+  (h : ∀ (s : ℕ), 0 < s → ∀ (n : ℕ), 0 < n → PolarEnvelope.X n ^ s * |Power.normalized n - G n| ≤ (C * √↑s) ^ s) :
+  ∃ D,
+    0 < D ∧
+      ∀ᶠ (b : ℕ) in Filter.atTop,
+        ∀ (N : ℕ),
+          0 < N →
+            ∀ (n : ℕ),
+              N ≤ n →
+                |Joint.Z (Joint.degree b) n -
+                      Joint.cap (Joint.residualOf G (Joint.degree b)) (Joint.coeff (Joint.degree b))
+                        (Joint.finish (Joint.degree b)) n| ≤
+                  Joint.rate D (Joint.degree b) * Joint.E (Joint.degree b) N
+A002956.Joint.recovery_of {G : ℕ → ℝ} {C : ℝ} (hC : 0 < C)
+  (hg : ∀ (s : ℕ), 0 < s → ∀ (n : ℕ), 0 < n → PolarEnvelope.X n ^ s * |Power.normalized n - G n| ≤ (C * √↑s) ^ s) :
+  ∃ D,
+    0 < D ∧
+      ∀ᶠ (b : ℕ) in Filter.atTop,
+        ∀ (N : ℕ),
+          0 < N →
+            let s := Joint.degree b;
+            |Joint.modelValue G s N / Joint.E s N - 1| ≤ Joint.rate D s ∧
+              ∀ (n : ℕ),
+                N ≤ n →
+                  |Joint.Z s n - Joint.bestLast G s N (Joint.observe (Minimax.Design.design s) n)| ≤
+                    (1 + 2 * Joint.rate D s) * Joint.E s N
+A002956.Joint.rate_root (D : ℝ) : Filter.Tendsto (fun s => D * √(Real.log ↑s) / √↑s) Filter.atTop (nhds 0)
+A002956.Joint.uniform_recovery :
+  ∃ u,
+    0 < u ∧
+      ∀ (δ : ℝ),
+        0 < δ →
+          δ ≤ u →
+            ∃ D,
+              0 < D ∧
+                ∀ᶠ (b : ℕ) in Filter.atTop,
+                  ∀ (N : ℕ),
+                    0 < N →
+                      let s := Joint.degree b;
+                      |Joint.modelValue (Joint.proxy δ) s N / Joint.E s N - 1| ≤ Joint.rate D s ∧
+                        ∀ (n : ℕ),
+                          N ≤ n →
+                            |Joint.Z s n -
+                                  Joint.bestLast (Joint.proxy δ) s N (Joint.observe (Minimax.Design.design s) n)| ≤
+                              (1 + 2 * Joint.rate D s) * Joint.E s N
+A002956.Joint.shortDepth_small : Filter.Tendsto (fun s => ↑(Joint.shortDepth s) / ↑s) Filter.atTop (nhds 0)
+A002956.Joint.short_formula :
+  ∃ u,
+    0 < u ∧
+      ∀ (δ : ℝ),
+        0 < δ →
+          δ ≤ u →
+            ∀ (ρ : ℝ),
+              0 < ρ →
+                ∃ D,
+                  1 < D ∧
+                    ∀ᶠ (b : ℕ) in Filter.atTop,
+                      ∀ (N : ℕ),
+                        0 < N →
+                          ∀ (T : ℕ),
+                            D ^ Joint.degree b ≤ ↑T →
+                              |Joint.E (Joint.degree b) N - Joint.blockValue (Joint.reference δ) (Joint.degree b) N T| ≤
+                                ρ ^ Joint.degree b * Joint.E (Joint.degree b) N
+ScalarObstruction.expansion {T : ℝ} (hT : 0 < T) (s : ℕ) {n : ℕ} (hn : 0 < n) :
+  ScalarObstruction.R T 0 n - ∑ i ∈ Finset.range s, ScalarObstruction.a T i / PolarEnvelope.X n ^ i =
+    ScalarObstruction.R T s n / PolarEnvelope.X n ^ s
+ScalarObstruction.shift_info {T : ℝ} {c : ℕ → ℕ → ℝ} {s : ℕ} {D : Minimax.Dictionary} (h : Minimax.SameInfo D c s) :
+  Minimax.SameInfo D (ScalarObstruction.shifted T c) s
+ScalarObstruction.shift_profile {T : ℝ} {F : ℕ → ℝ} {c : ℕ → ℕ → ℝ} (hT : 0 < T) {S : ℕ → ℝ} {C : ℝ} (hC : 0 < C)
+  (he :
+    ∀ (s : ℕ),
+      0 < s →
+        ∀ (n : ℕ),
+          0 < n →
+            |FiberMinimax.topResidual ScalarObstruction.scale c s F n - PolarEnvelope.X n ^ s * S n| ≤ (C * √↑s) ^ s) :
+  ∃ B,
+    0 < B ∧
+      ∀ (s : ℕ),
+        0 < s →
+          ∀ (n : ℕ),
+            0 < n →
+              |FiberMinimax.topResidual ScalarObstruction.scale (ScalarObstruction.shifted T c) s
+                      (ScalarObstruction.target T F) n -
+                    PolarEnvelope.X n ^ s * S n| ≤
+                (B * √↑s) ^ s
+ScalarObstruction.shift_optimum {T : ℝ} {F : ℕ → ℝ} {c : ℕ → ℕ → ℝ} {s N : ℕ} {D : Minimax.Dictionary} (hT : 0 < T)
+  (hN : 0 < N) (h : Minimax.SameInfo D c s) (hf : AsymptoticMinimax.Fits Filter.atTop ScalarObstruction.scale s F c)
+  (hc : ∃ q, 0 < q ∧ Function.Periodic (c s) q) :
+  IsLeast (Minimax.tailBudget D ScalarObstruction.scale s (ScalarObstruction.target T F) N (Minimax.Design.cost s))
+    (Joint.radius (D.observe ↑(Minimax.Design.design s))
+      (fun n => FiberMinimax.topResidual ScalarObstruction.scale c s F n + ScalarObstruction.R T s n) N)
+ScalarObstruction.obstruction.{u_1} {T : ℝ} (hT : 0 < T) {α : Type u_1} (W : ℕ → α) (z : ℕ → ℝ)
+  (hr : ∀ (i m : ℕ), ∃ j, m ≤ j ∧ W i = W j) {B : ℝ} {s N : ℕ} (hs : 0 < s) (hN : 0 < N) (ht : 1 ≤ T)
+  (hx : PolarEnvelope.X N ≤ 2 ^ s) (hb : ∀ (n : ℕ), N ≤ n → |z n| ≤ B) :
+  (T / (8 * Real.exp 2) * √↑s) ^ s ≤ Joint.radius W z N + Joint.radius W (fun n => z n + ScalarObstruction.R T s n) N
+A002956.Joint.scalar_pair :
+  ∃ S C T,
+    0 < C ∧
+      1 ≤ T ∧
+        (∀ (n : ℕ), 0 ≤ S n) ∧
+          (∀ (s : ℕ), 0 < s → ∀ (n : ℕ), |Joint.Z s n - PolarEnvelope.X n ^ s * S n| ≤ (C * √↑s) ^ s) ∧
+            ∀ᶠ (b : ℕ) in Filter.atTop,
+              let s := Joint.degree b;
+              max (Minimax.A002956Result.sharp (s + 1)) (Joint.P S s (16 ^ s) / 2) * 2 ^ s ≤
+                Joint.radius (Joint.observe (Minimax.Design.design s))
+                  (fun n => Joint.Z s n + ScalarObstruction.R T s n) (16 ^ s)
+A002956.Joint.obstruction_for_reference :
+  ∃ u,
+    0 < u ∧
+      ∀ (δ : ℝ),
+        0 < δ →
+          δ ≤ u →
+            ∃ t,
+              1 ≤ t ∧
+                ∀ᶠ (b : ℕ) in Filter.atTop,
+                  let s := Joint.degree b;
+                  let N := 16 ^ s;
+                  let W := Joint.observe (Minimax.Design.design s);
+                  let r := Joint.radius W (fun n => Joint.Z s n + ScalarObstruction.R t s n) N;
+                  IsLeast
+                      (Minimax.tailBudget Minimax.Arithmetic.dict Minimax.A002956Result.scales s
+                        (ScalarObstruction.target t Power.normalized) N b)
+                      r ∧
+                    Joint.radius W (ScalarObstruction.shifted t Joint.coeff s) N = Minimax.A002956Result.sharp (s + 1) ∧
+                      max (Joint.E s N) (Joint.P (Joint.reference δ) s N / 2) * 2 ^ s ≤ r

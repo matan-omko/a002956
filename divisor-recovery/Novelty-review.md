@@ -1,14 +1,58 @@
-# Novelty review · Optimal recovery from divisor weights
+# Prior work and novelty assessment
+
+Paper II · Growing observation budgets and moving tails · 9 December 2026
+
+**Scope.** This note extends the earlier literature review to explain which claims belong to the unified manuscript. The search below concerned the arithmetic recovery problem and the two scale laws. It was not a separate exhaustive priority search for the new finite relative formula or the perturbation example.
+
+## What changed
+
+- **Theorem 3** identifies the strongest minimum observation design at a single cutoff and the exact optimum as a within-state diameter. The scalar midpoint construction is classical.
+- **Theorem 4** replaces the infinite diameter involving the actual count by explicit finite lists. The key step is the uniform comparison of the approximation error with the unknown optimum, including when the arithmetic lower bound takes over. The two recurrent endpoints follow from the specific divisor observations. The finite maximum and midpoint are elementary once the approximation has been proved.
+- **Theorems 5 and 6** describe the two scales and a transfer argument for suprema of weighted powers. These are the uniform laws from the previous version. The revised proof also gives a coefficient implementation with sublinear extra depth in equation (23).
+- **Theorem 7** gives a counterexample to any inference of the proposed two-scalar equivalent from the stated general assumptions. A perturbation of the target preserves the scalar inputs but changes optimal recovery by an exponential factor. The example does not settle the conjecture for the original count.
+
+The strongest candidate for originality is the combination of these statements for this observation model. The prior review found no direct match. The positive model and full remainder type come from Paper I. The prefix cost and the fixed-budget gap were already in the earlier Paper II.
+
+## Closest precedents
+
+| Ingredient | Prior result and relevance |
+|---|---|
+| Optimal decoding | [Novak and Woźniakowski, *Tractability of Multivariate Problems* I, §4.1, (4.6)–(4.7)](https://web.maths.unsw.edu.au/~josefdick/preprints/Novak_Wozniakowski_book_1.pdf#page=98) give the radius of information and its relation to diameter. [Krieg and Kritzer, (6)](https://arxiv.org/pdf/2311.15767#page=5) give the general inequalities. Here the answer is real, so the midpoint of the supremum and infimum attains half the diameter even when neither endpoint is attained. [Foucart, Theorem 1](https://foucart.github.io/publi/OR_Max_v4.pdf#page=4) provides another exact center-and-radius example for a different information model. |
+| Comparing designs | [Blackwell, *Equivalent Comparisons of Experiments* (1953)](https://doi.org/10.1214/aoms/1177729032) supplies the general setting for comparing information. In the deterministic case, if one design determines another, it can reproduce all its decisions. The arithmetic question is which minimum designs have this property. Equality of possible next profiles at fixed degree is an instance of [Constantinou and Dawid, Definition 2.5](https://arxiv.org/pdf/1512.00245#page=8) on variation conditional independence. That equality alone need not identify the range of the actual remainder on a finite tail. |
+| Prime-power tests | [Su and Zerbib, Theorem 18](https://arxiv.org/pdf/1710.09493#page=10) recall Gallai’s interval transversal theorem. Once each query covers two consecutive valuation thresholds, the covering count is elementary. The dictionary-specific step is excluding mixed-index shortcuts and determining how much extra information a cheapest design can carry. |
+| Arithmetic functions | [Schlage-Puchta, Schwarz and Spilker, *Uniformly-almost-even functions with prescribed values III* (2003), §1](https://ac.inf.elte.hu/Vol_022_2003/doi/317_22.pdf) study arithmetic functions determined by a gcd with a fixed modulus and uniform limits of such functions. Any finite set of the present readings depends on finitely many truncated valuations. Their question concerns existence and uniqueness of interpolants. Here each weight costs one observation and the target is a weighted uniform error on a tail. |
+| Separated scales and small remainders | [NIST DLMF §§2.1(iii)–(v)](https://dlmf.nist.gov/2.1#iii) give uniqueness, asymptotic scales and examples of functions with zero power expansion. Apply uniqueness along progressions on which every coefficient and observation is constant. [DLMF §2.11(iii)–(v)](https://dlmf.nist.gov/2.11#iii) surveys exponentially improved expansions. Classical optimal truncation concerns approximating a given function. The extra constraint here is that all coefficient decoders must use the same limited arithmetic information. |
+| Counting problem | [Pommerening, §7](https://arxiv.org/pdf/1703.03708#page=21) poses growth questions for indecomposable congruence solutions. Paper I supplies the signed remainder estimate and sharp uniform type. The earlier Paper II supplies the prefix design and fixed-order minimax law. The present revision uses both as inputs. |
+
+## Closest comparison for the cutoff calculation
+
+[Akian, Gaubert and Kolokoltsov, *Solutions of max-plus linear equations and large deviations* (2005), Theorem 5.2 and Corollary 5.4](https://arxiv.org/pdf/math/0509279#page=4) are especially relevant. They obtain closed-set upper and open-set lower bounds from convergence of generalized logarithmic transforms under regularity and tightness conditions. Their setting includes suprema as well as probability integrals. Compare also [Jiménez-Garrido, Sanz and Schindl, *Log-convex sequences and nonzero proximate orders*, Theorem 3.6](https://arxiv.org/pdf/1607.08027#page=10) on the relation between regular variation of consecutive quotients and their ratios to geometric roots.
+
+To see the overlap, write $M_s=\sup_n x_n^s S_n$ for the positive envelope, $L_s=M_s^{1/s}$ and $y_n=\log(x_n/(eL_s))$. With $L_s\sim c s/\sqrt{\log s}$, the normalized log supremum of $e^{szy_n}x_n^s S_n/M_s$ tends to $(1+z)\log(1+z)-z$ for $z>-1$, by comparison with the moment of index $(1+z)s$. The Legendre transform is $e^y-1-y$. This explains the appearance of $u e^{1-u}$ beyond the unconstrained maximum at $u=1$ when imposing $x_n\ge ueL_s$. The preprint gives a direct proof. Its discrete argument handles integer indices, accessible near-maximizers and the arithmetic tail. The transform alone gives an exponential rate. A multiplicative equivalent, a cutoff diverging in the normalized coordinate, and the transition to a lower bound forced by arithmetic readings each need separate justification.
+
+## Scope of the comparison
+
+The earlier fixed-budget result takes a limsup as the input tends to infinity. The new objective takes a supremum over all integers above a cutoff, with the observation budget and the cutoff allowed to vary together. On a fixed tail the admissible approximant must be a polynomial in the prescribed scales with coefficients determined by the readings. Allowing an unrestricted lower-order residual would permit arbitrary corrections at any finite number of inputs. Giving the decoder the numerical scale itself would reveal the integer.
+
+The general Laplace principle for maxitive integrals in [Kupper and Zapata (2021)](https://arxiv.org/abs/2103.15102) provides further context for suprema. In the present proof one also changes the order from $s$ to approximately $as\log s$. This turns a cutoff escaping the first rescaling into a bounded one at a higher moment. A fixed-scale rate function by itself would not justify substituting a diverging argument into a pointwise limit.
+
+The finite formula gives uniform relative accuracy by retaining the individual observation states. A closed scalar description of the exact onset of the arithmetic floor for the unperturbed count remains open.
+
+## Search scope
+
+We searched public mathematical literature and arXiv full-text results for combinations of divisor weights, prime-power and divisibility queries, gcd and uniformly almost-even arithmetic functions, information radius and diameter, periodic coefficient recovery, minimax asymptotic series, least-term truncation, exponentially improved remainders, max-plus large deviations, regular variation of log-convex sequences and minimal zero-sum counts. We checked the sources above against the specific arguments. No matching prior theorem surfaced. This is a targeted priority assessment, with no exhaustive MathSciNet or zbMATH review. It cannot establish priority or exclude unpublished work.
+
+## Earlier review of the five-page version
 
 Matan Sokolovsky · Paper II · 8 December 2026
 
-## Editorial judgment
+### Editorial judgment
 
 The strongest case for a separate paper is the pair of exact characterizations in Theorems 3 and 4. One determines when a single fiber controls the worst error for **every** observation compatible with gcd. The other identifies **all** contractive unital multipliers on the divisor-weight span, independently of its peak and tail values. Theorem 1 and the A002956 calculation provide a concrete reason to study this family.
 
 The search did not locate a prior statement of these precise characterizations for the present model. Several parts are short consequences of classical results. In particular, there is an alternative derivation of the multiplier theorem from the theory of cones once the one-prime case is known. I would circulate the draft for specialist feedback before making a priority claim or predicting journal acceptance. The Lean checks establish the stated mathematics. They cannot determine novelty.
 
-## What is stronger than in the first draft of Paper II?
+### What is stronger than in the first draft of Paper II?
 
 | Question | Previous draft | Revised paper |
 |---|---|---|
@@ -19,7 +63,7 @@ The search did not locate a prior statement of these precise characterizations f
 | Which diagonal maps are contractive? | Deletion of selected coordinates. | All real multipliers fixing the constant, equivalently local probability mixtures or positive semidefinite lcm kernels. The deletion result follows by restricting to zero-one symbols. |
 | Which older conclusions survive? | Sharp linear recovery, consecutive formulas and six readings. | All three survive with the same constants. The six-reading exponent was already proved in the first draft of Paper II. |
 
-## 1. Arithmetic observations and optimal design
+### 1. Arithmetic observations and optimal design
 
 **Classical combinatorics.** For test \(p^j\mid n\), the admissible pure query exponents form an interval \([\max(1,j-1),j]\). Gallai’s interval transversal theorem identifies the minimum number of hitting points with the maximum disjoint packing. See [Su and Zerbib, Theorem 18](https://arxiv.org/pdf/1710.09493#page=10). The path version, its greedy algorithm, and thresholding by error tolerances are elementary. The arithmetic reduction needs the witnesses \(p^{j-1},p^j\). Every observation with another prime factor vanishes on both. This explains why a very large mixed index cannot bypass the interval constraints.
 
@@ -27,7 +71,7 @@ The search did not locate a prior statement of these precise characterizations f
 
 **Restrictions matter.** Query sets are fixed before observing the input, with no cap on the index size. Querying 27 to recover information through row 10 is permitted. Nesting is a statement about successive full prefixes. For a single target \(w_{p^2}\), the unique one-query solution uses \(p^2\). When the requested set becomes \(w_p,w_{p^2},w_{p^3}\), the unique two-query solution uses \(p,p^3\). This follows directly from the two-test rule and shows why arbitrary target arrival orders require care. The cost and error conclusions do not address adaptive queries, finite precision or bit complexity.
 
-## 2. Which fiber carries the worst error?
+### 2. Which fiber carries the worst error?
 
 **Known ingredients.** The radius and diameter inequalities are standard in information-based complexity, for example [Krieg and Kritzer, equation (6)](https://arxiv.org/pdf/2311.15767#page=5). For bounded scalar targets, a midpoint attains half the oscillation on each fiber. The reduction to a distinguished zero fiber is classical in a different setting, linear problems with linear nonadaptive information. See [Novak and Woźniakowski, volume 1, Lemma 4.3](https://web.maths.unsw.edu.au/~josefdick/preprints/Novak_Wozniakowski_book_1.pdf#page=116). Monotone subadditive losses vanishing at the empty set are standard submeasures, as in [Fremlin, Measure Theory, §392](https://www1.essex.ac.uk/maths/people/fremlin/chap39.pdf).
 
@@ -35,7 +79,7 @@ The search did not locate a prior statement of these precise characterizations f
 
 **Arithmetic decoding.** [Tao, Lemma 2.1 and Remark 2.3](https://doi.org/10.1007/s44007-024-00115-z) explicitly identifies equality of Euler ratios with equality of prime supports. [Tóth and Haukkanen, §2.3](https://arxiv.org/pdf/1009.5281#page=3) describe the classical space of functions of a gcd. The lcm of satisfied tests is the least representative of its class, the familiar interior-operator construction on a meet semilattice. Compare [Järvinen, Knowledge Representation and Rough Sets, §3.5](https://citeseerx.ist.psu.edu/document?doi=e826af34620a5cbdaa520d8826f282596ff922a3&repid=rep1&type=pdf#page=60). The latter comparison was available through indexed text. Its full PDF could not be inspected independently. Euler readings encode their divisibility tests. General products of tail ratios can collide, so the stronger statement for arbitrary targets explicitly assumes gcd compatibility of the *observations*.
 
-## 3. Linear recovery, positivity and earlier representation theorems
+### 3. Linear recovery, positivity and earlier representation theorems
 
 For a finite divisor set \(D_M\), put \(W_{x,d}=w_d(x)\) and \(Z_{a,d}=\mathbf1_{a\mid d}\). If the symbol \(u\) fixes 1, write \(u=Zr\) on this set. The comparison can be made exactly.
 
@@ -62,7 +106,7 @@ For a tensor product, the defining row-entry functionals are all products of the
 
 The centered product and the factor \(2^{-\omega(m)}\) are familiar from cube approximation, as reviewed by [Xu, introduction, p. 2](https://pages.uoregon.edu/yuan/paper/FAAT04.pdf). [Diliberto and Straus (1951)](https://msp.org/pjm/1951/1-2/pjm-v1-n2-p04-p.pdf) treat sums of functions of fewer variables. Here intermediate rows can depend on all prime coordinates. The relevant extra step is constructing a signed functional which annihilates every such row and charges every divisor. Equality then determines the residual on those divisors. The resulting necessary and sufficient support condition is the precise statement to compare with prior work. The general distance-to-a-hyperplane argument alone is classical.
 
-## Search scope and publication advice
+### Search scope and publication advice
 
 The review used indexed web sources, primary papers, and full-text arXiv searches across divisor queries, nonadaptive tests, interval piercing, deterministic conditional independence, lcm and gcd matrices, congruences, capacities, submeasures, optimal recovery, Chebyshev approximation, nonnegative matrices, tensor cones and positive multipliers. The most serious remaining overlap risk is work phrased in terms of ordered bases or incidence matrices. The search did not include a comprehensive MathSciNet or zbMATH review, private correspondence, or unpublished manuscripts.
 

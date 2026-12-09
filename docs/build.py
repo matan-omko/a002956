@@ -647,6 +647,13 @@ The six at \(2,3,5,7,8,27\) recover degrees zero through nine.
 The next degree gives a sharp relative error constant of \(b_{11,0}/20\)
 on the \(n^{-5/2}\) scale. These readings determine coefficients, while
 counting the multisets exactly is a separate problem.</p>
+<p>Given a budget of divisor readings, one design is optimal on every tail.
+For each set of identical readings, record two explicit endpoint values and a
+finite list of approximations from Paper I. Half the largest range estimates
+the smallest possible error. The midpoint supplies the last coefficient.
+Both guarantees hold uniformly as the budget grows, including the transition
+where arithmetic information limits accuracy. Paper II gives the formula on
+page 4 and the proof on page 8.</p>
 </section>
 
 <section id="exact">
@@ -995,6 +1002,13 @@ def reproduce_html():
         ("Fixed-order parity and level sets", "EvenAll", "EvenStep.all_three"),
         ("Rounded evaluation nodes", "EvenRounded", "EvenStep.node_mass"),
         ("Linear lower bound in Paper II", "GevreyLower", "GevreyLower.linear_witness"),
+        ("Optimal observations on every tail", "Rigidity", "Joint.budget_minimax"),
+        ("The two recurrent endpoints", "Unread", "Joint.unread_endpoints"),
+        ("Finite expression for the optimum", "FiniteOptimum", "Joint.formula_eq"),
+        ("Uniform relative value and decoder", "UnifiedResult", "Joint.uniform_recovery"),
+        ("Sublinear extra coefficient depth", "CompactModel", "Joint.short_formula"),
+        ("Both cutoff scales", "Transition", "Joint.joint_uniform"),
+        ("Limits of scalar reduction", "PaperII", "Joint.obstruction_for_reference"),
         ("Coefficient growth obstruction", "GevreyLower", "GevreyLower.coefficient_obstruction"),
         ("Exact coefficient order", "Assemble", "Power.Gevrey.exact_order"),
         ("Stability of rounded sums", "AdaptiveNorm", "EvenStep.rounded_savings"),
@@ -1069,11 +1083,11 @@ and quotient soundness.</p>
 <pre><code>cd extensions/lean
 lake exe cache get
 lake env python3 verify.py -j 3</code></pre>
-<p><a href="Divisor-recovery.pdf">Paper II</a> applies the fixed-order results.
+<p><a href="Divisor-recovery.pdf">Paper II</a> builds on the results of Paper I.
 Its {link("divisor-recovery/paper/Divisor-recovery.tex", "source")} gives the full recovery
-argument. Its {link("divisor-recovery/README.md", "theorem map")} and
-{link("divisor-recovery/verification/BUILD.md", "build guide")} describe the
-separate recovery project, which imports the core counting modules. The extension links above cover the shared coefficient claims.</p>
+argument. Its proofs are in the same extension project, rows marked above.
+The {link("divisor-recovery/README.md", "theorem map")} lists every declaration and the
+{link("extensions/verification/README.md", "verification record")} gives the combined audit.</p>
 <h2>Check the data and figures</h2>
 <p>The <a href="table.html">exact counts</a> come from separate
 {link("enumeration/README.md", "enumeration programs")}.

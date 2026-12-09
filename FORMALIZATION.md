@@ -62,7 +62,7 @@ The fixed-order statement quantifies over the cutoff **before** the limit in $n$
 
 ## Paper II
 
-[Paper II](divisor-recovery/paper/Divisor-recovery.pdf) retains its own [theorem map](divisor-recovery/README.md) and [build instructions](divisor-recovery/verification/BUILD.md). Its Lean project links to the main counting sources. The two shared §5 deductions about even spacings and missing indices use the extension entries above, separately from the historical Paper II audit.
+[Paper II](divisor-recovery/paper/Divisor-recovery.pdf) is proved in the same [extension project](extensions/lean/). Its root [PaperII](extensions/lean/PaperII.lean) imports the uniform recovery theorem and the scalar counterexample; the main namespace is `A002956.Joint`. The [Paper II README](divisor-recovery/README.md) maps each theorem to its declarations, and the [verification record](extensions/verification/README.md) gives the combined audit (5,831 theorem declarations in 513 modules, axioms `propext`, `Classical.choice`, `Quot.sound`). The earlier 38-module standalone project in [divisor-recovery/lean](divisor-recovery/lean/) is kept for the five-page version.
 
 ## Where the arguments differ
 
