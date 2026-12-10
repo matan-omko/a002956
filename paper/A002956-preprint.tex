@@ -27,15 +27,15 @@
 \displaywidowpenalty=10000
 \title{\vspace{-1.8em}Counting minimal zero-sum multisets\\in cyclic groups}
 \author{Matan Sokolovsky}
-\date{8 December 2026\vspace{-0.5em}}
+\date{9 December 2026\vspace{-0.5em}}
 \newcommand{\qed}{\unskip\nobreak\hfill\penalty50\hskip1em\hbox{}\nobreak\hfill\(\square\)}
 \newcommand{\qedhere}{\qquad\square}
 \newenvironment{proof}[1][Proof]{\par\addvspace{6pt}\noindent\textit{#1.}\enspace\ignorespaces}{\qed\par\addvspace{6pt}}
 \newcommand{\la}{\lambda_0}
 \linespread{0.973}
 \begin{document}
-\setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}
-\setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 3pt}
 \setlength{\abovedisplayshortskip}{2pt plus 2pt}
 \setlength{\belowdisplayshortskip}{5pt plus 2pt minus 2pt}
 
@@ -177,6 +177,7 @@ There are constants $0<c_1<C$ such that for every $k\ge1$,
 \[
  c_1^k\sqrt{k!}\le\|C_k\|_\infty\le C^k\sqrt{k!}.
 \]
+Moreover $\liminf_{k\to\infty} k^{-1/2}\|C_k\|_\infty^{1/k}\ge 24^{-1/4}$.
 The sharp uniform remainder satisfies
 \begin{equation}\label{type}
  \lim_{m\to\infty}\frac{\sqrt{\log m}}m H_m^{1/m}
@@ -232,9 +233,38 @@ Section~\ref{sec:period} evaluates the resulting colored partition
 counts and determines the first omitted power.
 
 Section~\ref{sec:grow} controls the principal term at growing orders.
-Section~\ref{sec:polar} sums the other contributions into one
-nonnegative correction and proves Theorem~\ref{master}. The size of this correction
-gives both the arithmetic criterion and the sharp uniform limit.
+Section~\ref{sec:polar} combines the other terms into the nonnegative
+correction of Theorem~\ref{master}. Its size gives the arithmetic
+criterion and the sharp uniform limit. We conclude with a finite
+approximation to the remainder on every integer tail.
+
+\begin{table}[tbp]
+\centering
+\caption{Coefficients in \eqref{eq:sum} for $K=8$. Use a row only if
+$g\mid n$. Blanks lie beyond $d_g$.}\label{tab:nine}
+\smallskip
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$g$&$d_g$&$c_{g,0}$&$c_{g,1}$&$c_{g,2}$&$c_{g,3}$&$c_{g,4}$\\
+\midrule
+1&4&1&1&9&68&500\\
+2&3&1&1&3&15&\\
+3&3&$5/3$&1&2&12&\\
+4&2&$5/2$&1&3&&\\
+5&2&5&1&4&&\\
+6&1&$19/3$&1&&&\\
+7&1&$97/7$&1&&&\\
+8&0&$73/4$&&&&\\
+9&0&$95/3$&&&&\\
+\bottomrule
+\end{tabular}
+
+\par\smallskip\raggedright For a prime $p_0>9$ the first row alone gives
+\[
+ E_8(p_0)=(p_0-1)(p+\Delta p+9\Delta^2p+68\Delta^3p+500\Delta^4p)(p_0).
+\]
+This uses only the five partition values from $p_0$ to $p_0+4$.
+\end{table}
 
 \section{From quotient counts to differences}\label{sec:profiles}
 
@@ -610,7 +640,6 @@ Write $B_{g,d}(m)=0$ if $24m\le g$. Then $F_K(n)=\mathcal T_K(B;n)$
 with $B_g=B_{g,d_g}$. At fixed $K$ this requires only a bounded
 number of totients and elementary operations and functions.
 
-
 \begin{lemma}[Partition estimates]\label{lem:part}
 Let $\mathcal P(t)=\prod_{k\ge1}(1-e^{-kt})^{-1}$ for $t>0$
 and set $J_0(t)=\tfrac12\log(1+2/t)$.
@@ -783,7 +812,6 @@ $\mathbf h=(h_g)_{g\ge1}$ and $d_g=\lf{(m-g)/2}$ put
 Let $F^{(\mathbf h)}_{m-1}$ replace $P_g$ by the elementary Bessel truncation
 $B_{g,d_g}$ of \eqref{eq:bessel}, evaluated at each shifted argument.
 
-
 \begin{theorem}[Even spacings]\label{even}
 For every even positive $h$, every $g\ge1$ and every $j\ge1$,
 $j!d^{(h)}_{g,j}$ is an odd integer. For fixed $m\ge1$ and any positive even spacings,
@@ -885,34 +913,6 @@ At degree ten the $g=1$ term alone supplies $\pi^5$. In each case
 transcendence and periodicity give the lower bound.
 \end{proof}
 
-\begin{table}[htbp]
-\centering
-\caption{Coefficients in \eqref{eq:sum} for $K=8$. Use a row only when
-$g\mid n$. A blank lies beyond the cutoff $d_g$.}\label{tab:nine}
-\smallskip
-\begin{tabular}{@{}rrrrrrr@{}}
-\toprule
-$g$&$d_g$&$c_{g,0}$&$c_{g,1}$&$c_{g,2}$&$c_{g,3}$&$c_{g,4}$\\
-\midrule
-1&4&1&1&9&68&500\\
-2&3&1&1&3&15&\\
-3&3&$5/3$&1&2&12&\\
-4&2&$5/2$&1&3&&\\
-5&2&5&1&4&&\\
-6&1&$19/3$&1&&&\\
-7&1&$97/7$&1&&&\\
-8&0&$73/4$&&&&\\
-9&0&$95/3$&&&&\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-
-For example, for a prime $p_0>9$ the sum reduces to the first row,
-\[
- E_8(p_0)=(p_0-1)(p+\Delta p+9\Delta^2p+68\Delta^3p+500\Delta^4p)(p_0).
-\]
-This uses only the five partition values from $p_0$ to $p_0+4$.
 \section{Approximation at growing orders}\label{sec:grow}
 \begin{theorem}[Growing orders]\label{grow}
 For growing $m$ choose the smallest even step at least $m/g$ in each row,
@@ -1054,9 +1054,11 @@ Here $\omega(l)$ counts distinct prime factors. Since the coefficient of $w_l$ i
 \]
 The last inequality uses $N_l\ge1$,
 $2^{\omega(l)}\ph(l)\le l^2\le4^k$, $k!\le l^k$ and $4\cdot24^{1/4}<12$.
-The same test applies to the degree-$k$ first omitted profiles in
-the partition and elementary sums of Section~\ref{sec:period}. It gives the
-coefficient assertion of Theorem~\ref{main} in every degree.
+Taking $k$th roots in the first bound gives the stated lower limit
+since $l=k+1$ and $N_l\ge1$. This test also applies to the first
+omitted profiles of Section~\ref{sec:period}. Its value is the exact
+distance of $C_k$ from the linear span of the earlier rows
+\cite[Sharp linear error]{recovery}.
 
 \subsection{Newton interpolation at a growing depth}
 For $B=Q,Q^0,Q^+$, all real $v\ge q/2$ and $g\le m_0$, we have
@@ -1392,27 +1394,77 @@ then $R^2/g$ to the nearest integers costs $O(\log m)$ by the derivatives
 of the objective, and positivity gives the lower bound. Substitution
 proves \eqref{refinedtype}. As $z\sim\log m$, Theorem~\ref{main} follows.
 
+\subsection{A finite approximation to the remainder}
+Put $Y_n=n^{1/4}$, $Z_m(n)=Y_n^m r_m(n)$ and
+$H_m(N)=\sup_{n\ge N}|Z_m(n)|$, so $H_m(1)=H_m$.
+Since $Z_m=C_m+Z_{m+1}/Y_n$ and every value of $C_m$ recurs,
+\begin{equation}\label{tailbounds}
+ \|C_m\|_\infty\le H_m(N)\le \|C_m\|_\infty+H_{m+1}/Y_N .
+\end{equation}
+
+\begin{corollary}[Uniform approximation on tails]\label{tailcor}
+Suppose $G$ satisfies $Y_n^r|a(n)/M(n)-G(n)|\le(B\sqrt r)^r$
+for some $B>0$ and all positive integers $r,n$. Put
+\[
+ f_m(n)=Y_n^m\left(G(n)-\sum_{k<m}C_k(n)Y_n^{-k}\right),\qquad
+ \widehat Z_m(n)=
+ \begin{cases}
+ f_m(n)&n<m^{4m},\\
+ C_m(n)&n\ge m^{4m}.
+ \end{cases}
+\]
+For some $D>0$, all sufficiently large $m$ and every $N\ge1$,
+\begin{equation}\label{tailpoint}
+ \sup_{n\ge N}|Z_m(n)-\widehat Z_m(n)|
+ \le \bigl(D\sqrt{\log m/m}\bigr)^m H_m(N).
+\end{equation}
+\end{corollary}
+\begin{proof}
+For $n\ge m^{4m}$ the difference is at most $H_{m+1}/m^m\le48^{-m}$
+for large $m$ by \eqref{type}. For $m^3\le n<m^{4m}$ use $r=3m$
+and divide by $Y_n^{2m}$ to get a bound $(3^{3/2}B^3)^m$.
+Both suffice since \eqref{tailbounds} and Theorem~\ref{main} give
+$H_m(N)\ge(\sqrt m/48)^m$ for large $m$.
+
+For $n<m^3$, the correction in \eqref{split} is bounded and
+$Y_n^m\le m^{3m/4}$. Hence $|Z_m(n)|\ll m^{3m/4}+(C\sqrt m)^m=o(H_m)$
+by \eqref{type}. The coefficient bound in Theorem~\ref{main} covers
+the finitely many small inputs after increasing $C$.
+Thus $H_m(N)=H_m$ for $N<m^3$ and large $m$. Now $r=m$ suffices
+because $H_m^{1/m}\gg m/\sqrt{\log m}$.
+\end{proof}
+
+For example, take the full Bessel sum $G(n)=W_{m_0}(Q)$ with
+$m_0=\lf{\delta_0\sqrt n}$ for a sufficiently small fixed $\delta_0>0$.
+By \eqref{anchor} with $Q$ in place of $P$, the hypothesis follows
+by maximizing $Y^r e^{-\xi Y^2}$ at $Y^2=r/(2\xi)$ and increasing $B$
+for finitely many inputs. Since one period of $C_m$ suffices,
+\[
+ \sup_{n\ge N}|\widehat Z_m(n)|
+ =\max\bigl(\{\|C_m\|_\infty\}\cup
+             \{|f_m(n)|:N\le n<m^{4m}\}\bigr).
+\]
+By \eqref{tailpoint} this finite maximum approximates $H_m(N)$ with relative error at most
+$(D\sqrt{\log m/m})^m$. The cutoff is sufficient and can be very large.
+The companion paper~\cite{recovery} uses \eqref{tailpoint} to choose
+the next coefficient from a limited set of divisor readings.
+
 \section*{Formalization and computation}
-The \href{\repourl}{accompanying project} gives Lean~4 proofs of the
-fixed-order expansion, the even-spacing theorem and the two-sided
-coefficient bound in Theorem~\ref{main}. The formalization uses contour
-integration and adapts Zhao's proof of the transcendence of
-$\pi$~\cite{zhao}. It includes the strip construction of
-Section~\ref{sec:loc}, the stability bound for the partition sums,
-and the comparison of $F$ with $T$ for arbitrary bounded spacings.
-For $32Bm\le R$, $0<gh_g\le3Bm$, the formal proof gives the explicit
-constant $C_B=6144B(18e^{13})^B$ in the elementary estimate.
-Unit spacing also admits $C=6144\cdot72000$ for $32m\le R$.
-Lean also proves exponential localization and both comparisons at
-$m_0$, together with the size estimates and positivity of the
-secondary rows for $25\le g\le m_0$ with $g\mid n$. These give
-the fixed correction, the arithmetic error law~\eqref{loglaw},
-the factorization criterion of Corollary~\ref{gap} and the sharp
-uniform limit~\eqref{type} for the count.
+The \href{\repourl}{Lean~4 project} proves the fixed-order expansion,
+the even-spacing theorem, Theorem~\ref{main} and Corollary~\ref{tailcor}.
+It uses contour integration and adapts Zhao's proof of the transcendence
+of $\pi$~\cite{zhao}. It includes the strip construction, stability of
+the partition sums and the comparison of $F$ with $T$ for bounded spacings.
+For $32Bm\le R$ and $0<gh_g\le3Bm$ it gives $C_B=6144B(18e^{13})^B$
+in the elementary estimate. Unit spacing admits $C=6144\cdot72000$
+for $32m\le R$. Exponential localization, both comparisons at $m_0$
+and the bounds and positivity for the secondary rows ($25\le g\le m_0$,
+$g\mid n$) give the fixed correction, \eqref{loglaw}, Corollary~\ref{gap}
+and the uniform limit~\eqref{type}.
 OpenAI Codex and Anthropic Claude assisted with the research,
 formalization, computations and writing.
 
-\begin{thebibliography}{99}
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}
 \small
 \raggedright
 \bibitem{cdg} K. Cziszter, M. Domokos and A. Geroldinger,
@@ -1442,6 +1494,8 @@ Sequences, A002956}.
 \bibitem{pom} K. Pommerening,
 \href{https://arxiv.org/abs/1703.03708}{The indecomposable solutions of
 linear congruences}, arXiv:1703.03708v3 (2018).
+\bibitem{recovery} M. Sokolovsky, \emph{Optimal recovery from divisor weights},
+companion preprint (2026), \href{\repourl}{A002956 project}.
 \bibitem{zhao} Y. Zhao, \emph{The Lindemann--Weierstrass theorem},
 Mathlib, \href{https://github.com/leanprover-community/mathlib4/tree/5c8ad56960976888c5b34594e3854b60b45f7f8c/Mathlib/NumberTheory/Transcendental/Lindemann}{Lindemann modules}.
 \end{thebibliography}

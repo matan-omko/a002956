@@ -1,4 +1,4 @@
-import Fibers
+import LossIsometry
 
 /-! # Exact finite reduction of a tail radius
 
@@ -25,23 +25,9 @@ def finiteRadius (W : ℕ → α) (f c : ℕ → ℝ) (N T p : ℕ) : ℝ :=
 theorem radius_perturb (W : ℕ → α) (hz : ∀ n, N ≤ n → |z n| ≤ B)
     (he : ∀ n, N ≤ n → |z n - f n| ≤ δ) :
     |radius W z N - radius W f N| ≤ δ := by
-  have hf : ∀ n, N ≤ n → |f n| ≤ δ + B := by
-    intro n hn
-    have h := (abs_sub_le (f n) (z n) 0)
-    rw [abs_sub_comm (f n) (z n), sub_zero, sub_zero] at h
-    exact h.trans (add_le_add (he n hn) (hz n hn))
-  have hm := minimax (W := W) hz
-  have hm' := minimax (W := W) hf
-  obtain ⟨g,hg⟩ := hm.1
-  obtain ⟨g',hg'⟩ := hm'.1
-  have h₁ : radius W f N ≤ δ + radius W z N := by
-    refine hm'.2 ⟨g,fun n hn => (abs_sub_le (f n) (z n) _).trans ?_⟩
-    rw [abs_sub_comm (f n) (z n)]
-    exact add_le_add (he n hn) (hg n hn)
-  have h₂ : radius W z N ≤ δ + radius W f N :=
-    hm.2 ⟨g',fun n hn => (abs_sub_le (z n) (f n) _).trans
-      (add_le_add (he n hn) (hg' n hn))⟩
-  exact abs_sub_le_iff.mpr ⟨by linarith,by linarith⟩
+  have hf := bounded_of_close hz he
+  exact (radius_sub_le_discrepancy W hz hf).trans
+    ((stateDiscrepancy_le_iff W hz hf).mpr fun _ hy => endpoints_perturb hz hy he)
 
 private theorem reduce_mod {v : ℕ → α} (hv : Function.Periodic v p)
     {k n : ℕ} (hk : k ≤ n) : v n = v (k + (n-k) % p) := by

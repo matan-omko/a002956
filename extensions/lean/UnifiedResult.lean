@@ -1,7 +1,7 @@
 import JointResult
 import CompactModel
 import StableModel
-import Midrange
+import IntervalLaw
 
 /-! # Uniform relative recovery from one finite list per observation -/
 namespace A002956.Joint
@@ -26,7 +26,7 @@ theorem rate_root (D : ℝ) :
     rw [Real.sqrt_div (log_natCast_nonneg _),← mul_div_assoc])
 
 /-- One and the same finite list gives the optimal value to relative
-accuracy rate D s, and a final coefficient to twice that accuracy. -/
+accuracy rate D s, and a final coefficient to the same accuracy. -/
 theorem recovery_of {G : ℕ → ℝ} {C : ℝ} (hC : 0 < C)
     (hg : ∀ s : ℕ, 0 < s → ∀ n : ℕ, 0 < n →
       X n ^ s * |Power.normalized n - G n| ≤ (C * √(s:ℝ))^s) :
@@ -35,7 +35,7 @@ theorem recovery_of {G : ℕ → ℝ} {C : ℝ} (hC : 0 < C)
         |modelValue G s N / E s N - 1| ≤ rate D s ∧
         ∀ n : ℕ, N ≤ n →
           |Z s n - bestLast G s N (observe (Design.design s) n)| ≤
-            (1 + 2 * rate D s) * E s N := by
+            (1 + rate D s) * E s N := by
   obtain ⟨D,hD,hD'⟩ := stable_profile hC hg
   refine ⟨D,hD,?_⟩
   filter_upwards [hD'] with b hb N hN
@@ -55,7 +55,7 @@ theorem recovery_of {G : ℕ → ℝ} {C : ℝ} (hC : 0 < C)
         |v - coeff s j| ≤ 2*r) ↔ v - lowerC s i ≤ 2*r ∧ upperC s i - v ≤ 2*r :=
       fun _ v r => unread_iff hj v r
     intro n hn
-    rw [add_mul, one_mul, mul_assoc]
+    rw [add_mul, one_mul]
     exact _root_.Joint.midrange_transfer (profile_returns (Design.design_pos s) s)
       hB hh (fun i _ => hA i) (hb N hN) n hn
 
@@ -66,7 +66,7 @@ theorem uniform_recovery :
         |modelValue (proxy δ) s N / E s N - 1| ≤ rate D s ∧
         ∀ n : ℕ, N ≤ n →
           |Z s n - bestLast (proxy δ) s N (observe (Design.design s) n)| ≤
-            (1 + 2 * rate D s) * E s N := by
+            (1 + rate D s) * E s N := by
   obtain ⟨u,hu,h⟩ := proxy_bounds
   refine ⟨u,hu,fun δ hd hd' => ?_⟩
   obtain ⟨C,hC,hg⟩ := h δ hd hd'

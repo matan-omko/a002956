@@ -24,7 +24,7 @@ theorem radius_le_iff (hz : ∀ n, N ≤ n → |z n| ≤ B) :
   · intro h
     exact hm.2 (fits_iff.mpr fun n m hn hm' he => (abs_le.mp (h n m hn hm' he)).2)
 
-private theorem cap_bounded (f : ℕ → ℝ) (T : ℕ) (hc : ∀ n, |c n| ≤ B) :
+theorem cap_bounded (f : ℕ → ℝ) (T : ℕ) (hc : ∀ n, |c n| ≤ B) :
     ∃ M : ℝ, ∀ n, |cap f c T n| ≤ M := by
   obtain ⟨A,hA⟩ := ((Set.finite_Iio T).image (fun n => |f n|)).bddAbove
   refine ⟨max A B,fun n => ?_⟩

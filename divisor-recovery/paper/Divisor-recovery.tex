@@ -41,13 +41,14 @@ pdfauthor={Matan Sokolovsky},pdftitle={Optimal recovery from divisor weights}}
 \maketitle
 \vspace{-1.4em}
 \begin{abstract}
-We study the best approximation to the number of minimal zero-sum
-multisets given $b$ divisor readings. We determine the highest possible
-order and a single optimal design for every integer tail. A finite list
-per observed state gives a nearly optimal decoder. The relative error
-in the predicted optimum decays faster than any geometric sequence,
-uniformly in the cutoff. Two transitions describe when arithmetic information limits
-accuracy. A perturbation shows why retaining the state can be essential.
+How well can $b$ divisor readings predict the number of minimal
+zero-sum multisets in a cyclic group? We find the highest attainable
+order and one optimal design for every integer tail. Half the largest
+range in a family of finite lists estimates the minimum error. The
+relative error of this estimate decays faster than any geometric
+sequence, uniformly in the cutoff. The lists give a nearly optimal
+rule and estimate the loss of every choice of the last coefficient.
+Two transitions explain when the best rule halves the original error.
 \end{abstract}
 
 \section{The information in a divisor weight}
@@ -190,8 +191,7 @@ separated tests have jumps strictly larger than twice that tolerance.
 \section{Minimal zero-sum multisets}
 Let $a(n)$ count nonempty multisets in $\mathbb Z/n\mathbb Z$ with
 sum zero and no proper nonempty zero-sum submultiset (OEIS A002956).
-The expansion of \cite{count} at any fixed order is as follows.
-With $x=n^{-1/4}$ and the Euler weights,
+For the Euler weights and $x=n^{-1/4}$, \cite{count} gives
 \begin{align*}
  M(n)&=\frac{\ph(n)}{4\sqrt3\,n}\exp(\pi\sqrt{2n/3}),&
  \frac{a(n)}{M(n)}&=\sum_{i=0}^s c_i(n)x^i+O_s(x^{s+1}),\\
@@ -199,15 +199,13 @@ With $x=n^{-1/4}$ and the Euler weights,
  b_{g,0}&=g^{g/2}24^{-(g-1)/4}N_g>0,
 \end{align*}
 where $N_g$ counts zero-sum-free multisets modulo $g$, including the
-empty one. Thus $c_0=1$ and each new weight has positive coefficient.
-No other nonvanishing assumption enters. Fix $i\ge1$ and positive even
-spacings. At cutoff $i-1$ the degree-$i$ error profiles of both formulas
-in \cite[\S4, Even spacings]{count} have the same level sets as $c_i$.
-Hence a set of readings recovers one of the three functions exactly
-if and only if it recovers all three.
+empty one. Thus $c_0=1$ and each new weight enters with positive
+coefficient. For $i\ge1$ and even positive spacings the two degree-$i$
+error profiles at cutoff $i-1$ in \cite[\S4]{count} have the same
+level sets as $c_i$. Any readings recovering one recover all three.
 
-Let $m$ be the $(b+1)$st prime or positive even power of a prime in
-increasing order. Since $a/M\to1$, Theorem~\ref{intrinsic} and
+Let $m$ be entry $b+1$ in the ordered list of primes and positive
+even powers of primes. Since $a/M\to1$, Theorem~\ref{intrinsic} and
 \eqref{gap} give, for the competitors of \eqref{series} through $s=m-1$,
 \begin{equation}\label{application}
  \min_{|S|\le b,\,U}\limsup_{n\to\infty}
@@ -223,127 +221,136 @@ the sharp relative error constant $b_{11,0}/20$ at scale $n^{-5/2}$.
 
 
 \subsection*{An exact optimum on every tail}
-Write $F=a/M$, $Y_n=n^{1/4}$ and fix $N\ge1$. We now require an
-exact polynomial in $Y_n^{-1}$. Only its evaluation uses $Y_n$.
-Each $f_i$ is any real function of the same readings, chosen for the given
-budget and tail. An arbitrary $o(Y_n^{-s})$ correction would allow
-changes at every finite set of inputs. Define
+Fix $N\ge1$, $F=a/M$ and $Y_n=n^{1/4}$. We require an exact
+polynomial, since an $o(Y_n^{-s})$ term could absorb arbitrary changes
+on a finite set. Each coefficient may depend on $b,N$ and the same
+readings. Only evaluation of the powers uses $Y_n$. Put
 \begin{align}
  Z_s(n)&=Y_n^s\left(F(n)-\sum_{i<s}c_i(n)Y_n^{-i}\right),
  &H_s(N)&=\sup_{n\ge N}|Z_s(n)|,\qquad H_s=H_s(1),\nonumber\\
- \mathcal E_b(N)&=\min_{\substack{|S|\le b\\ f_0,\ldots,f_s}}
- \sup_{n\ge N}Y_n^s\left|F(n)-\sum_{i=0}^s f_i(W_S(n))Y_n^{-i}\right|.
+ \mathcal E_b(N)&=\min_{\substack{|S|\le b\\ u_0,\ldots,u_s}}
+ \sup_{n\ge N}Y_n^s\left|F(n)-\sum_{i=0}^s u_i(W_S(n))Y_n^{-i}\right|.
  \label{tailobj}
 \end{align}
 Here $s=m-1$ as above. The error is measured in units of $M(n)Y_n^{-s}$.
 
 \begin{theorem}[Optimal observations]\label{tail}
-The largest degree with finite scaled error is $s$. At this degree
+The largest degree with finite scaled error is $s$.
+Among minimum designs recovering $X_s$, only $S_s$ determines the
+readings of every other such design. With $W=W_{S_s}$,
 \[
- 2\mathcal E_b(N)=
- \sup_{\substack{n,n'\ge N\\ W_{S_s}(n)=W_{S_s}(n')}}
- |Z_s(n)-Z_s(n')|.
+ 2\mathcal E_b(N)=\sup\{|Z_s(n)-Z_s(n')|:n,n'\ge N,\ W(n)=W(n')\}.
 \]
-Among minimum designs recovering $X_s$, the design $S_s$ of
-\eqref{cost} is the unique one that determines the readings of all others.
 \end{theorem}
 \begin{proof}
-The progression argument of Theorem~\ref{intrinsic} forces agreement
-at every lower degree. Thus at degree $r$ the required budget is
-$C(r)$, since the scaled residual is bounded. At $r=s$ equality in
-the counting bound forces a prime and one choice in each required pair
-on each chain. The odd choices in $S_s$ determine every possible even
-choice, since those rows belong to $X_s$. Conversely, if a rival can
-read all of $S_s$ but omits $p^{2j+1}$, it must read $p^{2j+2}$ to
-settle test $2j+2$. This excludes $p^{2j+3}$ and forces an infinite
-chain, a contradiction. Hence $S_s$ can simulate every feasible rival.
-Take the midpoint of the supremum and infimum of $Z_s$ on each
-nonempty tail fiber as $f_s$.
+The progression argument in Theorem~\ref{intrinsic} forces all lower
+coefficients. Thus degree $r$ has minimum cost $C(r)$. At $r=s$ equality
+forces the prime and one choice per required pair on each chain. The odd choices in $S_s$
+determine every competing even choice, since the latter belongs to
+$X_s$. A rival determining $S_s$ but omitting $p^{2j+1}$ must read
+$p^{2j+2}$ for test $2j+2$. This excludes $p^{2j+3}$ and forces an
+infinite chain. Thus $S_s$ suffices. Predicting the midpoint of the
+range on each state gives the asserted half-diameter.
 \end{proof}
 
+For any bounded $z$ let $I_y(z)$ be the closed interval from the
+infimum to the supremum on $n\ge N$ with $W(n)=y$. Use only realized
+states. With midpoint $\mu_y$ and radius $r_y$, the two endpoints give
+\[
+ L_z(d):=\sup_{n\ge N}|z(n)-d(W(n))|=\max_y(r_y+|\mu_y-d(y)|).
+\]
+For $z=Z_s$, Paper~I gives the unadjusted error $H_s(N)=L_z(0)$.
+Here $\mathcal E_b(N)=\min_d L_z(d)=\max_y r_y$.
 
 \newpage
 \section{A finite formula for every tail}\label{sec:main}
-Theorem~\ref{tail} still calls for the unknown count on infinitely many
-inputs. We replace it by a finite list in each observed state. The two
-entries that account for arbitrarily late inputs have a simple form.
-
-Let $W=W_{S_s}$, $m=s+1$, $d=b_{m,0}$, and let $K_s$ denote the
-right side of \eqref{application}. Given readings $y=W(n)$, put
-$h_y=c_s(n)-d\,w_m(n)$. All the rows in $h_y$ are known. The smallest
-and largest possible $c_s$ in this state are the endpoints of
+To replace the infinite supremum in Theorem~\ref{tail}, first
+find the range of $c_s$. Write $\beta=b_{m,0}$ and let $K_s$ denote
+the right side of \eqref{application}. The readings $y=W(n)$ determine
+$h_y=c_s(n)-\beta w_m(n)$. The smallest and largest values of $c_s$
+in this state are the endpoints of
 \begin{equation}\label{ends}
- [\ell_y,u_y]=h_y+d\cdot
+ [\ell_y,u_y]=h_y+\beta\cdot
  \begin{cases}
  [0,1/\ph(m)] & m\ \text{prime},\\
  [1/m,1/\ph(m)] & m\ \text{composite},\ m\mid n,\\
  [0,0] & m\ \text{composite},\ m\nmid n .
  \end{cases}
 \end{equation}
-Indeed in the composite case the preceding prime-power row already
-tests $m\mid n$. Varying the valuation above that test realizes both
-extremes by \eqref{range}. In the prime case the whole new chain is
-free. Thus $u_y-\ell_y$ equals either $2K_s$ or zero.
-
-For a numerical profile $f$ and an integer $T$ form the lists and radius
+Indeed, if $m$ is composite the preceding prime-power row already
+tests $m\mid n$. If $m$ is prime its whole chain is free.
+In either case \eqref{range} gives both extremes. For a real
+profile $f$ and integer cutoff $T$, form the lists
 \begin{align}
  \mathcal L_y(f;N,T)&=\{\ell_y,u_y\}\cup
        \{f(n):N\le n<T,\ W(n)=y\},\label{lists}\\
  \mathcal R_s(f;N,T)&=\tfrac12\max_y\operatorname{diam}\mathcal L_y(f;N,T).
  \label{finite}
 \end{align}
-Only states occurring in the finite interval need to be processed.
-Initialize the answer at $K_s$, and for each observed state keep the
-minimum and maximum, including its two endpoints. At $N\ge T$ the
-answer is exactly $K_s$.
+The widths $u_y-\ell_y$ are either zero or $2K_s$. To compute
+\eqref{finite}, start at $K_s$ and update only the states seen for
+$N\le n<T$. Thus $\mathcal R_s(f;N,T)=K_s$ for $N\ge T$.
+
+\paragraph{Interval lemma.}
+For two bounded responses with the same observation map,
+\[
+ \sup_d|L_z(d)-L_{z'}(d)|=\max_y d_{\mathrm H}(I_y(z),I_y(z'))
+ =\max_y\bigl(|\mu_y-\mu'_y|+|r_y-r'_y|\bigr).
+\]
+\begin{proof}
+The Hausdorff distance between intervals is the larger endpoint
+displacement, equal to the displayed sum by
+$\max(|u+v|,|u-v|)=|u|+|v|$. This bounds the change in every loss.
+Conversely, let $|z|,|z'|\le B$. Predict zero off $y$ and $\pm2B$
+there. For $I_y(z)=[a,b]$ the losses are $2B-a$ and $2B+b$, since
+other states cost at most $B$. The same tests for $z'$ recover both
+endpoint differences.
+\end{proof}
 
 \begin{theorem}[Uniform recovery]\label{master}
-Choose one function $G$ satisfying, for some $C>0$ and all positive $r,n$,
+Fix a function $G$ satisfying, for some $C>0$ and all integers $r,n\ge1$,
 \begin{equation}\label{mom}
  Y_n^r|F(n)-G(n)|\le(C\sqrt r)^r .
 \end{equation}
-Put $T_s=s^{4s}$ and
-$f_s(n)=Y_n^s(G(n)-\sum_{i<s}c_i(n)Y_n^{-i})$.
-There is a constant $D>0$ such that for all sufficiently large budgets
-and \emph{every} $N\ge1$,
+Use $T_s=s^{4s}$ and $f_s(n)=Y_n^s(G(n)-\sum_{i<s}c_i(n)Y_n^{-i})$
+in \eqref{lists}. Let $\widehat I_y$ span the list for each state,
+including those with no samples. Write $\widehat L$ for the loss
+computed from these intervals. For some $D>0$, all
+sufficiently large budgets and \emph{every} $N\ge1$,
 \begin{equation}\label{relative}
- \boxed{\displaystyle
- \left|\frac{\mathcal R_s(f_s;N,T_s)}{\mathcal E_b(N)}-1\right|
- \le \eta_s,\qquad
- \eta_s=\left(D\sqrt{\frac{\log s}{s}}\right)^s .}
+ \boxed{\begin{gathered}
+ \displaystyle\left|\frac{\mathcal R_s(f_s;N,T_s)}{\mathcal E_b(N)}-1\right|
+ \le\eta_s,\qquad
+ \eta_s=\left(D\sqrt{\frac{\log s}{s}}\right)^s,\\[3pt]
+ \displaystyle\sup_d |L_{Z_s}(d)-\widehat L(d)|
+ =\max_y d_{\mathrm H}(I_y(Z_s),\widehat I_y)
+ \le\eta_s\mathcal E_b(N).
+ \end{gathered}}
 \end{equation}
-Using the midpoint of each list as the final coefficient, with the
-known prefix unchanged, gives scaled error at most
-$(1+2\eta_s)\mathcal E_b(N)$.
+The rule using $c_0,\ldots,c_{s-1}$ and then the list midpoint
+has loss at most $(1+\eta_s)\mathcal E_b(N)$.
 \end{theorem}
 
 \paragraph{One choice for all budgets.}
-Take $G$ to be the normalized positive Bessel sum of \cite{count}
-at depth $\lfloor\delta\sqrt n\rfloor$, for any sufficiently small
-fixed $\delta>0$. It includes the principal term and the secondary
-terms. Its eventual error is at most $\exp(-\xi\sqrt n)$ for some
-$\xi>0$. Maximizing $Y^r\exp(-\xi Y^2)$ at $Y^2=r/(2\xi)$ proves
-\eqref{mom} after enlarging $C$ for finitely many inputs.
-The sum uses the divisors $g\mid n$ through the chosen depth, the
-saddles $0\le 24j<g$, and the retained defects of \cite{count}.
-It avoids evaluating $a(n)$.
+Use the normalized Bessel sum $G$ of \cite[Corollary~6.4]{count} at
+depth $\lfloor\delta\sqrt n\rfloor$ for fixed sufficiently small
+$\delta>0$. It retains the principal and secondary saddles $0\le24j<g$
+for divisors $g\mid n$ up to this depth. Its error is eventually at most
+$\exp(-\xi\sqrt n)$ for some $\xi>0$, giving \eqref{mom} by maximizing
+$Y^r e^{-\xi Y^2}$. The lists require no evaluation of $a(n)$.
 
-\paragraph{What the maximum retains.}
-For each state, start with the width $u_y-\ell_y$. A finite sample
-can enlarge this width upwards or downwards. The two enlargements
-add only when they occur in the same state. For instance, at budget
-six the initial interval in every state has width $b_{11,0}/10$.
-A sample above its upper endpoint increases that width by exactly
-its overshoot, provided no sample lies below the lower endpoint.
-The lists record both effects without a search over coefficient maps.
+\paragraph{Six readings.}
+At budget six the initial width in every state is
+$b_{11,0}/10$. Suppose the largest sample in one state exceeds $u_y$
+by $u$ and the smallest falls below $\ell_y$ by $v$. The radius for
+that state is then $b_{11,0}/20+(u+v)/2$.
+Excursions in different states cannot be added.
 
 \newpage
 \section{Two transitions as the budget grows}
-The finite formula retains all arithmetic variation. To see the two scales more directly, return to Theorem~\ref{tail}. Even after removing
-any finite set of inputs, the extreme values of the first unread
-coefficient recur. Thus $K_s$ is a lower bound for the error on every
-tail. The size of the discarded part of the expansion need not be
-comparable with this bound when $s$ grows. Put
+The extremes of the first unread coefficient recur on every tail.
+They force an error of at least $K_s$. The discarded part of the
+expansion can be much larger when $s$ grows. Put
 \[
  \lambda=\pi/\sqrt6,\quad A=(48\lambda)^{-1/2},\quad L=A/e,\quad
  q_s=\frac{\sqrt{\log s}}s,\quad
@@ -374,9 +381,9 @@ sufficiently large $b$ and all $N\ge D^s$,
 For example, at $Y_N\sim 2As/\sqrt{\log s}$ the root in
 \eqref{first} has fallen to $2/e$ of its initial value. Yet the
 decoder still halves the error on that tail. The logarithmic exponent
-only reaches $1/2$ at $Y_N\sim As\sqrt{\log s}/2$. Equation
-\eqref{second} does not determine the ratio to $K_s$ there.
-Equation \eqref{relative} retains relative accuracy there. The sufficient cutoff in \eqref{far} need not be optimal.
+only reaches $1/2$ at $Y_N\sim As\sqrt{\log s}/2$. At that scale \eqref{second}
+leaves the ratio to $K_s$ undetermined, while \eqref{relative}
+still gives relative accuracy. The cutoff in \eqref{far} need not be optimal.
 
 \paragraph{A fixed starting point.}
 In particular, for every fixed $N$ (including $N=1$),
@@ -399,11 +406,16 @@ and a constant $C$, for $s,n\ge1$,
 \end{equation}
 One may replace a negative correction at finitely many initial indices
 by zero, increasing $C$. Write $P_s(N)=\sup_{n\ge N}Y_n^sR_n$.
-The diameter in Theorem~\ref{tail} is at most $H_s(N)+G_s$, since
-$Z_s\ge-G_s$. For its reverse bound, every $n$ has arbitrarily late
-copies of its readings and of $c_s(n)$ along a common progression.
-There $Z_s$ tends to $c_s(n)$, giving diameter at least
-$|Z_s(n)|-G_s$. Consequently
+On a fixed state $y$ let $P_{s,y}$ be the same supremum restricted
+to $W(n)=y$. Then for any finite set of readings,
+\[
+ d_{\mathrm H}(I_y(Z_s),[0,P_{s,y}])\le G_s.
+\]
+Indeed \eqref{input} bounds the upper endpoint and gives $Z_s\ge-G_s$.
+A common progression repeats both the readings and $c_s(n)$, so the
+lower endpoint is at most $c_s(n)\le G_s$. In a state containing $n$
+the diameter is therefore at least $|Z_s(n)|-G_s$ and at most
+$H_s(N)+G_s$. For the optimal readings this gives
 \begin{equation}\label{bridge}
  |2\mathcal E_b(N)-H_s(N)|\le G_s,\qquad
  |2\mathcal E_b(N)-P_s(N)|\le2G_s .
@@ -516,10 +528,13 @@ Apply Theorem~\ref{transfer} to \eqref{bridge} with $F_s=K_s$ and
 $B_s=G_s$. This gives \eqref{first} and, on taking logarithms,
 \eqref{second}, since the limiting profile is bounded away from zero.
 The unchanged supremum below the first transition gives \eqref{early}.
-For $V\le1/2-\delta$, \eqref{second} gives
-$\mathcal E_b(N)\ge s^{(1/2+\delta/2)s}$ for all large $b$.
-Thus $G_s=o(\mathcal E_b(N))$ uniformly there, and the first inequality
-of \eqref{bridge} proves \eqref{half}.
+For $V\le1/2-\delta$ and any fixed $0<\alpha<\delta$, \eqref{second}
+gives $G_s/\mathcal E_b(N)\le s^{-\alpha s}$ eventually. This proves
+\eqref{half} by \eqref{bridge}. It also explains the factor of two.
+In every state attaining the maximum radius, the endpoints and midpoint
+divided by $\mathcal E_b(N)$ are within $s^{-\alpha s}$ of $0,2,1$,
+respectively. Indeed the lower endpoint has modulus at most $G_s$
+and the width is exactly $2\mathcal E_b(N)$.
 
 Finally, the corrected expansion at order $s+1$ gives
 \[
@@ -532,9 +547,13 @@ $K_s\ge(\sqrt{s}/48)^s$ for large $s$. If $Y_N\ge D^{s/4}$,
 the first term divided by $K_s$ decays faster than any geometric
 sequence. The second ratio is bounded by
 $O(\sqrt s)(48C/D^{1/4})^s$. Choose $D$ so that $48C/D^{1/4}<1/2$.
-Using the optimal decoder for $c_s$ again proves \eqref{far}.
-More generally, for each $\rho>0$ increasing $D$ makes the pointwise
-bound $|Z_s(n)-c_s(n)|\le\rho^sK_s$ valid for $n\ge D^s$.
+This gives \eqref{far}. For any $\rho>0$ increasing $D$ bounds
+$|Z_s(n)-c_s(n)|$ by $\rho^sK_s$ for $n\ge D^s$. Thus for $N\ge D^s$,
+\[
+ [\ell_y,u_y]\subseteq I_y(Z_s)\subseteq
+ [\ell_y-\rho^sK_s,u_y+\rho^sK_s]
+\]
+by recurrence and the pointwise bound, even when $\ell_y=u_y$.
 \end{proof}
 
 \paragraph{Scope of the reduction.}
@@ -548,46 +567,53 @@ of $X_s$. The progression argument again forces their recovery, and
 $Z_s=c_s+o(1)$ is bounded there. Design comparison and the midpoint
 complete the proof. No triangular representation is needed.
 
-The budget counts exact arithmetic readings. Neither the size of
-their indices nor the computational cost of a midpoint is charged.
-In particular, the diameter formula need not supply an efficient
-algorithm for computing the optimal coefficients. The next argument makes the dependence on the finite interval explicit.
+The budget counts readings. It does not charge for their indices
+or for computing the coefficient maps.
 
 \newpage
 \section{Why the finite formula works}
 \begin{proof}[Proof of Theorem~\ref{master}]
-For a fixed observation map write $r(z)$ for half the largest
-within-state oscillation on $n\ge N$. The triangle inequality gives
-\[
- |r(z)-r(z')|\le\sup_{n\ge N}|z(n)-z'(n)|.
-\]
-If $z'$ equals $f_s$ before $T_s$ and $c_s$ thereafter, then
-$r(z')=\mathcal R_s(f_s;N,T_s)$. Indeed, the observations and $c_s$
-are jointly periodic, so both endpoints in \eqref{ends} occur after
-every cutoff. The midpoint of \eqref{lists} attains this radius.
-It remains to bound $|Z_s-z'|$ in units of $\mathcal E_b(N)$.
+Set $\widehat Z_s=f_s$ for $n<T_s$ and $\widehat Z_s=c_s$ thereafter.
+The readings and $c_s$ are jointly periodic, so each endpoint in
+\eqref{ends} recurs beyond any cutoff. Hence
+$I_y(\widehat Z_s)=\widehat I_y$ and $\min_d\widehat L(d)=\mathcal R_s(f_s;N,T_s)$.
 
-\emph{Before the cutoff.} If $N\le s^3$, \eqref{early} and \eqref{input}
-give $\mathcal E_b(N)^{1/s}\ge c s/\sqrt{\log s}$ for some $c>0$.
-Apply \eqref{mom} at $r=s$. Otherwise $Y_n\ge s^{3/4}$ on the entire
-tail. Apply the same bound at $r=3s$ to obtain
+For any $G$ satisfying \eqref{mom}, Corollary~6.4 of \cite{count}
+with order $s$ gives, for some $D_0>0$ and uniformly in $N$,
 \[
- |Z_s(n)-f_s(n)|\le\frac{(C\sqrt{3s})^{3s}}{Y_n^{2s}}
-      \le (3^{3/2}C^3)^s .
+ \sup_{n\ge N}|Z_s(n)-\widehat Z_s(n)|
+ \le \left(D_0\sqrt{\frac{\log s}{s}}\right)^s H_s(N).
 \]
-Now $\mathcal E_b(N)\ge K_s\ge(\sqrt{s}/48)^s$ suffices. In either
-case the discrepancy is at most $\eta_s\mathcal E_b(N)$.
-
-\emph{After the cutoff.} Here $Y_n\ge s^s$, and \eqref{input} implies
-$H_{s+1}\le(s/48)^s$ for all sufficiently large $s$. Consequently
+To measure this in units of the optimum, use \eqref{bridge} and
+$\mathcal E_b(N)\ge K_s\ge(\sqrt s/48)^s$ for large $s$. Then
 \[
- |Z_s(n)-c_s(n)|\le H_{s+1}/Y_n\le 48^{-s}
- \le s^{-s/2}K_s .
+ \frac{H_s(N)}{\mathcal E_b(N)}
+ \le 2+\frac{G_s}{\mathcal E_b(N)}\le 2+(48C)^s\le(2+48C)^s,
 \]
-Since $r(Z_s)=\mathcal E_b(N)$ this proves \eqref{relative}. The
-midpoint incurs at most one further copy of the discrepancy when
-applied to $Z_s$.
+where $C$ is from \eqref{input}. Take $D=(2+48C)D_0$. Each endpoint
+moves by at most $\eta_s\mathcal E_b(N)$, so the interval lemma gives
+the second line of \eqref{relative}. Taking minima proves the first.
+The list midpoint moves by at most the same amount, while every true
+radius is at most $\mathcal E_b(N)$. This proves the midpoint bound.
 \end{proof}
+
+\paragraph{What is uniform.}
+The pointwise estimate from \cite{count} applies at \emph{every}
+sufficiently large order, even when $C(s)=C(s+1)$. It bounds all
+interval displacements and all changes of loss by $\eta_s H_s(N)$
+for any finite set of readings. At a budget increase the same argument
+gives $\eta_s\mathcal E_b(N)$ on all these sets. On the optimal readings
+each rule has loss at least $\mathcal E_b(N)$, so the relative error
+in its predicted loss is at most $\eta_s$. The bound for individual
+intervals is absolute, since some widths may vanish.
+
+The interval lemma itself extends to arbitrary observation spaces.
+Use suprema over realized states and bounded rules. The midpoint
+is bounded and the two test predictions have finite support.
+The two numbers $L_z(0)$ and $\min_d L_z(d)$ alone cannot determine
+all losses. For example, the single intervals $[0,2]$ and $[-2,0]$
+give the same pair $(2,1)$, yet predicting $1$ costs $1$ and $3$,
+respectively.
 
 \paragraph{A shorter coefficient expansion.}
 The same lists also work with just the secondary part $R_n$ of
@@ -616,12 +642,9 @@ for a constant $B$. Beyond $T$ use the last estimate in the proof of
 Theorem~\ref{joint} with $\rho/2$. The same comparison of radii proves
 \eqref{short}.
 
-The two implementations serve different purposes. Formula
-\eqref{relative} uses one fixed model and yields the decoder on the
-original tail. Formula \eqref{short} concerns the value of the optimum,
-using a shorter interval and just $k$ more coefficients. Its deletion
-of the initial segment does not by itself give a decoder for those
-deleted inputs. Neither estimate asserts a practical runtime.
+Formula \eqref{short} estimates the value alone. It supplies no
+predictions on the deleted segment. Neither cutoff implies a
+practical running time.
 
 \newpage
 \section{Why the lists retain the observed state}\label{sec:why}
@@ -848,6 +871,17 @@ extracts the newest row. For every $m\notin S$ and $v\in V_S$,
 \]
 The bound holds even if $S$ contains indices above $m$. With $v=0$
 it gives the coefficient growth lower bound in \cite{count}.
+Write $J_s=b_{s+1,0}/(2^{\omega(s+1)}\ph(s+1))$. Using all earlier
+rows, the centered product above attains $J_s$. Thus, in every degree,
+\[
+ J_s\le \norm{c_s}\le H_s(N),\qquad
+ \lim_{s\to\infty}\frac{J_s^{1/s}}{\sqrt s}=24^{-1/4}.
+\]
+Indeed $2\le 2^{\omega(m)}\le m$ for $m>1$, so
+$2/(2^{\omega(m)}\ph(m))\in[m^{-2},1]$. The proof for $K_s$
+applies verbatim. Here $J_s$ measures linear recovery. At $m=6$,
+for example, $w_6=w_2w_3$ is known from earlier readings, but its
+distance from their linear span is $1/8$.
 
 For $S=\{1,\ldots,L\}$ take the first prime power $m>L$ in
 \eqref{application}. With linear coefficients take $m=L+1$.
@@ -856,9 +890,9 @@ Theorem~\ref{lin} is an optimal residual. For $L=9$ the
 respective orders are $n^{-5/2}$ and $n^{-9/4}$.
 \paragraph{Verification.}
 The Lean~4 development derives the recovery laws from the formalized
-count. The main declarations are in \texttt{Rigidity},
-\texttt{UnifiedResult}, \texttt{CompactModel} \texttt{Transition} and \texttt{ScalarPair}.
-The accompanying guide maps each statement to its source.
+count. The joint statements are in \texttt{BothPapers},
+\texttt{IntervalLaw}, \texttt{ConditionalShape} and \texttt{LinearType}.
+The guide maps the other results to their sources.
 AI assisted with research, writing, formalization and literature searches.
 
 \begin{thebibliography}{9}\small\setlength{\itemsep}{1pt}

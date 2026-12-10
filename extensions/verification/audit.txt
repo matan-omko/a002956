@@ -1,7 +1,11 @@
-Integrated revision: audited 2218 theorem declarations in 255 modules.
+Integrated revision: audited 2322 theorem declarations in 267 modules.
 Axiom dependencies: [propext, Classical.choice, Quot.sound]
 Dependencies: audited 3613 theorem declarations in 258 modules.
 Axiom dependencies: [propext, Classical.choice, Quot.sound]
+Checked proof dependencies of A002956.Joint.pointwise_tail.
+Checked proof dependencies of A002956.Joint.finite_remainder.
+Checked proof dependencies of A002956.Joint.uniform_intervals.
+Checked proof dependencies of A002956.Joint.uniform_recovery.
 A002956.EvenStep.odd_iff_even {g : ℕ} (hg : 0 < g) (h : ℕ) :
   (∀ (j : ℕ), 0 < j → ∃ z, EvenStep.scaled h (Deep.coeff g) j = 2 * ↑z + 1) ↔ Even h
 A002956.EvenStep.actual_ne_zero_all {h g : ℕ} (he : Even h) (hg : 0 < g) (j : ℕ) : EvenStep.coeff h (Deep.coeff g) j ≠ 0
@@ -481,7 +485,7 @@ Joint.midrange_transfer.{u_1} {α : Type u_1} {W : ℕ → α} {z f c lo hi : �
   (hr : Joint.Returns W c) (hc : ∀ (n : ℕ), |c n| ≤ B)
   (he : ∀ (n : ℕ) (v r : ℝ), (∀ (j : ℕ), W j = W n → |v - c j| ≤ 2 * r) ↔ v - lo n ≤ 2 * r ∧ hi n - v ≤ 2 * r)
   (hz : ∀ (n : ℕ), N ≤ n → |z n| ≤ A) (hd : ∀ (n : ℕ), N ≤ n → |z n - Joint.cap f c T n| ≤ δ) (n : ℕ) (hn : N ≤ n) :
-  |z n - Joint.midrange W f lo hi N T (W n)| ≤ Joint.radius W z N + 2 * δ
+  |z n - Joint.midrange W f lo hi N T (W n)| ≤ Joint.radius W z N + δ
 A002956.Joint.unread_endpoints {s : ℕ} (hc : Minimax.Design.cost s < Minimax.Design.cost (s + 1)) (n : ℕ) :
   Minimax.Dictionary.Extrema (Minimax.Arithmetic.dict.observe ↑(Minimax.Design.design s))
     (Power.C Minimax.A002956Result.rows s) n (Joint.lowerC s n) (Joint.upperC s n)
@@ -529,7 +533,7 @@ A002956.Joint.recovery_of {G : ℕ → ℝ} {C : ℝ} (hC : 0 < C)
               ∀ (n : ℕ),
                 N ≤ n →
                   |Joint.Z s n - Joint.bestLast G s N (Joint.observe (Minimax.Design.design s) n)| ≤
-                    (1 + 2 * Joint.rate D s) * Joint.E s N
+                    (1 + Joint.rate D s) * Joint.E s N
 A002956.Joint.rate_root (D : ℝ) : Filter.Tendsto (fun s => D * √(Real.log ↑s) / √↑s) Filter.atTop (nhds 0)
 A002956.Joint.uniform_recovery :
   ∃ u,
@@ -548,7 +552,7 @@ A002956.Joint.uniform_recovery :
                           N ≤ n →
                             |Joint.Z s n -
                                   Joint.bestLast (Joint.proxy δ) s N (Joint.observe (Minimax.Design.design s) n)| ≤
-                              (1 + 2 * Joint.rate D s) * Joint.E s N
+                              (1 + Joint.rate D s) * Joint.E s N
 A002956.Joint.shortDepth_small : Filter.Tendsto (fun s => ↑(Joint.shortDepth s) / ↑s) Filter.atTop (nhds 0)
 A002956.Joint.short_formula :
   ∃ u,
@@ -629,3 +633,247 @@ A002956.Joint.obstruction_for_reference :
                       r ∧
                     Joint.radius W (ScalarObstruction.shifted t Joint.coeff s) N = Minimax.A002956Result.sharp (s + 1) ∧
                       max (Joint.E s N) (Joint.P (Joint.reference δ) s N / 2) * 2 ^ s ≤ r
+Joint.state_loss_iff.{u_1} {α : Type u_1} {W : ℕ → α} {y : α} {z : ℕ → ℝ} {N : ℕ} {B : ℝ}
+  (hz : ∀ (n : ℕ), N ≤ n → |z n| ≤ B) (hy : Joint.Realized W N y) (d r : ℝ) :
+  (∀ (n : ℕ), N ≤ n → W n = y → |z n - d| ≤ r) ↔ Joint.stateRad W z N y + |Joint.stateMid W z N y - d| ≤ r
+Joint.radius_eq_states.{u_1} {α : Type u_1} {z : ℕ → ℝ} {N : ℕ} {B : ℝ} (W : ℕ → α)
+  (hz : ∀ (n : ℕ), N ≤ n → |z n| ≤ B) :
+  Joint.radius W z N = sSup {r | ∃ y, Joint.Realized W N y ∧ Joint.stateRad W z N y = r}
+Joint.probe_losses.{u_1} {α : Type u_1} {W : ℕ → α} {N : ℕ} {z : ℕ → ℝ} {B : ℝ} {y : α}
+  (hz : ∀ (n : ℕ), N ≤ n → |z n| ≤ B) (hy : Joint.Realized W N y) :
+  Joint.decoderLoss W z N (Joint.probe y (2 * B)) = 2 * B - Joint.stateLo W z N y ∧
+    Joint.decoderLoss W z N (Joint.probe y (-(2 * B))) = 2 * B + Joint.stateHi W z N y
+Joint.decoderLoss_eq_states.{u_1} {α : Type u_1} {W : ℕ → α} {N : ℕ} {z : ℕ → ℝ} {d : α → ℝ} {B : ℝ}
+  (hz : ∀ (n : ℕ), N ≤ n → |z n| ≤ B) (hd : Joint.BoundedDecoder W N d) :
+  Joint.decoderLoss W z N d =
+    sSup {v | ∃ y, Joint.Realized W N y ∧ Joint.stateRad W z N y + |Joint.stateMid W z N y - d y| = v}
+Joint.decoderLoss_min.{u_1} {α : Type u_1} {N : ℕ} {z : ℕ → ℝ} {B : ℝ} (W : ℕ → α) (hz : ∀ (n : ℕ), N ≤ n → |z n| ≤ B) :
+  IsLeast {r | ∃ d, Joint.BoundedDecoder W N d ∧ Joint.decoderLoss W z N d = r} (Joint.radius W z N)
+Joint.loss_iff_endpoints.{u_1} {α : Type u_1} {N : ℕ} {z f : ℕ → ℝ} {A B δ : ℝ} (W : ℕ → α)
+  (hz : ∀ (n : ℕ), N ≤ n → |z n| ≤ B) (hf : ∀ (n : ℕ), N ≤ n → |f n| ≤ A) :
+  (∀ (d : α → ℝ), Joint.BoundedDecoder W N d → |Joint.decoderLoss W z N d - Joint.decoderLoss W f N d| ≤ δ) ↔
+    ∀ (y : α),
+      Joint.Realized W N y →
+        |Joint.stateLo W z N y - Joint.stateLo W f N y| ≤ δ ∧ |Joint.stateHi W z N y - Joint.stateHi W f N y| ≤ δ
+Joint.interval_isometry.{u_1} {α : Type u_1} {z f : ℕ → ℝ} {N : ℕ} {A B : ℝ} (W : ℕ → α)
+  (hz : ∀ (n : ℕ), N ≤ n → |z n| ≤ B) (hf : ∀ (n : ℕ), N ≤ n → |f n| ≤ A) :
+  sSup {r | ∃ d, Joint.BoundedDecoder W N d ∧ |Joint.decoderLoss W z N d - Joint.decoderLoss W f N d| = r} =
+    sSup
+      {r |
+        ∃ y,
+          Joint.Realized W N y ∧ Metric.hausdorffDist (Joint.stateInterval W z N y) (Joint.stateInterval W f N y) = r}
+Joint.state_distance.{u_1} {α : Type u_1} {W : ℕ → α} {z f : ℕ → ℝ} {N : ℕ} {A B : ℝ} {y : α}
+  (hz : ∀ (n : ℕ), N ≤ n → |z n| ≤ B) (hf : ∀ (n : ℕ), N ≤ n → |f n| ≤ A) (hy : Joint.Realized W N y) :
+  Metric.hausdorffDist (Joint.stateInterval W z N y) (Joint.stateInterval W f N y) =
+    |Joint.stateMid W z N y - Joint.stateMid W f N y| + |Joint.stateRad W z N y - Joint.stateRad W f N y|
+Joint.interval_transfer.{u_1} {α : Type u_1} {z f : ℕ → ℝ} {N : ℕ} {B δ : ℝ} (W : ℕ → α)
+  (hz : ∀ (n : ℕ), N ≤ n → |z n| ≤ B) (he : ∀ (n : ℕ), N ≤ n → |z n - f n| ≤ δ) :
+  Joint.stateDiscrepancy W z f N ≤ δ ∧
+    (∀ (d : α → ℝ), Joint.BoundedDecoder W N d → |Joint.decoderLoss W z N d - Joint.decoderLoss W f N d| ≤ δ) ∧
+      ∀ (y : α),
+        Joint.Realized W N y → Metric.hausdorffDist (Joint.stateInterval W z N y) (Joint.stateInterval W f N y) ≤ δ
+Joint.list_endpoints.{u_1} {α : Type u_1} {W : ℕ → α} {f c lo hi : ℕ → ℝ} {N T : ℕ} {B : ℝ} (hr : Joint.Returns W c)
+  (hc : ∀ (n : ℕ), |c n| ≤ B)
+  (he : ∀ (n : ℕ) (v r : ℝ), (∀ (j : ℕ), W j = W n → |v - c j| ≤ 2 * r) ↔ v - lo n ≤ 2 * r ∧ hi n - v ≤ 2 * r) (j : ℕ) :
+  Joint.stateLo W (Joint.cap f c T) N (W j) = sInf (Joint.edgeSet W f lo N T j) ∧
+    Joint.stateHi W (Joint.cap f c T) N (W j) = sSup (Joint.edgeSet W f hi N T j)
+Joint.midpoint_transfer.{u_1} {α : Type u_1} {z f : ℕ → ℝ} {N : ℕ} {A δ : ℝ} (W : ℕ → α)
+  (hz : ∀ (n : ℕ), N ≤ n → |z n| ≤ A) (hd : ∀ (n : ℕ), N ≤ n → |z n - f n| ≤ δ) (n : ℕ) (hn : N ≤ n) :
+  |z n - Joint.stateMid W f N (W n)| ≤ Joint.radius W z N + δ
+Joint.zero_list {c f : ℕ → ℝ} {p : ℕ} (hp : 0 < p) (hc : Function.Periodic c p) (N T : ℕ) :
+  sSup {v | ∃ n, N ≤ n ∧ |Joint.cap f c T n| = v} =
+    sSup ((fun i => |f i|) '' {n | N ≤ n ∧ n < T} ∪ (fun i => |c i|) '' Set.Iio p)
+A002956.Joint.two_errors (s N : ℕ) :
+  let W := Joint.observe (Minimax.Design.design s);
+  (Joint.decoderLoss W (Joint.Z s) N fun x => 0) = Joint.raw s N ∧
+    IsLeast (Set.range (Joint.decoderLoss W (Joint.Z s) N)) (Joint.E s N)
+A002956.Joint.raw_bounds (s : ℕ) {N : ℕ} (hN : 0 < N) :
+  Joint.coefficientNorm s ≤ Joint.raw s N ∧
+    Joint.raw s N ≤ Joint.coefficientNorm s + Joint.H (s + 1) / PolarEnvelope.X N
+A002956.Joint.raw_limit (s : ℕ) : Filter.Tendsto (Joint.raw s) Filter.atTop (nhds (Joint.coefficientNorm s))
+A002956.Joint.raw_list (G : ℕ → ℝ) (s N : ℕ) {p : ℕ} (hp : 0 < p) (hc : Function.Periodic (Joint.coeff s) p) :
+  Joint.modelRaw G s N =
+    sSup
+      ((fun i => |Joint.residualOf G s i|) '' {n | N ≤ n ∧ n < Joint.finish s} ∪
+        (fun i => |Joint.coeff s i|) '' Set.Iio p)
+A002956.Joint.model_endpoints (G : ℕ → ℝ) {s : ℕ} (hj : Minimax.Design.cost s < Minimax.Design.cost (s + 1)) (N j : ℕ) :
+  let W := Joint.observe (Minimax.Design.design s);
+  Joint.stateLo W (Joint.profileModel G s) N (W j) =
+      sInf (Joint.edgeSet W (Joint.residualOf G s) (Joint.lowerC s) N (Joint.finish s) j) ∧
+    Joint.stateHi W (Joint.profileModel G s) N (W j) =
+      sSup (Joint.edgeSet W (Joint.residualOf G s) (Joint.upperC s) N (Joint.finish s) j)
+A002956.Joint.stable_all {G : ℕ → ℝ} {C : ℝ} (hc : 0 < C)
+  (h : ∀ (s : ℕ), 0 < s → ∀ (n : ℕ), 0 < n → PolarEnvelope.X n ^ s * |Power.normalized n - G n| ≤ (C * √↑s) ^ s) :
+  ∃ D,
+    0 < D ∧
+      ∀ᶠ (s : ℕ) in Filter.atTop,
+        ∀ (N : ℕ),
+          0 < N →
+            ∀ (R : ℝ),
+              Joint.E s N ≤ R →
+                (√↑s / 48) ^ s ≤ R →
+                  ∀ (n : ℕ),
+                    N ≤ n →
+                      |Joint.Z s n - Joint.cap (Joint.residualOf G s) (Joint.coeff s) (Joint.finish s) n| ≤
+                        Joint.rate D s * R
+A002956.Joint.interval_scheme {G : ℕ → ℝ} {C : ℝ} (hc : 0 < C)
+  (hg : ∀ (s : ℕ), 0 < s → ∀ (n : ℕ), 0 < n → PolarEnvelope.X n ^ s * |Power.normalized n - G n| ≤ (C * √↑s) ^ s) :
+  ∃ D,
+    0 < D ∧
+      ∀ᶠ (s : ℕ) in Filter.atTop,
+        ∀ (N : ℕ),
+          0 < N →
+            Joint.Accuracy G s N (Joint.rate D s * Joint.raw s N) ∧
+              (Minimax.Design.cost s < Minimax.Design.cost (s + 1) →
+                Joint.Accuracy G s N (Joint.rate D s * Joint.E s N))
+A002956.Joint.uniform_intervals :
+  ∃ u,
+    0 < u ∧
+      ∀ (δ : ℝ),
+        0 < δ →
+          δ ≤ u →
+            ∃ D,
+              0 < D ∧
+                ∀ᶠ (s : ℕ) in Filter.atTop,
+                  ∀ (N : ℕ),
+                    0 < N →
+                      Joint.Accuracy (Joint.proxy δ) s N (Joint.rate D s * Joint.raw s N) ∧
+                        (Minimax.Design.cost s < Minimax.Design.cost (s + 1) →
+                          Joint.Accuracy (Joint.proxy δ) s N (Joint.rate D s * Joint.E s N))
+A002956.Joint.Accuracy.relative {s N : ℕ} {G : ℕ → ℝ} {η : ℝ} (hη : 0 ≤ η) (ha : Joint.Accuracy G s N (η * Joint.E s N))
+  (d : (↑↑(Minimax.Design.design s) → ℝ) → ℝ) :
+  let W := Joint.observe (Minimax.Design.design s);
+  |Joint.decoderLoss W (Joint.Z s) N d - Joint.decoderLoss W (Joint.profileModel G s) N d| ≤
+    η * Joint.decoderLoss W (Joint.Z s) N d
+A002956.Joint.Shape.hausdorff {S : ℕ → ℝ} {s N : ℕ} {G : ℝ} (h : Joint.Shape S s N G) {D : Finset ℕ} (hD : 0 ∉ D)
+  {y : ↑↑D → ℝ} (hy : Joint.Realized (Joint.observe D) N y) :
+  Metric.hausdorffDist (Joint.stateInterval (Joint.observe D) (Joint.Z s) N y)
+      (Set.Icc 0 (Joint.stateHi (Joint.observe D) (Tilt.mass PolarEnvelope.X S s) N y)) ≤
+    G
+A002956.Joint.conditional_shape :
+  ∃ u,
+    0 < u ∧
+      ∀ (δ : ℝ),
+        0 < δ → δ ≤ u → ∃ C, 0 < C ∧ ∀ (s : ℕ), 0 < s → ∀ (N : ℕ), Joint.Shape (Joint.reference δ) s N ((C * √↑s) ^ s)
+A002956.Joint.conditional_relative {d η : ℝ} (hd : d + η < 1 / 2) :
+  ∃ u,
+    0 < u ∧
+      ∀ (δ : ℝ),
+        0 < δ →
+          δ ≤ u →
+            ∀ᶠ (b : ℕ) in Filter.atTop,
+              ∀ (N : ℕ),
+                0 < N →
+                  Joint.loss (Joint.degree b) N ≤ d →
+                    Joint.Shape (Joint.reference δ) (Joint.degree b) N
+                      (Real.exp (-η * Tilt.z (Joint.degree b)) * Joint.E (Joint.degree b) N)
+A002956.Joint.worst_shape {d η : ℝ} (hd : d + η < 1 / 2) :
+  ∀ᶠ (b : ℕ) in Filter.atTop,
+    ∀ (N : ℕ),
+      0 < N →
+        Joint.loss (Joint.degree b) N ≤ d →
+          let s := Joint.degree b;
+          let W := Joint.observe (Minimax.Design.design s);
+          let e := Real.exp (-η * Tilt.z s);
+          (∃ y, Joint.Realized W N y ∧ Joint.stateRad W (Joint.Z s) N y = Joint.E s N) ∧
+            ∀ (y : ↑↑(Minimax.Design.design s) → ℝ),
+              Joint.Realized W N y →
+                Joint.stateRad W (Joint.Z s) N y = Joint.E s N →
+                  |Joint.stateLo W (Joint.Z s) N y / Joint.E s N| ≤ e ∧
+                    |Joint.stateHi W (Joint.Z s) N y / Joint.E s N - 2| ≤ e ∧
+                      |Joint.stateMid W (Joint.Z s) N y / Joint.E s N - 1| ≤ e
+A002956.Joint.raw_before {d η : ℝ} (hd : d + η < 1 / 2) :
+  ∀ᶠ (b : ℕ) in Filter.atTop,
+    ∀ (N : ℕ),
+      0 < N →
+        Joint.loss (Joint.degree b) N ≤ d →
+          |2 * Joint.E (Joint.degree b) N - Joint.raw (Joint.degree b) N| ≤
+            Real.exp (-η * Tilt.z (Joint.degree b)) * Joint.E (Joint.degree b) N
+A002956.Joint.conditional_far {ρ : ℝ} (hρ : 0 < ρ) :
+  ∃ D,
+    1 < D ∧
+      ∀ᶠ (b : ℕ) in Filter.atTop,
+        ∀ (N : ℕ),
+          D ^ Joint.degree b ≤ ↑N →
+            ∀ (n : ℕ),
+              let s := Joint.degree b;
+              let W := Joint.observe (Minimax.Design.design s);
+              let a := ρ ^ s * Minimax.A002956Result.sharp (s + 1);
+              Joint.lowerC s n - a ≤ Joint.stateLo W (Joint.Z s) N (W n) ∧
+                Joint.stateLo W (Joint.Z s) N (W n) ≤ Joint.lowerC s n ∧
+                  Joint.upperC s n ≤ Joint.stateHi W (Joint.Z s) N (W n) ∧
+                    Joint.stateHi W (Joint.Z s) N (W n) ≤ Joint.upperC s n + a
+A002956.Joint.diagonal_root (t : ℕ → ℝ) (ht : ∀ (m : ℕ), 1 < m → 1 ≤ ↑m * ↑m * t m ∧ t m ≤ 1) :
+  Filter.Tendsto (fun s => (Minimax.A002956Result.diag s * t (s + 1) / 2) ^ (↑s)⁻¹ / √↑s) Filter.atTop
+    (nhds (24 ^ (-1 / 4)))
+A002956.Joint.linearFloor_minimum (s : ℕ) :
+  IsLeast
+    {r |
+      ∃ u,
+        (AsymptoticMinimax.Uses Filter.atTop Minimax.A002956Result.scales s u fun x =>
+            Minimax.Arithmetic.dict.Linear (Set.Icc 1 s)) ∧
+          AsymptoticMinimax.AtMost Filter.atTop (Minimax.A002956Result.scales s) Power.normalized u r}
+    (Joint.linearFloor s)
+A002956.Joint.linear_root :
+  Filter.Tendsto (fun s => Joint.linearFloor s ^ (↑s)⁻¹ / √↑s) Filter.atTop (nhds (24 ^ (-1 / 4)))
+A002956.Joint.coefficient_root_liminf :
+  24 ^ (-1 / 4) ≤ Filter.liminf (fun s => Joint.coefficientNorm s ^ (↑s)⁻¹ / √↑s) Filter.atTop
+A002956.Joint.raw_unchanged : ∀ᶠ (s : ℕ) in Filter.atTop, ∀ N ≤ s ^ 3, Joint.raw s N = Joint.H s
+A002956.Joint.pointwise_tail {G : ℕ → ℝ} {C : ℝ} (hc : 0 < C)
+  (h : ∀ (s : ℕ), 0 < s → ∀ (n : ℕ), 0 < n → PolarEnvelope.X n ^ s * |Power.normalized n - G n| ≤ (C * √↑s) ^ s) :
+  ∃ D,
+    0 < D ∧
+      ∀ᶠ (s : ℕ) in Filter.atTop,
+        ∀ (N : ℕ),
+          0 < N →
+            ∀ (n : ℕ),
+              N ≤ n →
+                |Joint.Z s n - Joint.cap (Joint.residualOf G s) (Joint.coeff s) (Joint.finish s) n| ≤
+                  Joint.rate D s * Joint.raw s N
+A002956.Joint.bessel_pointwise_tail :
+  ∃ u,
+    0 < u ∧
+      ∀ (δ : ℝ),
+        0 < δ →
+          δ ≤ u →
+            ∃ D,
+              0 < D ∧
+                ∀ᶠ (s : ℕ) in Filter.atTop,
+                  ∀ (N : ℕ),
+                    0 < N →
+                      ∀ (n : ℕ),
+                        N ≤ n →
+                          |Joint.Z s n -
+                                Joint.cap (Joint.residualOf (Joint.proxy δ) s) (Joint.coeff s) (Joint.finish s) n| ≤
+                            Joint.rate D s * Joint.raw s N
+A002956.Joint.finite_remainder {G : ℕ → ℝ} {C : ℝ} (hc : 0 < C)
+  (hg : ∀ (s : ℕ), 0 < s → ∀ (n : ℕ), 0 < n → PolarEnvelope.X n ^ s * |Power.normalized n - G n| ≤ (C * √↑s) ^ s) :
+  ∃ D,
+    0 < D ∧
+      ∀ᶠ (s : ℕ) in Filter.atTop,
+        ∀ (N : ℕ), 0 < N → |Joint.raw s N - Joint.modelRaw G s N| ≤ Joint.rate D s * Joint.raw s N
+A002956.Joint.raw_error_of {s N : ℕ} {ε : ℝ} {G : ℕ → ℝ}
+  (h : ∀ (n : ℕ), N ≤ n → |Joint.Z s n - Joint.profileModel G s n| ≤ ε) : |Joint.raw s N - Joint.modelRaw G s N| ≤ ε
+A002956.Joint.rate_absorb {s : ℕ} {A D H R : ℝ} (hs : 0 < s) (hA : 0 ≤ A) (hD : 0 ≤ D) (hR : 0 ≤ R)
+  (h : H ≤ (2 + A ^ s) * R) : Joint.rate D s * H ≤ Joint.rate ((2 + A) * D) s * R
+A002956.Joint.raw_transfer {P : ℕ → ℕ → ℝ} {D : ℝ} (hD : 0 < D)
+  (hp :
+    ∀ᶠ (s : ℕ) in Filter.atTop,
+      ∀ (N : ℕ), 0 < N → ∀ (n : ℕ), N ≤ n → |Joint.Z s n - P s n| ≤ Joint.rate D s * Joint.raw s N) :
+  ∃ B,
+    0 < B ∧
+      ∀ᶠ (s : ℕ) in Filter.atTop,
+        ∀ (N : ℕ),
+          0 < N →
+            ∀ (R : ℝ),
+              Joint.E s N ≤ R → (√↑s / 48) ^ s ≤ R → ∀ (n : ℕ), N ≤ n → |Joint.Z s n - P s n| ≤ Joint.rate B s * R
+Joint.midpoint_of_intervals.{u_1} {α : Type u_1} {z f : ℕ → ℝ} {N : ℕ} {A B δ : ℝ} (W : ℕ → α)
+  (hz : ∀ (n : ℕ), N ≤ n → |z n| ≤ A) (hf : ∀ (n : ℕ), N ≤ n → |f n| ≤ B)
+  (hd :
+    ∀ (y : α),
+      Joint.Realized W N y → Metric.hausdorffDist (Joint.stateInterval W z N y) (Joint.stateInterval W f N y) ≤ δ)
+  (n : ℕ) (hn : N ≤ n) : |z n - Joint.stateMid W f N (W n)| ≤ Joint.radius W z N + δ
+Joint.midrange_optimal.{u_1} {α : Type u_1} {W : ℕ → α} {f c lo hi : ℕ → ℝ} {N T : ℕ} {B : ℝ} (hr : Joint.Returns W c)
+  (hc : ∀ (n : ℕ), |c n| ≤ B)
+  (he : ∀ (n : ℕ) (v r : ℝ), (∀ (j : ℕ), W j = W n → |v - c j| ≤ 2 * r) ↔ v - lo n ≤ 2 * r ∧ hi n - v ≤ 2 * r) (n : ℕ)
+  (hn : N ≤ n) : |Joint.cap f c T n - Joint.midrange W f lo hi N T (W n)| ≤ Joint.radius W (Joint.cap f c T) N

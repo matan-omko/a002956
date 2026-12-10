@@ -51,16 +51,24 @@ private theorem late_point {s n : ℕ} {z r : ℝ} (hs : 0 < s) (hn : s^(4*s) �
     have : 0 < √(s:ℝ) := by positivity
     field_simp]
 
-theorem explicit_late :
+/-- The late-tail estimate before comparison with the arithmetic floor. -/
+theorem explicit_late_base :
     ∀ᶠ s : ℕ in atTop, ∀ n : ℕ, s^(4*s) ≤ n →
       |Z s n - Power.C Minimax.A002956Result.rows s n| ≤
-        (√(s:ℝ))⁻¹ ^ s * sharp (s+1) := by
+        (√(s:ℝ))⁻¹ ^ s * (√(s:ℝ)/48)^s := by
   have hb := next_bound (F:=maxError scaledResidual) (fun s => (abs_nonneg _).trans (Z_le_H s 1))
     ArithmeticLaw.sharp_uniform_type.2
   filter_upwards [hb, eventually_gt_atTop 0] with s h hs n hn
   have hn' : 0 < n := (by positivity : 0 < s^(4*s)).trans_le hn
-  apply late_point hs hn (floor_growth hs)
+  apply late_point hs hn le_rfl
   rw [Z_step s hn']
   exact (Z_le_H _ _).trans h
+
+theorem explicit_late :
+    ∀ᶠ s : ℕ in atTop, ∀ n : ℕ, s^(4*s) ≤ n →
+      |Z s n - Power.C Minimax.A002956Result.rows s n| ≤
+        (√(s:ℝ))⁻¹ ^ s * sharp (s+1) := by
+  filter_upwards [explicit_late_base, eventually_gt_atTop 0] with s h hs n hn
+  exact (h n hn).trans (mul_le_mul_of_nonneg_left (floor_growth hs) (by positivity))
 
 end A002956.Joint

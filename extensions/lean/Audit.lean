@@ -1,4 +1,4 @@
-import PaperII
+import BothPapers
 import DivisorMinimax
 import JointResult
 import ArithmeticResult
@@ -21,6 +21,18 @@ set_option maxHeartbeats 0 in
 run_cmd do
   let env ← getEnv
   let fresh : Array Name := #[
+    `PointwiseTail,
+    `RelativeTransfer,
+    `BothPapers,
+    `ConditionalShape,
+    `IntervalLaw,
+    `LinearType,
+    `ListEndpoints,
+    `LossIsometry,
+    `RawFloor,
+    `RawList,
+    `StateInterval,
+    `WorstState,
     `Anchored,
     `ApproxProfile,
     `BesselProxy,
@@ -555,6 +567,27 @@ run_cmd do
     logInfo m!"{label}: audited {names.size} theorem declarations in {modules.size} modules."
     logInfo m!"Axiom dependencies: {s.axioms.qsort Name.lt |>.toList}"
 
+  -- Inspect the actual proof terms, independently of file-level imports.
+  let routes : Array (Name × List Name × List Name) := #[
+    (`A002956.Joint.pointwise_tail,
+      [`A002956.Joint.raw_unchanged, `A002956.Joint.raw_floor],
+      [`A002956.Joint.E, `A002956.Joint.raw_estimate, `A002956.Joint.budget_minimax, `Joint.minimax]),
+    (`A002956.Joint.finite_remainder,
+      [`A002956.Joint.pointwise_tail, `A002956.Joint.raw_error_of],
+      [`A002956.Joint.E, `A002956.Joint.raw_estimate, `A002956.Joint.budget_minimax, `Joint.minimax]),
+    (`A002956.Joint.uniform_intervals,
+      [`A002956.Joint.pointwise_tail, `A002956.Joint.raw_transfer, `A002956.Joint.rate_absorb], []),
+    (`A002956.Joint.uniform_recovery,
+      [`A002956.Joint.pointwise_tail, `A002956.Joint.raw_transfer, `A002956.Joint.rate_absorb,
+       `Joint.midpoint_of_intervals], [])]
+  for (root, required, forbidden) in routes do
+    let (_, seen) := ((CollectAxioms.collect root).run env).run {}
+    for k in required do
+      unless seen.visited.contains k do throwError "missing dependency {k} of {root}"
+    for k in forbidden do
+      if seen.visited.contains k then throwError "unexpected dependency {k} of {root}"
+    logInfo m!"Checked proof dependencies of {root}."
+
 open A002956
 #check EvenStep.odd_iff_even
 #check EvenStep.actual_ne_zero_all
@@ -674,3 +707,44 @@ open A002956
 #check ScalarObstruction.obstruction
 #check A002956.Joint.scalar_pair
 #check A002956.Joint.obstruction_for_reference
+#check Joint.state_loss_iff
+#check Joint.radius_eq_states
+#check Joint.probe_losses
+#check Joint.decoderLoss_eq_states
+#check Joint.decoderLoss_min
+#check Joint.loss_iff_endpoints
+#check Joint.interval_isometry
+#check Joint.state_distance
+#check Joint.interval_transfer
+#check Joint.list_endpoints
+#check Joint.midpoint_transfer
+#check Joint.zero_list
+#check A002956.Joint.two_errors
+#check A002956.Joint.raw_bounds
+#check A002956.Joint.raw_limit
+#check A002956.Joint.raw_list
+#check A002956.Joint.model_endpoints
+#check A002956.Joint.stable_all
+#check A002956.Joint.interval_scheme
+#check A002956.Joint.uniform_intervals
+#check A002956.Joint.Accuracy.relative
+#check A002956.Joint.Shape.hausdorff
+#check A002956.Joint.conditional_shape
+#check A002956.Joint.conditional_relative
+#check A002956.Joint.worst_shape
+#check A002956.Joint.raw_before
+#check A002956.Joint.conditional_far
+#check A002956.Joint.diagonal_root
+#check A002956.Joint.linearFloor_minimum
+#check A002956.Joint.linear_root
+#check A002956.Joint.coefficient_root_liminf
+
+#check A002956.Joint.raw_unchanged
+#check A002956.Joint.pointwise_tail
+#check A002956.Joint.bessel_pointwise_tail
+#check A002956.Joint.finite_remainder
+#check A002956.Joint.raw_error_of
+#check A002956.Joint.rate_absorb
+#check A002956.Joint.raw_transfer
+#check Joint.midpoint_of_intervals
+#check Joint.midrange_optimal

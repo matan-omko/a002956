@@ -4,8 +4,8 @@ import TwoEnds
 namespace Joint
 noncomputable section
 
-variable {α : Type*} {W : ℕ → α} {z f c lo hi : ℕ → ℝ}
-  {N T : ℕ} {A B δ : ℝ}
+variable {α : Type*} {W : ℕ → α} {f c lo hi : ℕ → ℝ}
+  {N T : ℕ} {B : ℝ}
 
 /-- The finite list in one observed state with a single endpoint adjoined. -/
 def edgeSet (W : ℕ → α) (f e : ℕ → ℝ) (N T j : ℕ) : Set ℝ :=
@@ -22,7 +22,7 @@ def midrange (W : ℕ → α) (f lo hi : ℕ → ℝ) (N T : ℕ) (y : α) : ℝ
     (sInf (edgeSet W f lo N T h.choose) + sSup (edgeSet W f hi N T h.choose)) / 2
   else 0
 
-variable (hr : Returns W c) (hc : ∀ n, |c n| ≤ B)
+variable (hr : Returns W c)
   (he : ∀ n v r, (∀ j, W j = W n → |v - c j| ≤ 2*r) ↔
     v - lo n ≤ 2*r ∧ hi n - v ≤ 2*r)
 
@@ -60,31 +60,6 @@ theorem edgeSet_iff (j : ℕ) (v r : ℝ) :
     · have hL := h₁ (lo j) (Set.mem_insert _ _)
       have hH := h₂ (hi j) (Set.mem_insert _ _)
       exact h.mpr ⟨by linarith,by linarith⟩ i hw
-
-include hr hc he
-
-theorem midrange_optimal (n : ℕ) (hn : N ≤ n) :
-    |cap f c T n - midrange W f lo hi N T (W n)| ≤ radius W (cap f c T) N := by
-  obtain ⟨D,hD⟩ := ((Set.finite_Iio T).image (fun k => |f k|)).bddAbove
-  have hb : ∀ i, N ≤ i → |cap f c T i| ≤ max D B := by
-    intro i _
-    rw [cap]
-    split
-    · exact (hD ⟨i,‹_›,rfl⟩).trans (le_max_left _ _)
-    · exact (hc i).trans (le_max_right _ _)
-  obtain ⟨g,hg⟩ := (minimax (W := W) hb).1
-  have h : ∃ j, W j = W n := ⟨n,rfl⟩
-  have hs := (edgeSet_iff (N := N) (T := T) (f := f) hr he h.choose (g (W h.choose))
-    (radius W (cap f c T) N)).mp (fun i hi hw => by rw [← hw,abs_sub_comm]; exact hg i hi)
-  rw [midrange,dif_pos h,abs_sub_comm]
-  exact (edgeSet_iff hr he h.choose _ _).mpr (by constructor <;> linarith) n hn h.choose_spec.symm
-
-theorem midrange_transfer (hz : ∀ n, N ≤ n → |z n| ≤ A)
-    (hd : ∀ n, N ≤ n → |z n - cap f c T n| ≤ δ) (n : ℕ) (hn : N ≤ n) :
-    |z n - midrange W f lo hi N T (W n)| ≤ radius W z N + 2*δ := by
-  have h := (abs_sub_le_iff.mp (radius_perturb W hz hd)).2
-  apply (abs_sub_le _ (cap f c T n) _).trans
-  linarith [hd n hn,midrange_optimal (T := T) (f := f) hr hc he n hn]
 
 end
 end Joint

@@ -26,7 +26,7 @@ def visit(name):
     for dep in imports[name]:
         visit(dep)
 
-for root in ("PaperII", "DivisorMinimax", "JointResult", 'ArithmeticResult', 'EvenAll', 'Assemble', 'AdaptiveNorm', 'SharpElementary', 'SharpApplication', 'PolarDeform', 'PolarExpansion', 'Aggregate', 'MeshAggregate', 'PolarLower', 'SmallMesh', 'WideAggregate'):
+for root in ("BothPapers", "DivisorMinimax", "JointResult", 'ArithmeticResult', 'EvenAll', 'Assemble', 'AdaptiveNorm', 'SharpElementary', 'SharpApplication', 'PolarDeform', 'PolarExpansion', 'Aggregate', 'MeshAggregate', 'PolarLower', 'SmallMesh', 'WideAggregate'):
     visit(root)
 if {p.resolve() for p in sources.values()} != {p.resolve() for p in [*Path(".").glob("*.lean"), *Path("A002956").glob("*.lean")] if p.name != "Audit.lean"}:
     raise RuntimeError("The theorem roots do not cover all the packaged sources")

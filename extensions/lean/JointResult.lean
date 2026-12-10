@@ -28,57 +28,55 @@ theorem budget_endpoint (N : ℕ) :
     Tendsto (fun b => E (degree b) N / H (degree b)) atTop (𝓝 (1/2)) :=
   (endpoint N).comp degree_top
 
+/-- A quantitative separation of scales up to any fixed margin before the floor. -/
+theorem gevrey_before {C d η : ℝ} (hc : 0 < C) (hd : d + η < 1/2) :
+    ∀ᶠ b : ℕ in atTop, ∀ N : ℕ, 0 < N → loss (degree b) N ≤ d →
+      (C * √(degree b:ℝ))^(degree b) ≤ exp (-η * Tilt.z (degree b)) * E (degree b) N := by
+  obtain ⟨ε,hε,he⟩ := exists_between (show 0 < (1/2 - d - η)/2 by linarith)
+  have hg := (_root_.Joint.gevrey_log_root hc).eventually_lt_const
+    (exp_lt_exp.mpr (show (1:ℝ)/2 < 1/2 + ε by linarith))
+  filter_upwards [degree_top.eventually hg,second_uniform ε hε,
+    degree_top.eventually (eventually_gt_atTop 1)] with b hb hr hs N hn hv
+  have hp : 0 < (C * √(degree b:ℝ))^(degree b) := by positivity
+  have hE : 0 < E (degree b) N :=
+    lt_of_lt_of_le (by positivity) (budget_lower b hn)
+  have hz := Tilt.z_pos hs
+  change ((C * √(degree b:ℝ))^(degree b)) ^ (Tilt.z (degree b))⁻¹ < _ at hb
+  rw [Real.rpow_def_of_pos hp,exp_lt_exp,← div_eq_mul_inv] at hb
+  have h₁ : 1-d-ε ≤ log (E (degree b) N) / Tilt.z (degree b) := by
+    have hv' : 1-d ≤ exponent (degree b) N := (sub_le_sub_left hv 1).trans (le_max_right _ _)
+    linarith only [(abs_lt.mp (hr N hn)).1,hv']
+  rw [← log_le_log_iff hp (mul_pos (exp_pos _) hE),log_mul (exp_pos _).ne' hE.ne',log_exp]
+  linarith only [(div_lt_iff₀ hz).mp hb,(le_div_iff₀ hz).mp h₁,
+    mul_lt_mul_of_pos_right he hz]
+
+/-- The scalar early equivalent has the same quantitative separation. -/
+theorem raw_before {d η : ℝ} (hd : d + η < 1/2) :
+    ∀ᶠ b : ℕ in atTop, ∀ N : ℕ, 0 < N → loss (degree b) N ≤ d →
+      |2 * E (degree b) N - raw (degree b) N| ≤ exp (-η * Tilt.z (degree b)) * E (degree b) N := by
+  obtain ⟨C,hC,h⟩ := raw_estimate
+  filter_upwards [gevrey_before hC hd] with b hb N hn hv
+  exact (h _ (degree_pos b) N).trans (hb N hn hv)
+
 /-- Until the information floor catches the analytic term, half the tail
 supremum of the original error is the sharp multiplicative answer. -/
 theorem relative_uniform {d : ℝ} (hd : d < 1/2) (ε : ℝ) (hε : 0 < ε) :
     ∀ᶠ b : ℕ in atTop, ∀ N : ℕ, 0 < N → loss (degree b) N ≤ d →
       |E (degree b) N / raw (degree b) N - 1/2| < ε := by
-  let f := fun b N => exp (exponent (degree b) N)
-  have hf : ∀ b N, 0 ≤ f b N ∧ f b N ≤ exp 1 := by
-    intro b N
-    exact ⟨(exp_pos _).le,exp_monotone (max_le (by norm_num)
-      (sub_le_self _ (loss_nonneg _ _)))⟩
-  have hresult := _root_.Joint.uniform_compact (l:=atTop) (G:=fun _ => True)
-    (P:=fun b N => 0 < N ∧ loss (degree b) N ≤ d)
-    (u:=fun b N => E (degree b) N / raw (degree b) N - 1/2)
-    le_rfl (Eventually.of_forall fun _ => trivial) hf
-  suffices ∀ᶠ b : ℕ in atTop, ∀ N : ℕ, (0 < N ∧ loss (degree b) N ≤ d) →
-      |E (degree b) N / raw (degree b) N - 1/2| < ε from
-    this.mono fun b h N hn hd' => h N ⟨hn,hd'⟩
-  refine hresult ?_ ε hε
-  intro b N D hb _ hN hlim
-  let s := fun i => degree (b i)
-  have hs : Tendsto s atTop atTop := degree_top.comp hb
-  have hd' : exp (1/2) < D := by
-    apply lt_of_lt_of_le (Real.exp_lt_exp.mpr (show (1:ℝ)/2 < 1-d by linarith))
-    exact ge_of_tendsto hlim (Eventually.of_forall fun i => exp_monotone
-      ((sub_le_sub_left (hN i).2 1).trans (le_max_right _ _)))
-  have hm : Tendsto (fun i => E (s i) (N i) ^ ((Tilt.z (s i))⁻¹)) atTop (𝓝 D) := by
-    have he : Tendsto (fun i => E (s i) (N i) ^ ((Tilt.z (s i))⁻¹) - f (b i) (N i))
-        atTop (𝓝 0) := by
-      refine Metric.tendsto_nhds.mpr fun δ hδ => ?_
-      filter_upwards [hb.eventually (second_root_uniform δ hδ)] with i hi
-      rw [Real.dist_eq,sub_zero]
-      exact hi _ (hN i).1
-    simpa using he.add hlim
-  obtain ⟨C,hC,hc⟩ := raw_estimate
-  have hq := _root_.Joint.separated_ratio (w:=fun i => Tilt.z (s i))
-    (B:=fun i => (C*√(s i:ℝ))^(s i)) (T:=fun i => E (s i) (N i))
-    (E:=fun i => raw (s i) (N i)/4) (Tilt.z_top.comp hs) (exp_pos _) hd'
-    (Eventually.of_forall fun i => by positivity)
-    (Eventually.of_forall fun _ => E_nonneg _ _)
-    (Eventually.of_forall fun i => by
-      have h := abs_le.mp (hc _ (degree_pos (b i)) (N i))
-      change -(C*√(s i:ℝ))^(s i) ≤ 2 * E (s i) (N i) - raw (s i) (N i) ∧
-        2 * E (s i) (N i) - raw (s i) (N i) ≤ (C*√(s i:ℝ))^(s i) at h
-      rw [abs_le]
-      constructor <;> linarith) hm ((_root_.Joint.gevrey_log_root hC).comp hs)
-  have hq' := hq.inv₀ (by norm_num : (1:ℝ)/2 ≠ 0)
-  have hlim' := (hq'.div_const 4).sub_const (1/2)
-  norm_num [inv_div] at hlim'
-  refine hlim'.congr' (Eventually.of_forall fun i => ?_)
-  dsimp [s]
-  ring
+  obtain ⟨η,hη,hη'⟩ := exists_between (sub_pos.mpr hd)
+  have ht : Tendsto (fun b => exp (-η * Tilt.z (degree b))) atTop (𝓝 0) :=
+    tendsto_exp_atBot.comp ((Tilt.z_top.comp degree_top).const_mul_atTop_of_neg (neg_lt_zero.mpr hη))
+  filter_upwards [raw_before (d:=d) (η:=η) (by linarith),
+    ht.eventually_lt_const (lt_min (by positivity : 0 < 2*ε) zero_lt_one)] with b hb he N hn hv
+  have hp : 0 < E (degree b) N := lt_of_lt_of_le
+    (by have := degree_pos b; positivity) (budget_lower b hn)
+  have h := (hb N hn hv).trans_lt (mul_lt_mul_of_pos_right he hp)
+  have h₁ : E (degree b) N ≤ raw (degree b) N := by
+    linarith only [(abs_lt.mp h).2,mul_le_mul_of_nonneg_right (min_le_right (2*ε) 1) hp.le]
+  have hr := hp.trans_le h₁
+  have h₂ := abs_lt.mp (h.trans_le (mul_le_mul (min_le_left _ _) h₁ hp.le (by positivity)))
+  rw [abs_lt,lt_sub_iff_add_lt,lt_div_iff₀ hr,sub_lt_iff_lt_add,div_lt_iff₀ hr]
+  constructor <;> linarith only [h₂]
 
 end
 end A002956.Joint

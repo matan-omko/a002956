@@ -1,0 +1,53 @@
+Paths below are relative to the combined Lean project.
+Use one baseline. Both routes lead to the same 525-module project.
+
+From the 513-module public baseline, add
+  BothPapers.lean
+  ConditionalShape.lean
+  IntervalLaw.lean
+  LinearType.lean
+  ListEndpoints.lean
+  LossIsometry.lean
+  PointwiseTail.lean
+  RawFloor.lean
+  RawList.lean
+  RelativeTransfer.lean
+  StateInterval.lean
+  WorstState.lean
+Merge these existing files
+  Anchored.lean
+  Audit.lean
+  Discard.lean
+  ExplicitTail.lean
+  FiniteTail.lean
+  JointResult.lean
+  Midrange.lean
+  SharpFloor.lean
+  StableModel.lean
+  UnifiedResult.lean
+  lakefile.toml
+  verify.py
+
+From the 523-module joint draft, add
+  PointwiseTail.lean
+  RelativeTransfer.lean
+Merge these existing files
+  Anchored.lean
+  Audit.lean
+  BothPapers.lean
+  Discard.lean
+  FiniteTail.lean
+  IntervalLaw.lean
+  ListEndpoints.lean
+  RawFloor.lean
+  RawList.lean
+  StableModel.lean
+  StateInterval.lean
+  lakefile.toml
+
+For both baselines, replace the two paper sources and PDFs and refresh the verification directory.
+The complete lean/ tree and modules.txt are authoritative. No compiled objects are needed.
+
+SHA-256 of the two published TeX sources used for comparison
+0c348778d231abcebbd544dcb2e1c6cad6e96a9b452fb9a8d73cab0c92a70c05  paper/A002956-preprint.tex
+b4d571fc4208e52148af8a218b1fd1066662876169786f9f0e878c35bab62261  divisor-recovery/paper/Divisor-recovery.tex

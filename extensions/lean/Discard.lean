@@ -58,36 +58,6 @@ theorem early_small {C ρ : ℝ} (hC : 0 ≤ C) (hρ : 0 < ρ) :
   obtain ⟨u,hu,hu',hd⟩ := cube_below
   exact small_below (D:=fun s => s^3) hu hu' hd hC hρ
 
-/-- Size of an arbitrary Gevrey-half perturbation relative to the optimum
-on every tail that starts before the cubic cutoff. -/
-theorem early_root {C : ℝ} (hC : 0 ≤ C) :
-    ∃ D : ℝ, 0 < D ∧ ∀ᶠ s : ℕ in atTop, ∀ N : ℕ, N ≤ s^3 →
-      (C * √(s:ℝ))^s ≤ (D * √(log (s:ℝ)) / √(s:ℝ))^s * E s N := by
-  obtain ⟨u,hu,hu',hd⟩ := cube_below
-  have hh := half (N:=fun s => s^3) hu hu' hd
-  have ht : Tendsto (fun s : ℕ => Tilt.scale s * E s (s^3) ^ ((s:ℝ)⁻¹)) atTop (𝓝 L) :=
-    root_transfer (s:=id) (E:=fun s => E s (s^3)) tendsto_id hh
-  have hL := L_pos
-  let D := (C+1)/(L/2)
-  have hD : 0 < D := by unfold D; positivity
-  refine ⟨D,hD,?_⟩
-  filter_upwards [ht.eventually_const_lt (half_lt_self hL),eventually_gt_atTop 0]
-    with s hs hs0 N hN
-  let r := E s (s^3) ^ ((s:ℝ)⁻¹)
-  have h : C * √(s:ℝ) ≤ D * √(log (s:ℝ)) / √(s:ℝ) * r := by
-    calc
-      _ ≤ (C+1)*√(s:ℝ) := mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-      _ = D * (L/2) * √(s:ℝ) := by rw [show D * (L/2) = C+1 from
-        div_mul_cancel₀ _ (by positivity : L/2 ≠ 0)]
-      _ ≤ D * (Tilt.scale s * r) * √(s:ℝ) :=
-        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hs.le hD.le) (by positivity)
-      _ = D * √(log (s:ℝ)) * (√(s:ℝ) / s) * r := by unfold Tilt.scale; ring
-      _ = _ := by rw [Real.sqrt_div_self,div_eq_mul_inv]
-  have hg := pow_le_pow_left₀ (by positivity) h s
-  rw [mul_pow _ r,show r^s = E s (s^3) from Real.rpow_inv_natCast_pow
-    (E_nonneg _ _) hs0.ne'] at hg
-  exact hg.trans (mul_le_mul_of_nonneg_left (E_antitone s hN) (by positivity))
-
 theorem discard_below {D : ℕ → ℕ} {u ρ : ℝ}
     (hu : 0 < u) (hu' : u < exp 1 * L)
     (hD : ∀ᶠ s in atTop, Tilt.scale s * X (D s) ≤ u)

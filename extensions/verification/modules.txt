@@ -277,6 +277,7 @@ BesselProxy
 BesselReplacement
 BesselWatson
 BlendError
+BothPapers
 Bottleneck
 Budget
 CapEndpoint
@@ -290,6 +291,7 @@ Closed
 CompactModel
 Concentration
 ConcreteRows
+ConditionalShape
 CorrectedExpansion
 CorrectionDefs
 CostGap
@@ -357,6 +359,7 @@ HalfArcBounds
 Hull
 Information
 IntegerArc
+IntervalLaw
 JointResult
 KernelGrowth
 Late
@@ -366,9 +369,12 @@ LinearClass
 LinearDual
 LinearMinimax
 LinearTransfer
+LinearType
 LinearUnitary
+ListEndpoints
 LocalizationRate
 LogRatio
+LossIsometry
 LowFrame
 Mask
 Matched
@@ -383,6 +389,7 @@ Multipliers
 Nested
 Norming
 PaperII
+PointwiseTail
 PoissonWindow
 PolarArc
 PolarBessel
@@ -411,8 +418,11 @@ ProfileRates
 Projection
 Ratio
 RawContributions
+RawFloor
+RawList
 Recovery
 Reduction
+RelativeTransfer
 Retained
 RetainedLimit
 RetainedTransfer
@@ -464,6 +474,7 @@ SmallMesh
 Sparse
 SparseAccuracy
 StableModel
+StateInterval
 StencilBound
 StencilLimit
 StripLift
@@ -508,6 +519,7 @@ WindowPolar
 WindowProfile
 WindowRecovery
 WindowStability
+WorstState
 WrappedBand
 WrappedGeometry
 WrappedSums

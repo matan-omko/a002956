@@ -641,19 +641,34 @@ A prime square qualifies. A growing sequence of prime cubes does not.</p>
 </section>
 <section id="recovery">
 <h2>Which arithmetic data suffice?</h2>
+<p>Paper I estimates the error left after truncating the expansion.
+Paper II asks how much of that error can be removed by reading a few divisor
+weights. Group the scaled errors that give the same readings and mark the two
+ends of each group&rsquo;s range. Predicting zero gives Paper I&rsquo;s
+unadjusted error. Predicting the midpoint of each true range gives the smallest
+possible worst-case error for those readings. One finite calculation
+approximates both answers, as well as the error of every other prediction.
+<a href="A002956-preprint.pdf#page=16">Paper I, Corollary 6.4</a></p>
 <p><a href="Divisor-recovery.pdf">Paper II, <em>Optimal recovery from divisor weights</em></a>,
 asks how many exact weight readings determine the coefficients.
 The six at \(2,3,5,7,8,27\) recover degrees zero through nine.
 The next degree gives a sharp relative error constant of \(b_{11,0}/20\)
 on the \(n^{-5/2}\) scale. These readings determine coefficients, while
 counting the multisets exactly is a separate problem.</p>
-<p>Given a budget of divisor readings, one design is optimal on every tail.
-For each set of identical readings, record two explicit endpoint values and a
-finite list of approximations from Paper I. Half the largest range estimates
-the smallest possible error. The midpoint supplies the last coefficient.
-Both guarantees hold uniformly as the budget grows, including the transition
-where arithmetic information limits accuracy. Paper II gives the formula on
-page 4 and the proof on page 8.</p>
+<p>For a given budget of divisor readings, one choice of readings is optimal on
+every tail. Group the integers that give identical readings. For each group,
+form a finite list from two arithmetic endpoints and Paper I&rsquo;s
+approximations to the scaled remainder. Half the largest list range estimates
+the smallest possible worst-case error.</p>
+<p>Predict the next coefficient by taking the midpoint between the smallest and
+largest entries in its list. For all sufficiently large budgets, this rule comes
+within a factor \(1+\eta_s\) of the optimum on every integer tail \(n\ge N\).
+The same lists estimate the worst-case error of every other rule using those
+readings, to within \(\eta_s\) times the optimum. Here \(s\) is the highest
+order attainable with the budget, and \(\eta_s\) decreases faster than any
+geometric sequence in \(s\).
+<a href="Divisor-recovery.pdf#page=4">See the formula</a> &middot;
+<a href="Divisor-recovery.pdf#page=8">See the proof</a></p>
 </section>
 
 <section id="exact">
@@ -780,7 +795,7 @@ This prevents a row from disappearing. With the steps held fixed, the
 polynomial’s sharp parity law above now holds for both sums at every
 fixed cutoff. All three degree-\((K+1)\) error profiles have the same
 level sets. Thus any readings that determine one determine the others,
-as used in <a href="Divisor-recovery.pdf">Paper II, §5</a>.</p>
+as used in <a href="Divisor-recovery.pdf#page=3">Paper II, §3</a>.</p>
 </section>
 
 <section id="nine">
@@ -1002,13 +1017,28 @@ def reproduce_html():
         ("Fixed-order parity and level sets", "EvenAll", "EvenStep.all_three"),
         ("Rounded evaluation nodes", "EvenRounded", "EvenStep.node_mass"),
         ("Linear lower bound in Paper II", "GevreyLower", "GevreyLower.linear_witness"),
-        ("Optimal observations on every tail", "Rigidity", "Joint.budget_minimax"),
-        ("The two recurrent endpoints", "Unread", "Joint.unread_endpoints"),
-        ("Finite expression for the optimum", "FiniteOptimum", "Joint.formula_eq"),
-        ("Uniform relative value and decoder", "UnifiedResult", "Joint.uniform_recovery"),
-        ("Sublinear extra coefficient depth", "CompactModel", "Joint.short_formula"),
-        ("Both cutoff scales", "Transition", "Joint.joint_uniform"),
-        ("Limits of scalar reduction", "PaperII", "Joint.obstruction_for_reference"),
+        ("Optimal observations on every tail", "Rigidity", "A002956.Joint.budget_minimax"),
+        ("The two recurrent endpoints", "Unread", "A002956.Joint.unread_endpoints"),
+        ("Finite expression for the optimum", "FiniteOptimum", "A002956.Joint.formula_eq"),
+        ("Empty sample range", "FiniteOptimum", "A002956.Joint.formula_empty"),
+        ("Every prediction and its interval", "LossIsometry", "Joint.decoderLoss_eq_states"),
+        ("Recovering the intervals from losses", "IntervalLaw", "Joint.interval_isometry"),
+        ("Midpoint from interval error", "IntervalLaw", "Joint.midpoint_of_intervals"),
+        ("Uniform approximation on tails", "PointwiseTail", "A002956.Joint.pointwise_tail"),
+        ("Finite maximum for the remainder", "RawList", "A002956.Joint.finite_remainder"),
+        ("From the remainder to the recovery scale", "RelativeTransfer", "A002956.Joint.raw_transfer"),
+        ("Zero and optimal prediction", "BothPapers", "A002956.Joint.two_errors"),
+        ("Finite interval endpoints", "BothPapers", "A002956.Joint.model_endpoints"),
+        ("All orders and every tail", "BothPapers", "A002956.Joint.uniform_intervals"),
+        ("Sharper midpoint rule", "UnifiedResult", "A002956.Joint.uniform_recovery"),
+        ("Ordinary remainder on late tails", "RawFloor", "A002956.Joint.raw_bounds"),
+        ("Shape of a worst state", "ConditionalShape", "A002956.Joint.worst_shape"),
+        ("Arithmetic endpoints on late tails", "ConditionalShape", "A002956.Joint.conditional_far"),
+        ("Sublinear extra coefficient depth", "CompactModel", "A002956.Joint.short_formula"),
+        ("Both cutoff scales", "Transition", "A002956.Joint.joint_uniform"),
+        ("Limits of scalar reduction", "PaperII", "A002956.Joint.obstruction_for_reference"),
+        ("Linear error at every degree", "LinearType", "A002956.Joint.linear_root"),
+        ("Coefficient lower limit", "LinearType", "A002956.Joint.coefficient_root_liminf"),
         ("Coefficient growth obstruction", "GevreyLower", "GevreyLower.coefficient_obstruction"),
         ("Exact coefficient order", "Assemble", "Power.Gevrey.exact_order"),
         ("Stability of rounded sums", "AdaptiveNorm", "EvenStep.rounded_savings"),
